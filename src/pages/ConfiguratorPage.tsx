@@ -1,0 +1,1297 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Check,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  Package,
+  Printer,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  Upload,
+  X,
+} from 'lucide-react';
+import matrixData from '../data/configurator-matrix.json';
+import {
+  PRODUCTS,
+  WOOD_FINISHES,
+  convertPrice,
+  formatMoney,
+} from '../lib/catalog';
+import { useApp } from '../lib/store';
+import { Link } from '../components/Link';
+import {
+  BrandingStyleId,
+  ExtrusionOption,
+  PanelOption,
+  PodiumVisualiser3D,
+  VisualHotspot,
+  VisualiserView,
+} from '../components/PodiumVisualiser3D';
+
+interface MatrixEntry {
+  option: string;
+  optionSku: string;
+  status: 'Default' | 'True' | 'Included' | 'Required';
+  note: string;
+}
+
+interface SkuMatrix {
+  frontPanels: MatrixEntry[];
+  accessories: MatrixEntry[];
+  signage: MatrixEntry[];
+  packaging: MatrixEntry[];
+  styles: MatrixEntry[];
+}
+
+const MATRIX = matrixData as Record<string, SkuMatrix>;
+
+const EXTRUSION_OPTIONS: ExtrusionOption[] = [
+  { id: 'black', label: 'Matte Black Extrusion', color: '#181B26', accent: '#363C4E', deltaCad: 0 },
+  { id: 'silver', label: 'Brushed Silver Extrusion', color: '#B7C1CE', accent: '#EEF3F8', deltaCad: 0 },
+  { id: 'thermo-walnut', label: 'Thermo Woodgrain (Walnut)', color: '#5A3A24', accent: '#8A6043', deltaCad: 280 },
+  { id: 'thermo-mahogany', label: 'Thermo Woodgrain (Mahogany)', color: '#4E1F1B', accent: '#7D3B34', deltaCad: 280 },
+];
+
+const PANEL_PRESETS: Record<string, PanelOption> = {
+  Brushed: {
+    id: 'brushed',
+    label: 'Brushed Aluminum',
+    kind: 'brushed',
+    swatchColor: '#CFD6DF',
+    deltaCad: 0,
+  },
+  'Black Matte': {
+    id: 'black-matte',
+    label: 'Matte Black Aluminum',
+    kind: 'matte-black',
+    swatchColor: '#1B1F2B',
+    deltaCad: 120,
+  },
+  Frosted: {
+    id: 'frosted',
+    label: 'Frosted Translucent Acrylic',
+    kind: 'frosted',
+    swatchColor: '#DCE8F3',
+    deltaCad: 165,
+  },
+  'Black Komotex': {
+    id: 'black-komotex',
+    label: 'Black Komotex Matte',
+    kind: 'komotex-black',
+    swatchColor: '#141720',
+    deltaCad: 95,
+  },
+  'Grey Komotex': {
+    id: 'grey-komotex',
+    label: 'Grey Komotex Matte',
+    kind: 'komotex-grey',
+    swatchColor: '#636B78',
+    deltaCad: 95,
+  },
+};
+
+const WOOD_SWATCH_HEX: Record<string, string> = {
+  Black: '#202125',
+  'Brown Cherry': '#743C26',
+  'Brown Mahogany': '#4A2A1F',
+  'Clear Maple': '#D0BC9F',
+  'Golden (Oak Only)': '#9E7444',
+  'Gunstock Walnut': '#60442F',
+  Pecan: '#8A5E3A',
+  'Regency Mahogany': '#5C201A',
+  Rosewood: '#401E19',
+};
+
+const WOOD_PANEL_PRESETS: PanelOption[] = WOOD_FINISHES.map((w) => ({
+  id: `wood-${w.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+  label: w.code ? `${w.name} (${w.code})` : w.name,
+  kind: 'wood',
+  swatchColor: WOOD_SWATCH_HEX[w.name] || '#60442F',
+  textureImg: w.img,
+  deltaCad: 240,
+}));
+
+const BRANDING_STYLES: Array<{
+  id: BrandingStyleId;
+  label: string;
+  desc: string;
+  priceCad: number;
+  matrixKeywords: string[];
+}> = [
+  {
+    id: 'dimensional',
+    label: 'Dimensional Logo (3D)',
+    desc: 'Precision-cut raised acrylic/metal letters with dramatic studio depth.',
+    priceCad: 495,
+    matrixKeywords: ['3d', '3d+'],
+  },
+  {
+    id: 'vinyl-acrylic',
+    label: 'Vinyl on Acrylic Plaque',
+    desc: 'Clear bevelled acrylic plaque mounted with 4 brushed-chrome standoffs.',
+    priceCad: 345,
+    matrixKeywords: ['Sign Holder', 'Sign Backer', 'Upper Logo'],
+  },
+  {
+    id: 'vinyl-magnetic',
+    label: 'Vinyl Magnetic (Magback)',
+    desc: 'Flush interchangeable magnetic logo plate for rapid event swaps.',
+    priceCad: 265,
+    matrixKeywords: ['Magback'],
+  },
+  {
+    id: 'vinyl-panel',
+    label: 'Full Vinyl Panel Wrap',
+    desc: 'Edge-to-edge full-colour architectural graphic panel wrap.',
+    priceCad: 420,
+    matrixKeywords: ['Full panal', 'Vinyl'],
+  },
+  {
+    id: 'laser-engraved',
+    label: 'Laser Engraved',
+    desc: 'Permanent recessed precision engraving directly into hardwood or anodized surfaces.',
+    priceCad: 310,
+    matrixKeywords: ['Vinyl', '3d'],
+  },
+  {
+    id: 'none',
+    label: 'No Signage',
+    desc: 'Clean unbranded architectural front panel without logo mounting.',
+    priceCad: 0,
+    matrixKeywords: [],
+  },
+];
+
+// Built-in SVG data URL sample logos for effortless live client demonstrations
+function makeSampleLogoSvg(title: string, subtitle: string, color: string): string {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="180" viewBox="0 0 420 180">
+    <rect x="16" y="16" width="388" height="148" rx="14" fill="none" stroke="${color}" stroke-width="5"/>
+    <circle cx="72" cy="90" r="28" fill="${color}"/>
+    <polygon points="72,72 86,102 58,102" fill="#FFFFFF"/>
+    <text x="118" y="84" font-family="Montserrat, Arial, sans-serif" font-size="30" font-weight="700" fill="${color}">${title}</text>
+    <text x="118" y="114" font-family="Montserrat, Arial, sans-serif" font-size="14" font-weight="600" letter-spacing="3" fill="${color}" opacity="0.82">${subtitle}</text>
+  </svg>`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+}
+
+const SAMPLE_LOGOS = [
+  {
+    name: 'Summit Grand Hotels',
+    url: makeSampleLogoSvg('SUMMIT', 'GRAND HOTELS', '#136EB4'),
+  },
+  {
+    name: 'Civic Convention Centre',
+    url: makeSampleLogoSvg('METRO', 'CONVENTION HALL', '#10112A'),
+  },
+  {
+    name: 'Northstar Crest (White)',
+    url: makeSampleLogoSvg('NORTHSTAR', 'AUDIO VISUAL', '#F8F9FA'),
+  },
+];
+
+function mapAccessoryToHotspot(entry: MatrixEntry, index: number): VisualHotspot {
+  const low = entry.option.toLowerCase();
+  let view: VisualiserView = 'front';
+  let x = 50;
+  let y = 50;
+  let priceCad = 195;
+  let shortLabel = entry.option.replace(/\s*\(.*?\)\s*/g, '').trim();
+
+  if (low.includes('18.9"') || low.includes('14.37"')) {
+    view = 'front';
+    x = low.includes('18.9') ? 42 : 48;
+    y = 17;
+    priceCad = low.includes('18.9') ? 423.5 : 385;
+    shortLabel = low.includes('18.9') ? '18.9" Gooseneck Mic' : '14.37" Gooseneck Mic';
+  } else if (low.includes('wireless')) {
+    view = 'front';
+    x = 34;
+    y = 22;
+    priceCad = 695;
+    shortLabel = 'Sennheiser Wireless Mic';
+  } else if (low.includes('shock mount')) {
+    view = 'top';
+    x = low.includes('2 x') ? 44 : 36;
+    y = 33;
+    priceCad = low.includes('2 x') ? 210 : 120;
+  } else if (low.includes('light')) {
+    view = 'front';
+    x = 64;
+    y = 20;
+    priceCad = low.includes('12"') ? 195 : 155;
+  } else if (low.includes('grommet')) {
+    view = 'top';
+    x = 24;
+    y = 35;
+    priceCad = 65;
+  } else if (low.includes('xlr')) {
+    view = 'top';
+    x = 74;
+    y = 35;
+    priceCad = 185;
+  } else if (low.includes('comdoor')) {
+    view = 'back';
+    x = 52;
+    y = 58;
+    priceCad = 345;
+    shortLabel = 'Locking Rear Door (Comdoor)';
+  } else if (low.includes('laptop')) {
+    view = 'top';
+    x = 84;
+    y = 54;
+    priceCad = 290;
+    shortLabel = 'Slide-Out Laptop Shelf';
+  } else if (low.includes('road case')) {
+    view = 'back';
+    x = 24;
+    y = 84;
+    priceCad = low.includes('large') ? 1140 : 940;
+  } else if (low.includes('shroud')) {
+    view = 'front';
+    x = 76;
+    y = 80;
+    priceCad = 220;
+    shortLabel = 'Custom Protective Shroud';
+  } else if (low.includes('mic holder')) {
+    view = 'top';
+    x = 60;
+    y = 35;
+    priceCad = 95;
+  } else {
+    view = index % 2 === 0 ? 'front' : 'back';
+    x = 30 + ((index * 17) % 42);
+    y = 40 + ((index * 13) % 38);
+  }
+
+  let category: VisualHotspot['category'] = 'power';
+  if (low.includes('18.9"') || low.includes('14.37"') || low.includes('wireless') || low.includes('shock mount') || low.includes('xlr') || low.includes('mic')) {
+    category = 'mic';
+  } else if (low.includes('light') || low.includes('led')) {
+    category = 'light';
+  } else if (low.includes('grommet') || low.includes('power') || low.includes('usb') || low.includes('hdmi')) {
+    category = 'power';
+  } else if (low.includes('laptop') || low.includes('shelf') || low.includes('cup')) {
+    category = 'shelf';
+  } else if (low.includes('comdoor') || low.includes('door') || low.includes('lock')) {
+    category = 'door';
+  } else if (low.includes('road case') || low.includes('shroud') || low.includes('cover')) {
+    category = 'case';
+  } else if (low.includes('caster') || low.includes('wheel')) {
+    category = 'wheels';
+  }
+
+  return {
+    id: `${entry.optionSku || 'acc'}-${index}-${shortLabel.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+    optionName: entry.option,
+    shortLabel,
+    optionSku: entry.optionSku,
+    category,
+    priceCad: entry.status === 'Included' ? 0 : priceCad,
+    view,
+    x,
+    y,
+    included: entry.status === 'Included',
+    detail: entry.note || `Factory-installed ${entry.option} (${entry.optionSku || 'Podium Pros OEM'}).`,
+  };
+}
+
+function getFallbackSilhouette(material: string): string {
+  if (material === 'wood') return '/images/home/categories/wood.webp';
+  if (material === 'acrylic') return '/images/products/pf-acrylic-1.webp';
+  return '/images/products/prod-vh1.webp';
+}
+
+const STEPS = [
+  '1. Product & Specs',
+  '2. Panel & Finishes',
+  '3. Branding & Logo',
+  '4. Accessories',
+  '5. Review & Quote',
+];
+
+export const ConfiguratorPage: React.FC = () => {
+  const { searchParams, currency, addToCart, addSavedQuote, showToast } = useApp();
+  const getCanvasPngRef = useRef<() => string | null>(() => null);
+
+  const initialSku = searchParams.get('model');
+  const initialProduct =
+    PRODUCTS.find((p) => p.sku === initialSku) ||
+    PRODUCTS.find((p) => p.sku === '1AL-H2-D') ||
+    PRODUCTS[0];
+
+  const [step, setStep] = useState(0);
+  const [selectedSku, setSelectedSku] = useState(initialProduct.sku);
+  const [catalogFilter, setCatalogFilter] = useState<'all' | 'aluminum' | 'wood' | 'acrylic' | 'digital' | 'accessible'>('all');
+  const [catalogSearch, setCatalogSearch] = useState('');
+
+  // Visualiser state
+  const [view, setView] = useState<VisualiserView>('front');
+  const [extrusion, setExtrusion] = useState<ExtrusionOption>(EXTRUSION_OPTIONS[0]);
+  const [selectedPanelId, setSelectedPanelId] = useState<string>('brushed');
+  const [brandingStyle, setBrandingStyle] = useState<BrandingStyleId>('dimensional');
+  const [logoDataUrl, setLogoDataUrl] = useState<string | null>(null);
+  const [logoFileName, setLogoFileName] = useState<string | null>(null);
+  const [logoError, setLogoError] = useState<string | null>(null);
+
+  // Accessories & Hotspots
+  const [selectedAccIds, setSelectedAccIds] = useState<string[]>([]);
+  const [focusedHotspot, setFocusedHotspot] = useState<VisualHotspot | null>(null);
+
+  // Step 5 Quote form
+  const [contactName, setContactName] = useState('');
+  const [contactEmail, setContactEmail] = useState('');
+  const [orgName, setOrgName] = useState('');
+  const [projectNotes, setProjectNotes] = useState('');
+  const [confirmedQuoteId, setConfirmedQuoteId] = useState<string | null>(null);
+
+  const product = useMemo(
+    () => PRODUCTS.find((p) => p.sku === selectedSku) || PRODUCTS[0],
+    [selectedSku]
+  );
+
+  const skuMatrix: SkuMatrix = MATRIX[product.sku] || {
+    frontPanels: [],
+    accessories: [],
+    signage: [],
+    packaging: [],
+    styles: [],
+  };
+
+  // Filtered list of ALL 43 catalog podiums
+  const filteredCatalog = useMemo(() => {
+    const q = catalogSearch.trim().toLowerCase();
+    return PRODUCTS.filter((p) => {
+      if (catalogFilter === 'aluminum' && p.material !== 'aluminum') return false;
+      if (catalogFilter === 'wood' && p.material !== 'wood') return false;
+      if (catalogFilter === 'acrylic' && p.material !== 'acrylic') return false;
+      if (catalogFilter === 'digital' && !p.digital) return false;
+      if (catalogFilter === 'accessible' && !p.accessible) return false;
+      if (q && !`${p.name} ${p.sku} ${p.tag}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }, [catalogFilter, catalogSearch]);
+
+  // Build available Front Panel options directly from Kevin's matrix for this SKU (+ wood stains for wood/thermo models)
+  const availablePanels: PanelOption[] = useMemo(() => {
+    const fromMatrix: PanelOption[] = skuMatrix.frontPanels
+      .map((fp): PanelOption | null => {
+        const preset = PANEL_PRESETS[fp.option];
+        if (!preset) return null;
+        return {
+          ...preset,
+          optionSku: fp.optionSku,
+          deltaCad: fp.status === 'Default' || fp.status === 'Included' ? 0 : preset.deltaCad,
+        };
+      })
+      .filter((x): x is PanelOption => x !== null);
+
+    if (product.material === 'wood') {
+      return WOOD_PANEL_PRESETS;
+    }
+    if (product.material === 'acrylic') {
+      return [
+        { ...PANEL_PRESETS.Frosted, deltaCad: 0 },
+        { ...PANEL_PRESETS['Black Matte'], label: 'Smoked / Matte Black Accent Panel', deltaCad: 145 },
+        { ...PANEL_PRESETS.Brushed, deltaCad: 165 },
+      ];
+    }
+    // Aluminum / Digital / Accessible: matrix panels + optional architectural woodgrain front panel
+    const base = fromMatrix.length > 0 ? fromMatrix : Object.values(PANEL_PRESETS);
+    return [...base, WOOD_PANEL_PRESETS[5], WOOD_PANEL_PRESETS[7]];
+  }, [skuMatrix.frontPanels, product.material]);
+
+  const activeFrontPanel =
+    availablePanels.find((p) => p.id === selectedPanelId) || availablePanels[0];
+
+  // Build SKU-specific Hotspots from Kevin's matrix
+  const hotspots: VisualHotspot[] = useMemo(() => {
+    return skuMatrix.accessories.map((entry, idx) => mapAccessoryToHotspot(entry, idx));
+  }, [skuMatrix.accessories]);
+
+  // Reset defaults cleanly whenever switching between any of the 43 podiums
+  useEffect(() => {
+    // Pick default extrusion from SKU name
+    if (product.sku.includes('SLV') || product.name.toLowerCase().includes('silver')) {
+      setExtrusion(EXTRUSION_OPTIONS[1]);
+    } else if (product.sku.includes('1ALT') || product.material === 'wood') {
+      setExtrusion(EXTRUSION_OPTIONS[2]);
+    } else {
+      setExtrusion(EXTRUSION_OPTIONS[0]);
+    }
+
+    // Pick default front panel from Kevin's matrix
+    const defPanel = skuMatrix.frontPanels.find((f) => f.status === 'Default');
+    if (product.material === 'wood') {
+      setSelectedPanelId(WOOD_PANEL_PRESETS[5].id);
+    } else if (product.material === 'acrylic') {
+      setSelectedPanelId('frosted');
+    } else if (defPanel && PANEL_PRESETS[defPanel.option]) {
+      setSelectedPanelId(PANEL_PRESETS[defPanel.option].id);
+    } else {
+      setSelectedPanelId('brushed');
+    }
+
+    // Auto-select Included accessories & reset custom selections
+    const includedIds = hotspots.filter((h) => h.included).map((h) => h.id);
+    setSelectedAccIds(includedIds);
+    setFocusedHotspot(hotspots[0] || null);
+    setView('front');
+    setConfirmedQuoteId(null);
+  }, [product.sku]);
+
+  const toggleHotspot = (hs: VisualHotspot) => {
+    setFocusedHotspot(hs);
+    if (hs.view !== view) setView(hs.view);
+    if (hs.included) return;
+    setSelectedAccIds((prev) =>
+      prev.includes(hs.id) ? prev.filter((x) => x !== hs.id) : [...prev, hs.id]
+    );
+  };
+
+  // Packaging rule from Kevin's matrix: Crate required unless Road Case is ordered
+  const hasRoadCase = hotspots.some(
+    (h) => selectedAccIds.includes(h.id) && h.optionName.toLowerCase().includes('road case')
+  );
+  const requiresCrate =
+    !hasRoadCase &&
+    skuMatrix.packaging.some(
+      (pkg) => pkg.option.toLowerCase().includes('crate') && pkg.status === 'Required'
+    );
+  const crateFeeCad = requiresCrate ? 245 : 0;
+
+  // Pricing calculation
+  const baseCad = product.priceCad ?? 2250;
+  const brandingObj = BRANDING_STYLES.find((b) => b.id === brandingStyle) || BRANDING_STYLES[0];
+  const brandingCad = logoDataUrl ? brandingObj.priceCad : 0;
+  const selectedHotspots = hotspots.filter((h) => selectedAccIds.includes(h.id) || h.included);
+  const accessoriesCad = selectedHotspots.reduce((sum, h) => sum + h.priceCad, 0);
+  const estimatedCad =
+    baseCad + extrusion.deltaCad + activeFrontPanel.deltaCad + brandingCad + accessoriesCad + crateFeeCad;
+
+  // Strict JPEG/PNG logo upload validation (per 01-BUILD-SPEC §7 & 02-CLIENT-COMMITMENTS)
+  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setLogoError(null);
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!['image/jpeg', 'image/png'].includes(file.type)) {
+      setLogoError('JPEG and PNG files only. SVG and other vector files are not accepted here.');
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setLogoError('File size must be under 10 MB.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      setLogoDataUrl(String(reader.result));
+      setLogoFileName(file.name);
+      setView('front');
+      showToast(`Logo "${file.name}" applied directly onto ${product.name}`);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSubmitQuote = (e: React.FormEvent) => {
+    e.preventDefault();
+    const saved = addSavedQuote({
+      modelName: `${product.name} (${product.sku})`,
+      finish: `${extrusion.label} / ${activeFrontPanel.label}`,
+      accessories: selectedHotspots.map((h) => h.shortLabel),
+      estimatedCad,
+    });
+    setConfirmedQuoteId(saved.id);
+    showToast(`Proposal ${saved.id} generated and sent to our team`);
+  };
+
+  const handleDirectPurchaseCart = () => {
+    const mockupDataUrl = getCanvasPngRef.current();
+    addToCart({
+      key: `${product.sku}-${extrusion.id}-${activeFrontPanel.id}-${brandingStyle}-${selectedAccIds.sort().join(',')}`,
+      id: product.id,
+      sku: product.sku,
+      name: `${product.name} (Configured)`,
+      tag: product.tag,
+      href: product.href,
+      image: mockupDataUrl || product.image?.url || null,
+      priceCad: estimatedCad,
+      finish: `${extrusion.label} · ${activeFrontPanel.label}${logoFileName ? ` · ${brandingObj.label}` : ''}`,
+      notes: selectedHotspots.map((h) => h.shortLabel).join(', '),
+    });
+  };
+
+  const baseImgUrl = product.image?.url || getFallbackSilhouette(product.material);
+
+  return (
+    <div style={{ paddingTop: 'var(--pp-header-h)' }}>
+      {/* Top 5-Step Progress Header */}
+      <section className="bg-[#EEF2F6] border-b border-[#D8E0EA] pp-inset py-5">
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold text-[#136EB4]">
+              Interactive 3D Product Visualiser · All {PRODUCTS.length} Catalog Podiums
+            </p>
+            <h1 className="text-pp-35 font-semibold text-[#10112A] leading-tight">
+              {product.name}{' '}
+              <span className="font-mono text-sm font-medium text-[#10112A]/60 align-middle">
+                ({product.sku})
+              </span>
+            </h1>
+          </div>
+
+          <nav aria-label="Configurator steps" className="flex flex-wrap gap-2">
+            {STEPS.map((label, idx) => {
+              const active = idx === step;
+              const completed = idx < step;
+              return (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => setStep(idx)}
+                  className={`px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                    active
+                      ? 'bg-[#136EB4] text-[#F8F9FA]'
+                      : completed
+                        ? 'bg-[#DCE8F3] text-[#136EB4]'
+                        : 'bg-[#F8F9FA] text-[#10112A]/75 border border-[#D8E0EA] hover:border-[#2490E3]'
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+      </section>
+
+      {/* Main Split Workspace */}
+      <section className="pp-inset py-[clamp(24px,3.2vw,52px)]">
+        <div className="grid grid-cols-1 lg:grid-cols-[1.12fr_1fr] gap-8 lg:gap-10 items-start">
+          {/* LEFT: Sticky Interactive 3D Visualiser */}
+          <div className="lg:sticky lg:top-[calc(var(--pp-header-h)+20px)] space-y-4">
+            <PodiumVisualiser3D
+              sku={product.sku}
+              productName={product.name}
+              productImageUrl={baseImgUrl}
+              materialCategory={
+                product.material === 'wood'
+                  ? 'wood'
+                  : product.material === 'acrylic'
+                    ? 'acrylic'
+                    : 'aluminum'
+              }
+              view={view}
+              onViewChange={setView}
+              extrusion={extrusion}
+              frontPanel={activeFrontPanel}
+              brandingStyle={brandingStyle}
+              logoDataUrl={logoDataUrl}
+              hotspots={hotspots}
+              selectedAccessoryIds={selectedAccIds}
+              showHotspots={step === 3}
+              onHotspotClick={toggleHotspot}
+              onRegisterExport={(getter) => {
+                getCanvasPngRef.current = getter;
+              }}
+            />
+
+            {/* Live Pricing Summary Strip */}
+            <div className="bg-[#EEF2F6] pp-radius px-5 py-4 border border-[#D8E0EA] flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-medium text-[#10112A]/65">
+                  Automated Configuration Estimate ({currency})
+                </p>
+                <p className="text-2xl font-bold text-[#136EB4] tabular-nums">
+                  {formatMoney(convertPrice(estimatedCad, currency), currency)}
+                </p>
+              </div>
+              <div className="text-xs text-[#10112A]/75 text-right space-y-0.5">
+                <p>
+                  {selectedHotspots.length} accessories · {logoDataUrl ? brandingObj.label : 'No branding yet'}
+                </p>
+                <p className="font-medium text-[#136EB4]">
+                  {requiresCrate ? 'Required shipping crate included' : hasRoadCase ? 'Protected in Road Case (crate waived)' : 'Standard protective packaging'}
+                </p>
+              </div>
+            </div>
+
+            {/* Required Disclosures (from 01-BUILD-SPEC §7 & 02-CLIENT-COMMITMENTS) */}
+            <div className="bg-[#EEF2F6] rounded-xl p-4 text-xs text-[#10112A]/80 leading-relaxed space-y-1.5 border border-[#D8E0EA]/80">
+              <p className="font-semibold text-[#10112A] flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4 text-[#136EB4] shrink-0" />
+                Production never starts without your written mockup approval.
+              </p>
+              <p>
+                <strong>Visualiser Disclosure:</strong> Preview images are digitally/AI-assisted
+                renderings showing approximate panel finishes, branding placement, and accessories.
+                Real photography appears on each product page, and our Barrie, Ontario design team
+                produces an exact formal mockup for your sign-off before fabrication begins.
+              </p>
+            </div>
+          </div>
+
+          {/* RIGHT: 5-Step Control Panel */}
+          <div className="bg-[#EEF2F6] pp-radius p-[clamp(22px,2.6vw,42px)] border border-[#D8E0EA]">
+            {/* ================= STEP 1: PRODUCT DESCRIPTION & ALL-43 SELECTOR ================= */}
+            {step === 0 && (
+              <div className="space-y-5">
+                <div>
+                  <h2 className="text-pp-30 font-semibold text-[#10112A]">
+                    1. Select Any Podium Model
+                  </h2>
+                  <p className="mt-1 text-sm text-[#10112A]/75">
+                    Every podium in our {PRODUCTS.length}-SKU catalog is wired directly to its exact
+                    panel, signage, and accessory matrix.
+                  </p>
+                </div>
+
+                {/* Collection Filter Tabs + Search */}
+                <div className="space-y-3">
+                  <div className="flex flex-wrap gap-1.5">
+                    {(
+                      [
+                        { id: 'all', label: `All (${PRODUCTS.length})` },
+                        { id: 'aluminum', label: 'Aluminum' },
+                        { id: 'wood', label: 'Wood' },
+                        { id: 'acrylic', label: 'Acrylic' },
+                        { id: 'digital', label: 'Digital' },
+                        { id: 'accessible', label: 'Accessible' },
+                      ] as const
+                    ).map((f) => (
+                      <button
+                        key={f.id}
+                        type="button"
+                        onClick={() => setCatalogFilter(f.id)}
+                        className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+                          catalogFilter === f.id
+                            ? 'bg-[#136EB4] text-[#F8F9FA]'
+                            : 'bg-[#F8F9FA] text-[#10112A] border border-[#D8E0EA] hover:border-[#2490E3]'
+                        }`}
+                      >
+                        {f.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="relative">
+                    <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#10112A]/50" />
+                    <input
+                      type="search"
+                      value={catalogSearch}
+                      onChange={(e) => setCatalogSearch(e.target.value)}
+                      placeholder="Filter all 43 models by name or SKU (e.g. H2 Deluxe, VH1, CS2)..."
+                      className="w-full h-10 rounded-full bg-[#F8F9FA] border border-[#D8E0EA] pl-10 pr-4 text-sm focus:border-[#2490E3] focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                {/* Scrollable Full Catalog Picker */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[340px] overflow-y-auto pr-1">
+                  {filteredCatalog.map((m) => {
+                    const selected = m.sku === product.sku;
+                    return (
+                      <button
+                        key={m.sku}
+                        type="button"
+                        onClick={() => setSelectedSku(m.sku)}
+                        className={`text-left p-3.5 rounded-xl transition-all cursor-pointer flex items-center gap-3 ${
+                          selected
+                            ? 'bg-[#F8F9FA] ring-2 ring-[#136EB4]'
+                            : 'bg-[#F8F9FA]/85 border border-[#D8E0EA] hover:border-[#2490E3]'
+                        }`}
+                      >
+                        <div className="w-14 h-14 rounded-lg bg-[#FDFDFE] flex items-center justify-center p-1 shrink-0 border border-[#D8E0EA]/50">
+                          <img
+                            src={m.image?.url || getFallbackSilhouette(m.material)}
+                            alt={m.name}
+                            className="max-h-full w-auto object-contain"
+                          />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-[#136EB4] leading-snug line-clamp-2">
+                            {m.name}
+                          </p>
+                          <p className="text-[11px] font-mono text-[#10112A]/55 truncate">
+                            {m.sku}
+                          </p>
+                          <p className="text-xs font-semibold text-[#10112A] mt-0.5 tabular-nums">
+                            {m.priceCad != null
+                              ? formatMoney(convertPrice(m.priceCad, currency), currency)
+                              : 'Custom Quote'}
+                          </p>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Active Product Description Card */}
+                <div className="p-4 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-semibold text-[#10112A]">{product.name}</span>
+                    <span className="text-xs font-semibold text-[#136EB4]">{product.tag}</span>
+                  </div>
+                  <p className="text-sm text-[#10112A]/80 leading-relaxed">{product.summary}</p>
+                  <p className="text-xs text-[#10112A]/65">
+                    {product.highlights.join(' · ')}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {/* ================= STEP 2: PANEL & TOP/BASE FINISH SELECTION ================= */}
+            {step === 1 && (
+              <div className="space-y-7">
+                <div>
+                  <h2 className="text-pp-30 font-semibold text-[#10112A]">
+                    2. Front Panel &amp; Top / Base Finishes
+                  </h2>
+                  <p className="mt-1 text-sm text-[#10112A]/75">
+                    Click any finish below — the visualiser immediately updates the front panel,
+                    outer extrusion profile, and all 3 stage views.
+                  </p>
+                </div>
+
+                {/* Top & Base Extrusion Switch */}
+                <div>
+                  <h3 className="text-sm font-semibold text-[#10112A] mb-3">
+                    Top, Base &amp; Extrusion Frame Finish
+                  </h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {EXTRUSION_OPTIONS.map((opt) => {
+                      const active = extrusion.id === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setExtrusion(opt)}
+                          className={`flex items-center gap-3 p-3.5 rounded-xl text-left transition-all cursor-pointer ${
+                            active
+                              ? 'bg-[#F8F9FA] ring-2 ring-[#136EB4]'
+                              : 'bg-[#F8F9FA]/80 border border-[#D8E0EA] hover:border-[#2490E3]'
+                          }`}
+                        >
+                          <span
+                            className="w-9 h-9 rounded-full border border-black/15 shrink-0"
+                            style={{
+                              background: `linear-gradient(135deg, ${opt.color} 0%, ${opt.accent} 55%, ${opt.color} 100%)`,
+                            }}
+                          />
+                          <div className="min-w-0">
+                            <p className="text-sm font-semibold text-[#10112A] leading-tight">
+                              {opt.label}
+                            </p>
+                            <p className="text-xs text-[#10112A]/65 mt-0.5 tabular-nums">
+                              {opt.deltaCad === 0
+                                ? 'Standard'
+                                : `+${formatMoney(convertPrice(opt.deltaCad, currency), currency)}`}
+                            </p>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Front Panel Options (driven by Kevin's Matrix for this SKU!) */}
+                <div>
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="text-sm font-semibold text-[#10112A]">
+                      Front Panel Material &amp; Finish
+                    </h3>
+                    <span className="text-xs text-[#136EB4] font-medium">
+                      {availablePanels.length} options for {product.sku}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {availablePanels.map((pan) => {
+                      const active = activeFrontPanel.id === pan.id;
+                      return (
+                        <button
+                          key={pan.id}
+                          type="button"
+                          onClick={() => {
+                            setSelectedPanelId(pan.id);
+                            setView('front');
+                          }}
+                          className={`flex items-center gap-3 p-3.5 rounded-xl text-left transition-all cursor-pointer ${
+                            active
+                              ? 'bg-[#F8F9FA] ring-2 ring-[#136EB4]'
+                              : 'bg-[#F8F9FA]/80 border border-[#D8E0EA] hover:border-[#2490E3]'
+                          }`}
+                        >
+                          {pan.textureImg ? (
+                            <img
+                              src={pan.textureImg}
+                              alt={pan.label}
+                              className="w-9 h-9 rounded-full object-cover border border-black/15 shrink-0"
+                            />
+                          ) : (
+                            <span
+                              className="w-9 h-9 rounded-full border border-black/15 shrink-0"
+                              style={{ backgroundColor: pan.swatchColor }}
+                            />
+                          )}
+                          <div className="min-w-0">
+                            <p className="text-sm font-semibold text-[#10112A] leading-tight">
+                              {pan.label}
+                            </p>
+                            <p className="text-xs text-[#10112A]/65 mt-0.5 tabular-nums">
+                              {pan.deltaCad === 0
+                                ? 'Included'
+                                : `+${formatMoney(convertPrice(pan.deltaCad, currency), currency)}`}
+                            </p>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* ================= STEP 3: BRANDING & LOGO UPLOAD ================= */}
+            {step === 2 && (
+              <div className="space-y-6">
+                <div>
+                  <h2 className="text-pp-30 font-semibold text-[#10112A]">
+                    3. Custom Branding &amp; Logo Upload
+                  </h2>
+                  <p className="mt-1 text-sm text-[#10112A]/75 leading-relaxed">
+                    Choose your signage fabrication method and upload a <strong>JPEG or PNG</strong>{' '}
+                    logo. Solid white backgrounds on JPEG uploads are automatically cleaned for
+                    realistic panel placement.
+                  </p>
+                </div>
+
+                {/* 5 Approved Branding Options from Build Spec §7 */}
+                <div className="space-y-2.5">
+                  <h3 className="text-sm font-semibold text-[#10112A]">Branding Application Method</h3>
+                  {BRANDING_STYLES.map((st) => {
+                    const active = brandingStyle === st.id;
+                    return (
+                      <button
+                        key={st.id}
+                        type="button"
+                        onClick={() => {
+                          setBrandingStyle(st.id);
+                          setView('front');
+                        }}
+                        className={`w-full text-left p-3.5 rounded-xl transition-all cursor-pointer flex items-start justify-between gap-3 ${
+                          active
+                            ? 'bg-[#F8F9FA] ring-2 ring-[#136EB4]'
+                            : 'bg-[#F8F9FA]/80 border border-[#D8E0EA] hover:border-[#2490E3]'
+                        }`}
+                      >
+                        <div>
+                          <p className="text-sm font-semibold text-[#10112A]">{st.label}</p>
+                          <p className="text-xs text-[#10112A]/70 mt-0.5 leading-snug">{st.desc}</p>
+                        </div>
+                        <span className="text-xs font-semibold text-[#136EB4] tabular-nums shrink-0 mt-0.5">
+                          +{formatMoney(convertPrice(st.priceCad, currency), currency)}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* JPEG / PNG Upload Dropzone (no manual X/Y adjustment control per Kevin's request) */}
+                <div>
+                  <label className="block border-2 border-dashed border-[#136EB4]/50 hover:border-[#2490E3] bg-[#F8F9FA] rounded-2xl p-6 text-center cursor-pointer transition-colors">
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,.jpg,.jpeg,.png"
+                      onChange={handleLogoUpload}
+                      className="sr-only"
+                    />
+                    <Upload className="w-8 h-8 text-[#136EB4] mx-auto mb-2" />
+                    <p className="text-sm font-semibold text-[#10112A]">
+                      {logoFileName ? `Uploaded: ${logoFileName}` : 'Upload Organization Logo (JPEG or PNG only)'}
+                    </p>
+                    <p className="text-xs text-[#10112A]/60 mt-1">
+                      Max 10 MB · Auto-centered on the front panel (exact placement refined by our
+                      mockup designer)
+                    </p>
+                  </label>
+                  {logoError && <p className="text-xs text-red-600 font-semibold mt-2">{logoError}</p>}
+                </div>
+
+                {/* Active logo preview OR 1-click Demo Logos for live showcase */}
+                {logoDataUrl ? (
+                  <div className="flex items-center justify-between p-3.5 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA]">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <img
+                        src={logoDataUrl}
+                        alt="Applied logo"
+                        className="w-12 h-12 object-contain rounded bg-[#EEF2F6] p-1"
+                      />
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-[#10112A] truncate">
+                          {logoFileName}
+                        </p>
+                        <p className="text-xs text-[#136EB4]">
+                          Rendered as {brandingObj.label}
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setLogoDataUrl(null);
+                        setLogoFileName(null);
+                      }}
+                      aria-label="Remove logo"
+                      className="w-8 h-8 rounded-full hover:bg-[#EEF2F6] flex items-center justify-center text-[#10112A]/60 hover:text-red-600 cursor-pointer"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <p className="text-xs font-semibold text-[#10112A]/65 flex items-center gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5 text-[#136EB4]" />
+                      Or test instantly with a sample venue logo:
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {SAMPLE_LOGOS.map((sample) => (
+                        <button
+                          key={sample.name}
+                          type="button"
+                          onClick={() => {
+                            setLogoDataUrl(sample.url);
+                            setLogoFileName(`${sample.name}.png`);
+                            setView('front');
+                          }}
+                          className="px-3 py-1.5 rounded-lg bg-[#F8F9FA] border border-[#D8E0EA] hover:border-[#2490E3] text-xs font-semibold text-[#136EB4] cursor-pointer"
+                        >
+                          Try "{sample.name}"
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* ================= STEP 4: SKU-SPECIFIC ACCESSORIES VIA HOTSPOTS ================= */}
+            {step === 3 && (
+              <div className="space-y-5">
+                <div>
+                  <h2 className="text-pp-30 font-semibold text-[#10112A]">
+                    4. Accessories &amp; Hotspots ({hotspots.length} Compatible)
+                  </h2>
+                  <p className="mt-1 text-sm text-[#10112A]/75">
+                    Click hotspots directly on the Front, Top, or Back stage views—or toggle
+                    compatible factory options from Kevin’s matrix below.
+                  </p>
+                </div>
+
+                {focusedHotspot && (
+                  <div className="p-4 rounded-xl bg-[#DCE8F3] text-[#10112A]">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-xs font-semibold text-[#136EB4]">
+                        Active Hotspot · {focusedHotspot.view.toUpperCase()} VIEW
+                      </p>
+                      {focusedHotspot.optionSku && (
+                        <span className="text-[11px] font-mono text-[#10112A]/65">
+                          {focusedHotspot.optionSku}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-sm font-semibold mt-0.5">{focusedHotspot.optionName}</p>
+                    <p className="text-xs text-[#10112A]/80 mt-1">{focusedHotspot.detail}</p>
+                  </div>
+                )}
+
+                {hotspots.length === 0 ? (
+                  <p className="text-sm text-[#10112A]/75 p-4 rounded-xl bg-[#F8F9FA]">
+                    This model comes ready-configured with standard factory inclusions. Proceed to
+                    Review &amp; Quote to request custom AV modifications.
+                  </p>
+                ) : (
+                  <div className="space-y-2 max-h-[380px] overflow-y-auto pr-1">
+                    {hotspots.map((hs) => {
+                      const active = hs.included || selectedAccIds.includes(hs.id);
+                      return (
+                        <button
+                          key={hs.id}
+                          type="button"
+                          onClick={() => toggleHotspot(hs)}
+                          className={`w-full flex items-center justify-between gap-3 p-3.5 rounded-xl text-left transition-all cursor-pointer ${
+                            active
+                              ? 'bg-[#F8F9FA] ring-2 ring-[#136EB4]'
+                              : 'bg-[#F8F9FA]/80 border border-[#D8E0EA] hover:border-[#2490E3]'
+                          }`}
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <span
+                              className={`w-5 h-5 rounded flex items-center justify-center shrink-0 ${
+                                active
+                                  ? 'bg-[#136EB4] text-[#F8F9FA]'
+                                  : 'border border-[#10112A]/35'
+                              }`}
+                            >
+                              {active && <Check className="w-3.5 h-3.5" />}
+                            </span>
+                            <div className="min-w-0">
+                              <p className="text-sm font-medium text-[#10112A] leading-snug">
+                                {hs.shortLabel}
+                              </p>
+                              <p className="text-[11px] text-[#10112A]/55">
+                                {hs.view.toUpperCase()} view
+                                {hs.optionSku ? ` · ${hs.optionSku}` : ''}
+                              </p>
+                            </div>
+                          </div>
+                          <span className="text-xs font-semibold text-[#136EB4] tabular-nums shrink-0">
+                            {hs.included
+                              ? 'Included'
+                              : `+${formatMoney(convertPrice(hs.priceCad, currency), currency)}`}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* Packaging Rule Callout */}
+                <div className="p-3.5 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] flex items-start gap-3 text-xs text-[#10112A]/80">
+                  <Package className="w-4 h-4 text-[#136EB4] shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-semibold text-[#10112A]">Packaging Rule</p>
+                    <p className="mt-0.5">
+                      {hasRoadCase
+                        ? 'Road Case selected — protective shipping crate is automatically waived.'
+                        : requiresCrate
+                          ? `Custom wooden shipping crate (+${formatMoney(convertPrice(crateFeeCad, currency), currency)}) is required for this model unless a Road Case is selected.`
+                          : 'Ships fully assembled in Podium Pros commercial protective packaging.'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* ================= STEP 5: REVIEW, PRINTABLE PROPOSAL & QUOTE ================= */}
+            {step === 4 && (
+              <div className="space-y-5">
+                {confirmedQuoteId ? (
+                  <div className="bg-[#F8F9FA] rounded-2xl p-6 border border-[#D8E0EA] space-y-4">
+                    <div className="flex items-center gap-3">
+                      <CheckCircle2 className="w-9 h-9 text-[#136EB4] shrink-0" />
+                      <div>
+                        <p className="text-xs font-semibold text-[#136EB4]">Proposal Draft Ready</p>
+                        <h2 className="text-xl font-bold text-[#10112A]">
+                          Quote #{confirmedQuoteId}
+                        </h2>
+                      </div>
+                    </div>
+                    <p className="text-sm text-[#10112A]/80 leading-relaxed">
+                      Confirmation sent to <strong>{contactEmail || 'your email'}</strong> and our
+                      Barrie, Ontario sales &amp; mockup team. Production never begins until you
+                      approve our formal visual proof.
+                    </p>
+                    <div className="p-4 rounded-xl bg-[#EEF2F6] text-xs space-y-1.5">
+                      <p>
+                        <strong>Model:</strong> {product.name} ({product.sku})
+                      </p>
+                      <p>
+                        <strong>Extrusion / Panel:</strong> {extrusion.label} / {activeFrontPanel.label}
+                      </p>
+                      <p>
+                        <strong>Branding:</strong>{' '}
+                        {logoDataUrl ? `${brandingObj.label} (${logoFileName})` : 'None selected'}
+                      </p>
+                      <p>
+                        <strong>Accessories:</strong>{' '}
+                        {selectedHotspots.length > 0
+                          ? selectedHotspots.map((h) => h.shortLabel).join(', ')
+                          : 'Standard factory configuration'}
+                      </p>
+                      <p className="text-sm font-bold text-[#136EB4] pt-1 tabular-nums">
+                        Estimated Total: {formatMoney(convertPrice(estimatedCad, currency), currency)}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-2.5 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => window.print()}
+                        className="pp-btn-outline text-xs px-4 py-2.5 cursor-pointer"
+                      >
+                        <Printer className="w-4 h-4" />
+                        Print / Save PDF
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const url = getCanvasPngRef.current();
+                          if (!url) return;
+                          const a = document.createElement('a');
+                          a.href = url;
+                          a.download = `podium-pros-${confirmedQuoteId.toLowerCase()}.png`;
+                          a.click();
+                        }}
+                        className="pp-btn-outline text-xs px-4 py-2.5 cursor-pointer"
+                      >
+                        <Download className="w-4 h-4" />
+                        Download Mockup
+                      </button>
+                      <Link href="/login/" className="pp-btn-primary text-xs px-4 py-2.5">
+                        View Saved Quotes
+                      </Link>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <div>
+                      <h2 className="text-pp-30 font-semibold text-[#10112A]">
+                        5. Review &amp; Proposal Quote
+                      </h2>
+                      <p className="mt-1 text-sm text-[#10112A]/75">
+                        Generate a printable/emailable proposal draft for Heather’s mockup workflow,
+                        or add directly to cart.
+                      </p>
+                    </div>
+
+                    {/* Itemized Proposal Summary */}
+                    <div className="bg-[#F8F9FA] rounded-xl p-4 border border-[#D8E0EA] text-sm space-y-2">
+                      <div className="flex justify-between gap-2">
+                        <span className="font-semibold">
+                          {product.name}{' '}
+                          <span className="font-mono text-xs text-[#10112A]/55">({product.sku})</span>
+                        </span>
+                        <span className="font-semibold tabular-nums">
+                          {formatMoney(convertPrice(baseCad, currency), currency)}
+                        </span>
+                      </div>
+                      <div className="flex justify-between gap-2 text-xs text-[#10112A]/75">
+                        <span>
+                          {extrusion.label} / {activeFrontPanel.label}
+                        </span>
+                        <span className="tabular-nums">
+                          {extrusion.deltaCad + activeFrontPanel.deltaCad === 0
+                            ? 'Included'
+                            : `+${formatMoney(
+                                convertPrice(extrusion.deltaCad + activeFrontPanel.deltaCad, currency),
+                                currency
+                              )}`}
+                        </span>
+                      </div>
+                      {logoDataUrl && (
+                        <div className="flex justify-between gap-2 text-xs text-[#10112A]/75">
+                          <span>
+                            {brandingObj.label} ({logoFileName})
+                          </span>
+                          <span className="tabular-nums">
+                            +{formatMoney(convertPrice(brandingCad, currency), currency)}
+                          </span>
+                        </div>
+                      )}
+                      {selectedHotspots.map((h) => (
+                        <div key={h.id} className="flex justify-between gap-2 text-xs text-[#10112A]/75">
+                          <span>{h.shortLabel}</span>
+                          <span className="tabular-nums">
+                            {h.included
+                              ? 'Included'
+                              : `+${formatMoney(convertPrice(h.priceCad, currency), currency)}`}
+                          </span>
+                        </div>
+                      ))}
+                      {requiresCrate && (
+                        <div className="flex justify-between gap-2 text-xs text-[#10112A]/75">
+                          <span>Required Protective Shipping Crate</span>
+                          <span className="tabular-nums">
+                            +{formatMoney(convertPrice(crateFeeCad, currency), currency)}
+                          </span>
+                        </div>
+                      )}
+                      <div className="pt-2 border-t border-[#D8E0EA] flex justify-between font-bold text-base text-[#136EB4]">
+                        <span>Estimated Total ({currency})</span>
+                        <span className="tabular-nums">
+                          {formatMoney(convertPrice(estimatedCad, currency), currency)}
+                        </span>
+                      </div>
+                    </div>
+
+                    <form onSubmit={handleSubmitQuote} className="space-y-3">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input
+                          type="text"
+                          required
+                          value={contactName}
+                          onChange={(e) => setContactName(e.target.value)}
+                          placeholder="Full Name *"
+                          className="h-11 px-4 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] text-sm focus:border-[#2490E3] focus:outline-none"
+                        />
+                        <input
+                          type="email"
+                          required
+                          value={contactEmail}
+                          onChange={(e) => setContactEmail(e.target.value)}
+                          placeholder="Work Email *"
+                          className="h-11 px-4 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] text-sm focus:border-[#2490E3] focus:outline-none"
+                        />
+                      </div>
+                      <input
+                        type="text"
+                        value={orgName}
+                        onChange={(e) => setOrgName(e.target.value)}
+                        placeholder="Organization / Venue Name"
+                        className="w-full h-11 px-4 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] text-sm focus:border-[#2490E3] focus:outline-none"
+                      />
+                      <textarea
+                        rows={2}
+                        value={projectNotes}
+                        onChange={(e) => setProjectNotes(e.target.value)}
+                        placeholder="Delivery postal/ZIP code, target event date, or special AV notes..."
+                        className="w-full p-3.5 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] text-sm focus:border-[#2490E3] focus:outline-none"
+                      />
+
+                      <div className="flex flex-col sm:flex-row gap-3 pt-1">
+                        <button type="submit" className="pp-btn-primary flex-1 cursor-pointer">
+                          Request Formal Quote &amp; Proof
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleDirectPurchaseCart}
+                          className="pp-btn-outline cursor-pointer"
+                        >
+                          Add to Cart
+                        </button>
+                      </div>
+                    </form>
+                  </>
+                )}
+              </div>
+            )}
+
+            {/* Step Prev / Next Bar */}
+            <div className="mt-8 pt-5 border-t border-[#D8E0EA] flex items-center justify-between gap-4">
+              <button
+                type="button"
+                disabled={step === 0}
+                onClick={() => setStep((s) => Math.max(0, s - 1))}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold text-[#10112A] hover:text-[#136EB4] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" />
+                Previous
+              </button>
+
+              {step < STEPS.length - 1 && (
+                <button
+                  type="button"
+                  onClick={() => setStep((s) => Math.min(STEPS.length - 1, s + 1))}
+                  className="pp-btn-primary text-sm cursor-pointer"
+                >
+                  Next: {STEPS[step + 1].replace(/^\d+\.\s*/, '')}
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+};

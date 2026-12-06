@@ -1,0 +1,337 @@
+{
+  "hero": {
+    "slides": [
+      {
+        "type": "video",
+        "src": "/images/home/hero/slide-1.mp4",
+        "poster": "/images/home/hero/slide-1-poster.webp"
+      },
+      {
+        "type": "img",
+        "src": "/images/home/hero/slide-2.webp",
+        "poster": null
+      },
+      {
+        "type": "img",
+        "src": "/images/home/hero/slide-3.webp",
+        "poster": null
+      }
+    ],
+    "title": "Ready To Take The Stage",
+    "buttons": [
+      {
+        "label": "View All Podiums",
+        "href": "/shop-all/"
+      },
+      {
+        "label": "Talk To Our Team",
+        "href": "/contact-us/"
+      }
+    ]
+  },
+  "finderBanner": {
+    "title": "Your Perfect Podium Starts Here",
+    "text": "Find the right podium for your space, needs, and presentation style in just a few quick steps.",
+    "href": "/find-your-podium/"
+  },
+  "categories": [
+    {
+      "name": "Aluminum",
+      "href": "/aluminum/",
+      "img": "/images/home/categories/aluminum.webp"
+    },
+    {
+      "name": "Wood",
+      "href": "/wood/",
+      "img": "/images/home/categories/wood.webp"
+    },
+    {
+      "name": "Acrylic",
+      "href": "/acrylic/",
+      "img": "/images/products/pf-acrylic-1.webp"
+    },
+    {
+      "name": "Digital",
+      "href": "/digital/",
+      "img": "/images/home/categories/digital.webp"
+    },
+    {
+      "name": "Accessible",
+      "href": "/accessible/",
+      "img": "/images/home/categories/accessible.webp"
+    },
+    {
+      "name": "Customizations",
+      "href": "/customizations/",
+      "img": "/images/home/categories/customizations.webp"
+    }
+  ],
+  "tiles": [
+    {
+      "name": "Best Sellers",
+      "href": "/best-sellers/",
+      "img": "/images/nav/products/best-sellers.webp"
+    },
+    {
+      "name": "New Arrivals",
+      "href": "/new-arrivals/",
+      "img": "/images/nav/products/aluminum.webp"
+    },
+    {
+      "name": "On Sale",
+      "href": "/on-sale/",
+      "img": "/images/nav/products/acrylic-lecterns.webp"
+    }
+  ],
+  "configBanner": {
+    "title": "Configure Your Podium",
+    "img": "/images/collections/digital/configurator-tile.webp",
+    "alt": "Two people configuring a branded aluminum podium on a laptop",
+    "button": {
+      "label": "Start Here",
+      "href": "/configure/"
+    }
+  },
+  "industrySection": {
+    "title": "Explore By Industry",
+    "note": "List of industries comes from content/navigation.json → industries. Hovering a name swaps the photo on the right."
+  },
+  "aboutBanner": {
+    "title": "Designed and / Manufactured in Canada",
+    "aside": "Over 25 years of experience goes into every podium we make.",
+    "video": "/images/home/about-banner.mp4",
+    "poster": "/images/home/about-banner-poster.webp",
+    "button": {
+      "label": "About Us",
+      "href": "/about-us/"
+    }
+  },
+  "trusted": {
+    "title": "Trusted By Organizations Worldwide",
+    "subtitle": "We are committed to making you, and your brand, stand out on stage",
+    "items": [
+      {
+        "name": "Air Canada",
+        "photo": "/images/nav/products/signage.webp",
+        "photoAlt": "A Podium Pros lectern in use at Air Canada",
+        "logo": "/images/home/trusted/air-canada-logo.webp"
+      },
+      {
+        "name": "Augusta University",
+        "photo": "/images/home/trusted/augusta-university-photo.webp",
+        "photoAlt": "A Podium Pros lectern in use at Augusta University",
+        "logo": null
+      },
+      {
+        "name": "The Bishop Strachan School",
+        "photo": "/images/home/trusted/the-bishop-strachan-school-photo.webp",
+        "photoAlt": "A Podium Pros lectern in use at The Bishop Strachan School",
+        "logo": "/images/home/trusted/the-bishop-strachan-school-logo.webp"
+      },
+      {
+        "name": "Brandon Police Service",
+        "photo": "/images/home/trusted/brandon-police-service-photo.webp",
+        "photoAlt": "A Podium Pros lectern in use at Brandon Police Service",
+        "logo": "/images/home/trusted/brandon-police-service-logo.webp"
+      },
+      {
+        "name": "California State University, San Bernardino",
+        "photo": "/images/home/trusted/california-state-university-san-bernardino-photo.webp",
+        "photoAlt": "A Podium Pros lectern in use at California State University, San Bernardino",
+        "logo": "/images/home/trusted/california-state-university-san-bernardino-logo.webp"
+      },
+      {
+        "name": "City of Greenville, South Carolina",
+        "photo": "/images/home/trusted/city-of-greenville-south-carolina-photo.webp",
+        "photoAlt": "A Podium Pros lectern in use at City of Greenville, South Carolina",
+        "logo": "/images/home/trusted/city-of-greenville-south-carolina-logo.webp"
+      },
+      {
+        "name": "City of North Las Vegas Fire & Rescue",
+        "photo": "/images/home/trusted/city-of-north-las-vegas-fire-and-rescue-photo.webp",
+        "photoAlt": "A Podium Pros lectern in use at City of North Las Vegas Fire & Rescue",
+        "logo": "/images/home/trusted/city-of-north-las-vegas-fire-and-rescue-logo.webp"
+      },
+      {
+        "name": "Cleveland Public Library",
+        "photo": "/images/home/trusted/cleveland-public-library-photo.webp",
+        "photoAlt": "A Podium Pros lectern in use at Cleveland Public Library",
+        "logo": "/images/home/trusted/cleveland-public-library-logo.webp"
+      },
+      {
+        "name": "Collège Beaubois",
+        "photo": "/images/home/trusted/college-beaubois-photo.webp",
+        "photoAlt": "A Podium Pros lectern in use at Collège Beaubois",
+        "logo": "/images/home/trusted/college-beaubois-logo.webp"
+      },
+      {
+        "name": "Dexter Southfield",
+        "photo": "/images/home/trusted/dexter-southfield-photo.webp",
+        "photoAlt": "A Podium Pros lectern in use at Dexter Southfield",
+        "logo": "/images/home/trusted/dexter-southfield-logo.webp"
+      },
+      {
+        "name": "Doyon, Limited",
+        "photo": "/images/home/trusted/doyon-limited-photo.webp",
+        "photoAlt": "A Podium Pros lectern in use at Doyon, Limited",
+        "logo": "/images/home/trusted/doyon-limited-logo.webp"
+      },
+      {
+        "name": "Elexicon Energy",
+        "photo": "/images/home/trusted/elexicon-energy-photo.webp",
+        "photoAlt": "A Podium Pros lectern in use at Elexicon Energy",
+        "logo": "/images/home/trusted/elexicon-energy-logo.webp"
+      },
+      {
+        "name": "Fairmont Château Laurier",
+        "photo": "/images/home/trusted/fairmont-chateau-laurier-photo.webp",
+        "photoAlt": "A Podium Pros lectern in use at Fairmont Château Laurier",
+        "logo": "/images/home/trusted/fairmont-chateau-laurier-logo.webp"
+      },
+      {
+        "name": "FireKeepers Casino Hotel",
+        "photo": "/images/home/trusted/firekeepers-casino-hotel-photo.webp",
+        "photoAlt": "A Podium Pros lectern in use at FireKeepers Casino Hotel",
+        "logo": "/images/home/trusted/firekeepers-casino-hotel-logo.webp"
+      },
+      {
+        "name": "Four Seasons Hotels and Resorts",
+        "photo": "/images/home/trusted/four-seasons-hotels-and-resorts-photo.webp",
+        "photoAlt": "A Podium Pros lectern in use at Four Seasons Hotels and Resorts",
+        "logo": "/images/home/trusted/four-seasons-hotels-and-resorts-logo.webp"
+      },
+      {
+        "name": "Justice Institute of British Columbia",
+        "photo": "/images/home/trusted/justice-institute-of-british-columbia-photo.webp",
+        "photoAlt": "A Podium Pros lectern in use at Justice Institute of British Columbia",
+        "logo": "/images/home/trusted/justice-institute-of-british-columbia-logo.webp"
+      },
+      {
+        "name": "Northwestern College",
+        "photo": "/images/home/trusted/northwestern-college-photo.webp",
+        "photoAlt": "A Podium Pros lectern in use at Northwestern College",
+        "logo": "/images/home/trusted/northwestern-college-logo.webp"
+      },
+      {
+        "name": "The Palm Beaches Convention Center",
+        "photo": "/images/home/trusted/the-palm-beaches-convention-center-photo.webp",
+        "photoAlt": "A Podium Pros lectern in use at The Palm Beaches Convention Center",
+        "logo": "/images/home/trusted/the-palm-beaches-convention-center-logo.webp"
+      },
+      {
+        "name": "The Ritz-Carlton, Toronto",
+        "photo": "/images/home/trusted/the-ritz-carlton-toronto-photo.webp",
+        "photoAlt": "A Podium Pros lectern in use at The Ritz-Carlton, Toronto",
+        "logo": "/images/home/trusted/the-ritz-carlton-toronto-logo.webp"
+      },
+      {
+        "name": "Sheraton Cavalier Saskatoon",
+        "photo": "/images/home/trusted/sheraton-cavalier-saskatoon-photo.webp",
+        "photoAlt": "A Podium Pros lectern in use at Sheraton Cavalier Saskatoon",
+        "logo": "/images/home/trusted/sheraton-cavalier-saskatoon-logo.webp"
+      },
+      {
+        "name": "St.Amant",
+        "photo": "/images/home/trusted/st-amant-photo.webp",
+        "photoAlt": "A Podium Pros lectern in use at St.Amant",
+        "logo": "/images/home/trusted/st-amant-logo.webp"
+      },
+      {
+        "name": "St. Jude Children's Research Hospital",
+        "photo": "/images/home/trusted/st-jude-childrens-research-hospital-photo.webp",
+        "photoAlt": "A Podium Pros lectern in use at St. Jude Children's Research Hospital",
+        "logo": "/images/home/trusted/st-jude-childrens-research-hospital-logo.webp"
+      },
+      {
+        "name": "Toronto Metropolitan University School of Medicine",
+        "photo": "/images/home/trusted/toronto-metropolitan-university-school-of-medicine-photo.webp",
+        "photoAlt": "A Podium Pros lectern in use at Toronto Metropolitan University School of Medicine",
+        "logo": null
+      },
+      {
+        "name": "U.S. Soccer National Training Center",
+        "photo": "/images/home/trusted/u-s-soccer-national-training-center-photo.webp",
+        "photoAlt": "A Podium Pros lectern in use at U.S. Soccer National Training Center",
+        "logo": "/images/home/trusted/u-s-soccer-national-training-center-logo.webp"
+      },
+      {
+        "name": "Hart House, University of Toronto",
+        "photo": "/images/home/trusted/hart-house-university-of-toronto-photo.webp",
+        "photoAlt": "A Podium Pros lectern in use at Hart House, University of Toronto",
+        "logo": "/images/home/trusted/hart-house-university-of-toronto-logo.webp"
+      }
+    ],
+    "loadMore": "Shows two rows (7 per row desktop, 5 tablet, 3 mobile), then a Load More (n) button"
+  },
+  "reviews": {
+    "title": "Customer Testimonials",
+    "summary": {
+      "name": "Podium Pros Inc.",
+      "score": "5.0",
+      "count": "Based on 73 reviews",
+      "cta": "https://www.google.com/search?q=Podium+Pros+Inc+Barrie+reviews"
+    },
+    "items": [
+      {
+        "name": "Spencer Potter",
+        "when": "last year",
+        "avatarColor": "rgb(43, 58, 140)",
+        "text": "Ordered the Aluminum Motorized Accessible lectern. First, this was one of the few wheelchair accessible lecterns I could find. Second, this was the only…"
+      },
+      {
+        "name": "Info @UFFW",
+        "when": "last year",
+        "avatarColor": "rgb(232, 112, 26)",
+        "text": "Need a podium? They are the right choice. We ordered our new podium from podium pros and couldn’t be happier with every aspect of their service. From design, …"
+      },
+      {
+        "name": "Misty Knorr",
+        "when": "2 years ago",
+        "avatarColor": "rgb(60, 141, 90)",
+        "text": "The team at Podium Pros Inc were very quick to get me all the information I needed, the order was placed and delivered in record time. I would highly recommend them."
+      }
+    ],
+    "note": "Static stand-in for the live Google reviews widget"
+  },
+  "instagram": {
+    "title": "Where The World Takes The Stage",
+    "handle": "@podiumpros",
+    "href": "https://www.instagram.com/podiumpros/",
+    "photos": [
+      {
+        "alt": "Speaker at a Podium Pros lectern at a Barrie stadium event",
+        "img": "/images/home/instagram/photo-1.webp"
+      },
+      {
+        "alt": "Speakers at a Podium Pros lectern at the Calgary Stampede",
+        "img": "/images/home/instagram/photo-2.webp"
+      },
+      {
+        "alt": "Remembrance Day ceremony with a Vaughan acrylic lectern",
+        "img": "/images/home/instagram/photo-3.webp"
+      },
+      {
+        "alt": "Speaker at a Seneca branded aluminum lectern outdoors",
+        "img": "/images/home/instagram/photo-4.webp"
+      },
+      {
+        "alt": "Speaker at a Podium Pros lectern at a Barrie stadium event",
+        "img": "/images/home/instagram/photo-5.webp"
+      }
+    ]
+  },
+  "usps": "See content/global.json → usps (shared with collection and industry pages)",
+  "sectionOrder": [
+    "hero",
+    "finderBanner",
+    "categories",
+    "tiles",
+    "configBanner",
+    "industrySection",
+    "aboutBanner",
+    "trusted",
+    "reviews",
+    "instagram",
+    "usps"
+  ]
+}

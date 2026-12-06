@@ -1,0 +1,271 @@
+{
+  "brand": {
+    "name": "Podium Pros",
+    "logoOnDark": "/images/brand/logo-white.webp",
+    "logoOnLight": "/images/brand/logo-navy.webp",
+    "footerWordmark": "/images/brand/footer-wordmark.webp",
+    "googleReviewsBadge": "/images/brand/footer-google-reviews.webp"
+  },
+  "header": {
+    "nav": [
+      "Products",
+      "Industries",
+      "Resources",
+      "Why Podium Pros",
+      "Contact"
+    ],
+    "searchPlaceholder": "Search",
+    "utility": [
+      {
+        "label": "Account",
+        "href": "/login/"
+      },
+      {
+        "label": "Cart",
+        "href": "/cart/"
+      },
+      {
+        "label": "Currency (CAD / USD toggle with flag)",
+        "href": null
+      },
+      {
+        "label": "Phone",
+        "href": "tel:+18557396745"
+      }
+    ]
+  },
+  "footer": {
+    "columns": [
+      {
+        "title": "Support",
+        "links": [
+          "Shipping",
+          "Returns",
+          "Warranty",
+          "Installation Guides",
+          "Care Instructions",
+          "FAQs"
+        ]
+      },
+      {
+        "title": "Shop",
+        "links": [
+          "New Arrivals",
+          "Best Sellers",
+          "On-Sale",
+          "Aluminum Lecterns",
+          "Wood Lecterns",
+          "Acrylic Lecterns",
+          "Digital Podiums",
+          "Accessible Lecterns",
+          "Accessories"
+        ]
+      },
+      {
+        "title": "Explore",
+        "links": [
+          "About Us",
+          "Distributors",
+          "Innovation",
+          "Blog",
+          "Contact Us"
+        ]
+      },
+      {
+        "title": "Account",
+        "links": [
+          "Log In or Sign Up",
+          "My Orders",
+          "My Wish List",
+          "My Products"
+        ]
+      }
+    ],
+    "linkHrefs": [
+      {
+        "label": "Shipping",
+        "href": "/shipping/"
+      },
+      {
+        "label": "Returns",
+        "href": "/returns/"
+      },
+      {
+        "label": "Warranty",
+        "href": "/warranty/"
+      },
+      {
+        "label": "Installation Guides",
+        "href": "/installation-guides/"
+      },
+      {
+        "label": "Care Instructions",
+        "href": "/care-instructions/"
+      },
+      {
+        "label": "FAQs",
+        "href": "/faqs/"
+      },
+      {
+        "label": "New Arrivals",
+        "href": "/new-arrivals/"
+      },
+      {
+        "label": "Best Sellers",
+        "href": "/best-sellers/"
+      },
+      {
+        "label": "On-Sale",
+        "href": "/on-sale/"
+      },
+      {
+        "label": "Aluminum Lecterns",
+        "href": "/aluminum/"
+      },
+      {
+        "label": "Wood Lecterns",
+        "href": "/wood/"
+      },
+      {
+        "label": "Acrylic Lecterns",
+        "href": "/acrylic/"
+      },
+      {
+        "label": "Digital Podiums",
+        "href": "/digital/"
+      },
+      {
+        "label": "Accessible Lecterns",
+        "href": "/accessible/"
+      },
+      {
+        "label": "Accessories",
+        "href": "/accessories/"
+      },
+      {
+        "label": "About Us",
+        "href": "/about-us/"
+      },
+      {
+        "label": "Distributors",
+        "href": "/distributors/"
+      },
+      {
+        "label": "Innovation",
+        "href": "/innovation/"
+      },
+      {
+        "label": "Blog",
+        "href": "/blog/"
+      },
+      {
+        "label": "Contact Us",
+        "href": "/contact-us/"
+      },
+      {
+        "label": "Log In or Sign Up",
+        "href": "/login/"
+      },
+      {
+        "label": "My Orders",
+        "href": "/account/orders/"
+      },
+      {
+        "label": "My Wish List",
+        "href": "/account/wishlist/"
+      },
+      {
+        "label": "My Products",
+        "href": "/account/products/"
+      },
+      {
+        "label": "Sales & Customer Service: 1-855-739-6745",
+        "href": "tel:+18557396745"
+      },
+      {
+        "label": "Privacy Policy",
+        "href": "/privacy-policy/"
+      },
+      {
+        "label": null,
+        "href": "https://www.google.com/search?q=Podium+Pros+Inc+Barrie+reviews"
+      },
+      {
+        "label": "LinkedIn",
+        "href": "https://www.linkedin.com/company/podium-pros-inc"
+      },
+      {
+        "label": "Instagram",
+        "href": "https://www.instagram.com/podiumpros/"
+      },
+      {
+        "label": "Facebook",
+        "href": "https://www.facebook.com/podiumproslecterns/"
+      },
+      {
+        "label": "YouTube",
+        "href": "https://www.youtube.com/channel/UCqfmDSW2EyABjkO0d9uK9FQ/featured"
+      }
+    ],
+    "phone": {
+      "label": "Sales & Customer Service:",
+      "number": "1-855-739-6745",
+      "href": "tel:+18557396745"
+    },
+    "address": [
+      "Podium Pros",
+      "10-353 Saunders Rd.",
+      "Barrie, ON. L4N 9A3"
+    ],
+    "hours": {
+      "label": "Business Hours",
+      "text": "Monday – Friday 8:00am – 5:00pm"
+    },
+    "legal": "© {year} Podium Pros. All rights reserved.",
+    "privacy": {
+      "label": "Privacy Policy",
+      "href": "/privacy-policy/"
+    },
+    "social": [
+      "LinkedIn",
+      "Instagram",
+      "Facebook",
+      "YouTube"
+    ]
+  },
+  "usps": [
+    {
+      "title": "Proudly Made in Canada",
+      "text": "Canadian craftsmanship, refined over 25+ years.",
+      "icon": "/images/icons/usp-proudly-made-in-canada.webp"
+    },
+    {
+      "title": "Built to Your Vision",
+      "text": "Personalized finishes, features, and technology integration.",
+      "icon": "/images/icons/usp-built-to-your-vision.webp"
+    },
+    {
+      "title": "Innovative Design",
+      "text": "Where exceptional aesthetics meet thoughtful functionality.",
+      "icon": "/images/icons/usp-innovative-design.webp"
+    },
+    {
+      "title": "International Shipping*",
+      "text": "From our workshop to stages around the world.",
+      "icon": "/images/icons/usp-international-shipping.webp"
+    },
+    {
+      "title": "Fast Lead Times",
+      "text": "Quality podiums, delivered when you need them.",
+      "icon": "/images/icons/usp-fast-lead-times.webp"
+    }
+  ],
+  "chat": {
+    "provider": "Tidio (the demo is a front-end mock only; install the real Tidio widget)",
+    "launcherLabel": "Chat",
+    "tooltip": "Help Me Find The Right Lectern",
+    "greeting": "Hi there 👋 Need help finding the right lectern? Start a conversation with our team.",
+    "transcriptText": "Hi there 👋 Need help finding the right lectern? Start a conversation with our team. Hi! Thanks for visiting Podium Pros. How can we help you today? Before we start, please introduce yourself: Name Please enter your name. Email Please enter a valid email address. By continuing, you consent to this chat being saved for quality assurance. Start chat Message Powered by Tidio"
+  },
+  "notFoundToast": "In the demo, links to pages not built yet show a small notice. In the real app these are real routes."
+}

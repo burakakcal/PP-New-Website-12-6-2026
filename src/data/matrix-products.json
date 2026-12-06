@@ -1,0 +1,271 @@
+{
+  "source": "Podium Accessory Matrix.xlsx, emailed by Kevin Phillips 2026-11-12 (draft; more changes expected)",
+  "status_legend": {
+    "Default": "Default selection on the website",
+    "True": "Available as an option on the website",
+    "False": "Special order only, not an option on the website",
+    "N/A": "Not applicable to this podium",
+    "Included": "Comes with the podium",
+    "Required": "Crate required unless a road case is ordered"
+  },
+  "products": [
+    {
+      "col": "C",
+      "sku": "1AL-VH1-S-BLK",
+      "name": "VH1 Standard",
+      "sku_note": ""
+    },
+    {
+      "col": "D",
+      "sku": "1AL-VH1-D",
+      "name": "VH1 Deluxe",
+      "sku_note": ""
+    },
+    {
+      "col": "E",
+      "sku": "1ALT-VH1-C-****",
+      "name": "VH1 Woodgrain (Thermo)",
+      "sku_note": "**** to be replaced by name: Crème de la Crème = 1ALT-VH1-C-CRÈME Sunset Cruise = 1ALT-VH1-C-SUNC Sunday Brunch = 1ALT-VH1-C-SUNB Maple = 1ALT-VH1-C-MAP"
+    },
+    {
+      "col": "F",
+      "sku": "1AL-VH1-S-SLV",
+      "name": "VH1 Silver",
+      "sku_note": ""
+    },
+    {
+      "col": "G",
+      "sku": "1AL-H2-S-M",
+      "name": "H2 Standard",
+      "sku_note": ""
+    },
+    {
+      "col": "H",
+      "sku": "1AL-H2-D",
+      "name": "H2 Deluxe",
+      "sku_note": ""
+    },
+    {
+      "col": "I",
+      "sku": "1ALT-H2-C-****",
+      "name": "H2 Woodgrain (Thermo)",
+      "sku_note": "**** to be replaced by name: Crème de la Crème = 1ALT-H2-C-CREME Sunset Cruise = 1ALT-H2-C-SUNC Sunday Brunch = 1ALT-H2-C-SUNB Maple = 1ALT-H2-C-MAP"
+    },
+    {
+      "col": "J",
+      "sku": "1AL-H2-S-SLV",
+      "name": "H2 Silver",
+      "sku_note": ""
+    },
+    {
+      "col": "K",
+      "sku": "1AL-CS1-M",
+      "name": "CS1 Standard",
+      "sku_note": ""
+    },
+    {
+      "col": "L",
+      "sku": "1AL-CS1-D",
+      "name": "CS1 Deluxe",
+      "sku_note": ""
+    },
+    {
+      "col": "M",
+      "sku": "1AL-CS2",
+      "name": "CS2 Standard",
+      "sku_note": ""
+    },
+    {
+      "col": "N",
+      "sku": "1AL-CS2-D",
+      "name": "CS2 Deluxe",
+      "sku_note": ""
+    },
+    {
+      "col": "O",
+      "sku": "1AL-DIG-CS2",
+      "name": "CS2 Digital",
+      "sku_note": ""
+    },
+    {
+      "col": "P",
+      "sku": "1AL-DIG-CS2-D",
+      "name": "CS2 Digital Deluxe",
+      "sku_note": ""
+    },
+    {
+      "col": "Q",
+      "sku": "1AL-H2W-SLV-V2",
+      "name": "H2W Standard",
+      "sku_note": ""
+    },
+    {
+      "col": "R",
+      "sku": "1AL-H2W-BLK",
+      "name": "H2W Deluxe",
+      "sku_note": ""
+    },
+    {
+      "col": "S",
+      "sku": "1AL-DIG-H2W",
+      "name": "H2W Digital",
+      "sku_note": ""
+    },
+    {
+      "col": "T",
+      "sku": "1AL-DIG-H2W-D",
+      "name": "H2W Digital Deluxe",
+      "sku_note": ""
+    },
+    {
+      "col": "U",
+      "sku": "1AL-H2W-M-SLV-V2",
+      "name": "H2W Media",
+      "sku_note": ""
+    },
+    {
+      "col": "V",
+      "sku": "1AL-H2W-M-BLK",
+      "name": "H2W Media Deluxe",
+      "sku_note": ""
+    },
+    {
+      "col": "W",
+      "sku": "1AL-ACC-ADJ",
+      "name": "Accessible Standard",
+      "sku_note": ""
+    },
+    {
+      "col": "X",
+      "sku": "1AL-ACC-ADJ-BLK",
+      "name": "Accessible Deluxe",
+      "sku_note": ""
+    },
+    {
+      "col": "Y",
+      "sku": "1AL-ADJ-STD",
+      "name": "Adjustable Standard",
+      "sku_note": ""
+    },
+    {
+      "col": "Z",
+      "sku": "1AL-ADJ-B",
+      "name": "Adjustable Deluxe",
+      "sku_note": ""
+    },
+    {
+      "col": "AA",
+      "sku": "1AL-ADJ-S",
+      "name": "Adjustable Silver",
+      "sku_note": ""
+    },
+    {
+      "col": "AB",
+      "sku": "1AL-VH3-BLK-V2",
+      "name": "VH3 Standard",
+      "sku_note": ""
+    },
+    {
+      "col": "AC",
+      "sku": "1AL-VH3-D",
+      "name": "VH3 Deluxe",
+      "sku_note": ""
+    },
+    {
+      "col": "AD",
+      "sku": "1AL-VH3-SLV-M",
+      "name": "VH3 Silver",
+      "sku_note": ""
+    },
+    {
+      "col": "AE",
+      "sku": "1AL-OCTO",
+      "name": "Octopod Standard",
+      "sku_note": ""
+    },
+    {
+      "col": "AF",
+      "sku": "1AL-WAT-TAB",
+      "name": "Water Table",
+      "sku_note": ""
+    },
+    {
+      "col": "AG",
+      "sku": "1AC-COL",
+      "name": "Column",
+      "sku_note": ""
+    },
+    {
+      "col": "AH",
+      "sku": "1AC-COL-WC",
+      "name": "Column With AV Conncections",
+      "sku_note": ""
+    },
+    {
+      "col": "AI",
+      "sku": "1AC-WAT-TAB-A",
+      "name": "Water Table A",
+      "sku_note": ""
+    },
+    {
+      "col": "AJ",
+      "sku": "1AC-EVGAL-WC",
+      "name": "Evening Gala",
+      "sku_note": ""
+    },
+    {
+      "col": "AK",
+      "sku": "1AC-COLFLR-WC",
+      "name": "Column Flare",
+      "sku_note": ""
+    },
+    {
+      "col": "AL",
+      "sku": "1AC-COLFS-WC",
+      "name": "Column FS",
+      "sku_note": ""
+    },
+    {
+      "col": "AM",
+      "sku": "1AC-Z",
+      "name": "Z-Shape",
+      "sku_note": ""
+    },
+    {
+      "col": "AN",
+      "sku": "1WEXNOAD",
+      "name": "Executive",
+      "sku_note": ""
+    },
+    {
+      "col": "AO",
+      "sku": "1WEXAD",
+      "name": "Executive Adjustable",
+      "sku_note": ""
+    },
+    {
+      "col": "AP",
+      "sku": "1W-COLOAK",
+      "name": "Collegiate",
+      "sku_note": ""
+    },
+    {
+      "col": "AQ",
+      "sku": "1W-EMP",
+      "name": "Empire",
+      "sku_note": ""
+    },
+    {
+      "col": "AR",
+      "sku": "1W-CONC",
+      "name": "Concierge",
+      "sku_note": ""
+    },
+    {
+      "col": "AS",
+      "sku": "1WSPEAK",
+      "name": "Speakers",
+      "sku_note": ""
+    }
+  ]
+}

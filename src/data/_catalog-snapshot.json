@@ -1,0 +1,1336 @@
+{
+  "_note": "Snapshot of what the demo reads from the developers’ own repo bundle (window.PP). The real source is the repo / store, not this file.",
+  "keys": [
+    "catalog",
+    "accessoryCards",
+    "rank",
+    "finderPage",
+    "searchPage",
+    "searchSuggestions",
+    "search"
+  ],
+  "catalog": [
+    {
+      "name": "VH1 Standard Lectern",
+      "tag": "Aluminum Collection",
+      "href": "/products/vh1-standard-lectern/",
+      "price": "Starting at $2,035.00",
+      "image": {
+        "url": "/images/products/prod-vh1.webp",
+        "altText": "VH1 Standard Lectern"
+      },
+      "sku": "1AL-VH1-S-BLK",
+      "material": "aluminum",
+      "digital": false,
+      "accessible": false
+    },
+    {
+      "name": "VH1 Deluxe Lectern",
+      "tag": "Aluminum Collection",
+      "href": "/products/vh1-deluxe-lectern/",
+      "price": "Starting at $2,601.50",
+      "image": {
+        "url": "/images/catalog/1black-front-3-d0527cb5a4.jpg",
+        "altText": "VH1 Deluxe Lectern"
+      },
+      "sku": "1AL-VH1-D",
+      "material": "aluminum",
+      "digital": false,
+      "accessible": false
+    },
+    {
+      "name": "VH1 Custom Lectern (Wood Grain)",
+      "tag": "Aluminum Collection",
+      "href": "/products/vh1-custom-lectern-wood-grain/",
+      "price": "Starting at $2,458.50",
+      "image": {
+        "url": "/images/catalog/Podium-Pros-Vh1-Custom-lectern-S-e6e6133931.jpg",
+        "altText": "VH1 Custom Lectern (Wood Grain)"
+      },
+      "sku": "1ALT-VH1-C-****",
+      "material": "aluminum",
+      "digital": false,
+      "accessible": false
+    },
+    {
+      "name": "VH1 Silver Lectern",
+      "tag": "Aluminum Collection",
+      "href": "/products/vh1-silver-lectern/",
+      "price": null,
+      "image": null,
+      "sku": "1AL-VH1-S-SLV",
+      "material": "aluminum",
+      "digital": false,
+      "accessible": false
+    },
+    {
+      "name": "H2 Standard Lectern",
+      "tag": "Aluminum Collection",
+      "href": "/products/h2-standard-lectern/",
+      "price": "Starting at $2,035.00",
+      "image": {
+        "url": "/images/catalog/Alupanel-Front-3-c19c96d390.jpg",
+        "altText": "H2 Standard Lectern"
+      },
+      "sku": "1AL-H2-S-M",
+      "material": "aluminum",
+      "digital": false,
+      "accessible": false
+    },
+    {
+      "name": "H2 Deluxe Lectern",
+      "tag": "Aluminum Collection",
+      "href": "/products/h2-deluxe-lectern/",
+      "price": "Starting at $2,601.50",
+      "image": {
+        "url": "/images/catalog/Blk-Matte-Front-2-91e7f05e5a.jpg",
+        "altText": "H2 Deluxe Lectern"
+      },
+      "sku": "1AL-H2-D",
+      "material": "aluminum",
+      "digital": false,
+      "accessible": false
+    },
+    {
+      "name": "H2 Custom Lectern (Wood Grain)",
+      "tag": "Aluminum Collection",
+      "href": "/products/h2-custom-lectern-wood-grain/",
+      "price": "Starting at $2,458.50",
+      "image": {
+        "url": "/images/catalog/Podium-Pros-H2-custom-aluminum-l-ab70cd64db.jpg",
+        "altText": "H2 Custom Lectern (Wood Grain)"
+      },
+      "sku": "1ALT-H2-C-****",
+      "material": "aluminum",
+      "digital": false,
+      "accessible": false
+    },
+    {
+      "name": "H2 Silver Lectern",
+      "tag": "Aluminum Collection",
+      "href": "/products/h2-silver-lectern/",
+      "price": null,
+      "image": null,
+      "sku": "1AL-H2-S-SLV",
+      "material": "aluminum",
+      "digital": false,
+      "accessible": false
+    },
+    {
+      "name": "CS1 Lectern",
+      "tag": "Aluminum Collection",
+      "href": "/products/cs1-lectern/",
+      "price": "Starting at $2,200.00",
+      "image": {
+        "url": "/images/catalog/Front_Clear_1-2bffa6b2ee.jpg",
+        "altText": "CS1 Lectern"
+      },
+      "sku": "1AL-CS1-M",
+      "material": "aluminum",
+      "digital": false,
+      "accessible": false
+    },
+    {
+      "name": "CS1 Deluxe Lectern",
+      "tag": "Aluminum Collection",
+      "href": "/products/cs1-deluxe-lectern/",
+      "price": "Starting at $2,431.00",
+      "image": {
+        "url": "/images/catalog/CS1-Deluxe-Angled-Front-View3-fi-1741492e5c.jpg",
+        "altText": "CS1 Deluxe Lectern"
+      },
+      "sku": "1AL-CS1-D",
+      "material": "aluminum",
+      "digital": false,
+      "accessible": false
+    },
+    {
+      "name": "CS2 Lectern",
+      "tag": "Aluminum Collection",
+      "href": "/products/cs2-lectern/",
+      "price": "Starting at $2,365.00",
+      "image": {
+        "url": "/images/catalog/Front-Acrylic-3-6c4d16e6f9.jpg",
+        "altText": "CS2 Lectern"
+      },
+      "sku": "1AL-CS2",
+      "material": "aluminum",
+      "digital": false,
+      "accessible": false
+    },
+    {
+      "name": "CS2 Deluxe Lectern",
+      "tag": "Aluminum Collection",
+      "href": "/products/cs2-deluxe-lectern/",
+      "price": "Starting at $2,596.00",
+      "image": {
+        "url": "/images/catalog/CS2-Deluxe-Angled-Front-View-sca-c4c12c419f.jpg",
+        "altText": "CS2 Deluxe Lectern"
+      },
+      "sku": "1AL-CS2-D",
+      "material": "aluminum",
+      "digital": false,
+      "accessible": false
+    },
+    {
+      "name": "CS2 Digital Display Lectern",
+      "tag": "Aluminum Collection",
+      "href": "/products/cs2-digital-display-lectern/",
+      "price": "Starting at $5,486.25",
+      "image": {
+        "url": "/images/catalog/cs2-digital-display-front-531c1510cf.jpg",
+        "altText": "CS2 Digital Display Lectern"
+      },
+      "sku": "1AL-DIG-CS2",
+      "material": "aluminum",
+      "digital": true,
+      "accessible": false
+    },
+    {
+      "name": "CS2 Digital Display Deluxe Lectern",
+      "tag": "Aluminum Collection",
+      "href": "/products/cs2-digital-display-deluxe-lectern/",
+      "price": "Starting at $5,717.25",
+      "image": {
+        "url": "/images/catalog/cs2-deluxe-front-d9de02b250.jpg",
+        "altText": "CS2 Digital Display Deluxe Lectern"
+      },
+      "sku": "1AL-DIG-CS2-D",
+      "material": "aluminum",
+      "digital": true,
+      "accessible": false
+    },
+    {
+      "name": "H2W Lectern",
+      "tag": "Aluminum Collection",
+      "href": "/products/h2w-lectern/",
+      "price": "Starting at $2,200.00",
+      "image": {
+        "url": "/images/catalog/Alum-Front-1-78505fc34e.jpg",
+        "altText": "H2W Lectern"
+      },
+      "sku": "1AL-H2W-SLV-V2",
+      "material": "aluminum",
+      "digital": false,
+      "accessible": false
+    },
+    {
+      "name": "H2W Deluxe Lectern",
+      "tag": "Aluminum Collection",
+      "href": "/products/h2w-deluxe-lectern/",
+      "price": null,
+      "image": null,
+      "sku": "1AL-H2W-BLK",
+      "material": "aluminum",
+      "digital": false,
+      "accessible": false
+    },
+    {
+      "name": "H2W Digital Display Lectern",
+      "tag": "Aluminum Collection",
+      "href": "/products/h2w-digital-display-lectern/",
+      "price": "Starting at $5,486.25",
+      "image": {
+        "url": "/images/catalog/Edit-2-0bf981d680.jpg",
+        "altText": "H2W Digital Display Lectern"
+      },
+      "sku": "1AL-DIG-H2W",
+      "material": "aluminum",
+      "digital": true,
+      "accessible": false
+    },
+    {
+      "name": "H2W Digital Display Deluxe Lectern",
+      "tag": "Aluminum Collection",
+      "href": "/products/h2w-digital-display-deluxe-lectern/",
+      "price": "Starting at $5,717.25",
+      "image": {
+        "url": "/images/catalog/h2w-deluxe-front-bc93a865dc.png",
+        "altText": "H2W Digital Display Deluxe Lectern"
+      },
+      "sku": "1AL-DIG-H2W-D",
+      "material": "aluminum",
+      "digital": true,
+      "accessible": false
+    },
+    {
+      "name": "H2W Media Lectern",
+      "tag": "Aluminum Collection",
+      "href": "/products/h2w-media-lectern/",
+      "price": "Starting at $2,695.00",
+      "image": {
+        "url": "/images/catalog/Slv-Alu-Front-1-1-f0e7c2dd58.jpg",
+        "altText": "H2W Media Lectern"
+      },
+      "sku": "1AL-H2W-M-SLV-V2",
+      "material": "aluminum",
+      "digital": false,
+      "accessible": false
+    },
+    {
+      "name": "H2W Media Deluxe Lectern",
+      "tag": "Aluminum Collection",
+      "href": "/products/h2w-media-deluxe-lectern/",
+      "price": null,
+      "image": null,
+      "sku": "1AL-H2W-M-BLK",
+      "material": "aluminum",
+      "digital": false,
+      "accessible": false
+    },
+    {
+      "name": "Aluminum Motorized Accessible Lectern",
+      "tag": "Aluminum Collection",
+      "href": "/products/aluminum-motorized-accessible-lectern/",
+      "price": "Starting at $8,690.00",
+      "image": {
+        "url": "/images/catalog/Aluminum-Accessible-Lectern-Heig-8591299c92.jpg",
+        "altText": "Aluminum Motorized Accessible Lectern"
+      },
+      "sku": "1AL-ACC-ADJ",
+      "material": "aluminum",
+      "digital": false,
+      "accessible": true
+    },
+    {
+      "name": "Aluminum Motorized Accessible Deluxe Lectern",
+      "tag": "Aluminum Collection",
+      "href": "/products/aluminum-motorized-accessible-deluxe-lectern/",
+      "price": null,
+      "image": null,
+      "sku": "1AL-ACC-ADJ-BLK",
+      "material": "aluminum",
+      "digital": false,
+      "accessible": true
+    },
+    {
+      "name": "Aluminum Motorized Adjustable Lectern",
+      "tag": "Aluminum Collection",
+      "href": "/products/aluminum-motorized-adjustable-lectern/",
+      "price": "Starting at $5,005.00",
+      "image": {
+        "url": "/images/catalog/Aluminum-Height-adjustable-lecte-8b6cddba71.jpg",
+        "altText": "Aluminum Motorized Adjustable Lectern"
+      },
+      "sku": "1AL-ADJ-STD",
+      "material": "aluminum",
+      "digital": false,
+      "accessible": true
+    },
+    {
+      "name": "Aluminum Deluxe Motorized Adjustable Lectern",
+      "tag": "Aluminum Collection",
+      "href": "/products/aluminum-deluxe-motorized-adjustable-lectern/",
+      "price": "Starting at $5,236.00",
+      "image": {
+        "url": "/images/catalog/Black-Front-1-scaled-1c25a17722.png",
+        "altText": "Aluminum Deluxe Motorized Adjustable Lectern"
+      },
+      "sku": "1AL-ADJ-B",
+      "material": "aluminum",
+      "digital": false,
+      "accessible": true
+    },
+    {
+      "name": "Aluminum Motorized Adjustable Silver Lectern",
+      "tag": "Aluminum Collection",
+      "href": "/products/aluminum-motorized-adjustable-silver-lectern/",
+      "price": null,
+      "image": null,
+      "sku": "1AL-ADJ-S",
+      "material": "aluminum",
+      "digital": false,
+      "accessible": true
+    },
+    {
+      "name": "VH3 Lectern",
+      "tag": "Aluminum Collection",
+      "href": "/products/vh3-lectern/",
+      "price": "Starting at $2,255.00",
+      "image": {
+        "url": "/images/catalog/Slv-Acryl-Front-2-3cfc5f0fe7.jpg",
+        "altText": "VH3 Lectern"
+      },
+      "sku": "1AL-VH3-BLK-V2",
+      "material": "aluminum",
+      "digital": false,
+      "accessible": false
+    },
+    {
+      "name": "VH3 Deluxe Lectern",
+      "tag": "Aluminum Collection",
+      "href": "/products/vh3-deluxe-lectern/",
+      "price": null,
+      "image": null,
+      "sku": "1AL-VH3-D",
+      "material": "aluminum",
+      "digital": false,
+      "accessible": false
+    },
+    {
+      "name": "VH3 Silver Lectern",
+      "tag": "Aluminum Collection",
+      "href": "/products/vh3-silver-lectern/",
+      "price": null,
+      "image": null,
+      "sku": "1AL-VH3-SLV-M",
+      "material": "aluminum",
+      "digital": false,
+      "accessible": false
+    },
+    {
+      "name": "Octopod Lectern",
+      "tag": "Aluminum Collection",
+      "href": "/products/octopod-lectern/",
+      "price": "Starting at $1,017.50",
+      "image": {
+        "url": "/images/catalog/Podium-Pros-Octopod-Aluminum-lec-ecad77c063.jpg",
+        "altText": "Octopod Lectern"
+      },
+      "sku": "1AL-OCTO",
+      "material": "aluminum",
+      "digital": false,
+      "accessible": false
+    },
+    {
+      "name": "Aluminum Water Table",
+      "tag": "Aluminum Collection",
+      "href": "/products/aluminum-water-table/",
+      "price": "Starting at $192.50",
+      "image": null,
+      "sku": "1AL-WAT-TAB",
+      "material": "aluminum",
+      "digital": false,
+      "accessible": false
+    },
+    {
+      "name": "Column Acrylic Lectern",
+      "tag": "Acrylic Collection",
+      "href": "/products/column-acrylic-lectern/",
+      "price": "Starting at $1,430.00",
+      "image": {
+        "url": "/images/catalog/Front-6495232722.jpg",
+        "altText": "Column Acrylic Lectern"
+      },
+      "sku": "1AC-COL",
+      "material": "acrylic",
+      "digital": false,
+      "accessible": false
+    },
+    {
+      "name": "Column Acrylic Lectern With AV Connections",
+      "tag": "Acrylic Collection",
+      "href": "/products/column-acrylic-lectern-with-av-connections/",
+      "price": "Starting at $2,032.80",
+      "image": {
+        "url": "/images/products/pf-acrylic-1.webp",
+        "altText": "Column Acrylic Lectern With AV Connections"
+      },
+      "sku": "1AC-COL-WC",
+      "material": "acrylic",
+      "digital": false,
+      "accessible": false
+    },
+    {
+      "name": "Acrylic Water Table",
+      "tag": "Acrylic Collection",
+      "href": "/products/acrylic-water-table/",
+      "price": "Starting at $660.00",
+      "image": null,
+      "sku": "1AC-WAT-TAB-A",
+      "material": "acrylic",
+      "digital": false,
+      "accessible": false
+    },
+    {
+      "name": "Evening Gala Lectern With AV Connections",
+      "tag": "Acrylic Collection",
+      "href": "/products/evening-gala-lectern-with-av-connections/",
+      "price": "Starting at $2,860.00",
+      "image": {
+        "url": "/images/catalog/Front-1-6-aa97ddf0b9.jpg",
+        "altText": "Evening Gala Lectern With AV Connections"
+      },
+      "sku": "1AC-EVGAL-WC",
+      "material": "acrylic",
+      "digital": false,
+      "accessible": false
+    },
+    {
+      "name": "Column Flare Lectern With AV Connections",
+      "tag": "Acrylic Collection",
+      "href": "/products/column-flare-lectern-with-av-connections/",
+      "price": "Starting at $2,860.00",
+      "image": {
+        "url": "/images/catalog/Front-2-3-dd66686457.jpg",
+        "altText": "Column Flare Lectern With AV Connections"
+      },
+      "sku": "1AC-COLFLR-WC",
+      "material": "acrylic",
+      "digital": false,
+      "accessible": false
+    },
+    {
+      "name": "Column FS Lectern With AV Connection",
+      "tag": "Acrylic Collection",
+      "href": "/products/column-fs-lectern-with-av-connection/",
+      "price": "Starting at $2,860.00",
+      "image": {
+        "url": "/images/catalog/Front-1-2-1-a14ba5a8de.jpg",
+        "altText": "Column FS Lectern With AV Connection"
+      },
+      "sku": "1AC-COLFS-WC",
+      "material": "acrylic",
+      "digital": false,
+      "accessible": false
+    },
+    {
+      "name": "Z Shape Lectern With AV Connections",
+      "tag": "Acrylic Collection",
+      "href": "/products/z-shape-lectern-with-av-connections/",
+      "price": "Starting at $2,035.00",
+      "image": {
+        "url": "/images/catalog/Front-1-1-1-e1a95fd78c.jpg",
+        "altText": "Z Shape Lectern With AV Connections"
+      },
+      "sku": "1AC-Z",
+      "material": "acrylic",
+      "digital": false,
+      "accessible": false
+    },
+    {
+      "name": "Executive Non-Adjustable Lectern",
+      "tag": "Wood Collection",
+      "href": "/products/executive-non-adjustable-lectern/",
+      "price": "Starting at $10,348.80",
+      "image": {
+        "url": "/images/catalog/Executive-Non-Adjustable-Lectern-cd5af09b6e.jpg",
+        "altText": "Executive Non-Adjustable Lectern"
+      },
+      "sku": "1WEXNOAD",
+      "material": "wood",
+      "digital": false,
+      "accessible": false
+    },
+    {
+      "name": "Executive Adjustable Lectern",
+      "tag": "Wood Collection",
+      "href": "/products/executive-adjustable-lectern/",
+      "price": "Starting at $14,044.80",
+      "image": {
+        "url": "/images/catalog/Exec-Adj-Front-1-55ff7005ae.jpg",
+        "altText": "Executive Adjustable Lectern"
+      },
+      "sku": "1WEXAD",
+      "material": "wood",
+      "digital": false,
+      "accessible": true
+    },
+    {
+      "name": "Collegiate Lectern",
+      "tag": "Wood Collection",
+      "href": "/products/collegiate-lectern/",
+      "price": "Starting at $10,243.20",
+      "image": {
+        "url": "/images/catalog/Podium-Pros-Collegiate-Oak-Wood--231e4ddcc6.jpg",
+        "altText": "Collegiate Lectern"
+      },
+      "sku": "1W-COLOAK",
+      "material": "wood",
+      "digital": false,
+      "accessible": false
+    },
+    {
+      "name": "Empire Lectern",
+      "tag": "Wood Collection",
+      "href": "/products/empire-lectern/",
+      "price": "Starting at $9,496.96",
+      "image": {
+        "url": "/images/catalog/Empire-Lectern-Podium-Pros-Front-be132c6448.jpg",
+        "altText": "Empire Lectern"
+      },
+      "sku": "1W-EMP",
+      "material": "wood",
+      "digital": false,
+      "accessible": false
+    },
+    {
+      "name": "Concierge Lectern",
+      "tag": "Wood Collection",
+      "href": "/products/concierge-lectern/",
+      "price": "Starting at $6,547.20",
+      "image": {
+        "url": "/images/catalog/Concierge-lectern-Maple-RegencyM-098bcea083.jpg",
+        "altText": "Concierge Lectern"
+      },
+      "sku": "1W-CONC",
+      "material": "wood",
+      "digital": false,
+      "accessible": false
+    },
+    {
+      "name": "Speaker’s Lectern",
+      "tag": "Wood Collection",
+      "href": "/products/speaker-s-lectern/",
+      "price": "Starting at $7,200.00",
+      "image": {
+        "url": "/images/catalog/Speakers-Wood-Lectern-Front-Podi-42670df438.jpg",
+        "altText": "Speaker’s Lectern"
+      },
+      "sku": "1WSPEAK",
+      "material": "wood",
+      "digital": false,
+      "accessible": false
+    }
+  ],
+  "accessoryCards": [
+    {
+      "name": "Audiotechnica Podium Microphone: 18.9″ L P/N: U859QL",
+      "tag": "Microphones",
+      "href": "/shop/accessories/microphones/audiotechnica-podium-microphone-18-9-l-p-n-u859ql/",
+      "price": "$423.50",
+      "image": {
+        "url": "/images/catalog/18-Inch-Mic-Standalone-7d4e395742.jpg",
+        "altText": "Audiotechnica Podium Microphone: 18.9″ L P/N: U859QL"
+      },
+      "category": "Microphones"
+    },
+    {
+      "name": "One Audiotechnica Podium Microphone: 14.37″ L P/N U857Q",
+      "tag": "Microphones",
+      "href": "/shop/accessories/microphones/one-audiotechnica-podium-microphone-14-37-l-p-n-u857q/",
+      "price": "$418.00",
+      "image": {
+        "url": "/images/catalog/14-Inch-Mic-Standalone-6a55c48437.jpg",
+        "altText": "One Audiotechnica Podium Microphone: 14.37″ L P/N U857Q"
+      },
+      "category": "Microphones"
+    },
+    {
+      "name": "One Standard Black Gooseneck Microphone Holder",
+      "tag": "Microphones",
+      "href": "/shop/accessories/microphones/one-8-handheld-microphone-holder/",
+      "price": "$121.00",
+      "image": {
+        "url": "/images/catalog/Gooseneck-7aff9bde58.jpg",
+        "altText": "One Standard Black Gooseneck Microphone Holder"
+      },
+      "category": "Microphones"
+    },
+    {
+      "name": "One Wireless Handheld Mic System – Sennheiser XSW 1-825",
+      "tag": "Microphones",
+      "href": "/shop/accessories/microphones/wireless-handheld-mic-system-sennheiser-xsw-1-825/",
+      "price": "$538.00",
+      "image": {
+        "url": "/images/catalog/11938191_800-d979625df7.jpg",
+        "altText": "One Wireless Handheld Mic System – Sennheiser XSW 1-825"
+      },
+      "category": "Microphones"
+    },
+    {
+      "name": "Windscreen for Audiotechnica Podium Microphone",
+      "tag": "Microphones",
+      "href": "/shop/accessories/microphones/microphone-windscreen-p-n-at8153/",
+      "price": "$23.65",
+      "image": {
+        "url": "/images/catalog/micriphone-windscreen-ce2a50ae0e.jpg",
+        "altText": "Windscreen for Audiotechnica Podium Microphone"
+      },
+      "category": "Microphones"
+    },
+    {
+      "name": "12″ LED Reading Light Kit With BNC Connection",
+      "tag": "Reading Lights",
+      "href": "/shop/accessories/reading-lights/12-led-reading-light-kit-with-bnc-connection/",
+      "price": "$157.00",
+      "image": {
+        "url": "/images/catalog/middle_BNC-12-Inch-LITE-a6fd52e775.jpg",
+        "altText": "12″ LED Reading Light Kit With BNC Connection"
+      },
+      "category": "Reading Lights"
+    },
+    {
+      "name": "12″ LED Reading Light Kit With Power Switch",
+      "tag": "Reading Lights",
+      "href": "/shop/accessories/reading-lights/12-led-reading-light-kit-with-power-switch/",
+      "price": "$166.00",
+      "image": {
+        "url": "/images/catalog/Litlite-LED-Light-with-Switch-12-b9a0dbd4f8.jpg",
+        "altText": "12″ LED Reading Light Kit With Power Switch"
+      },
+      "category": "Reading Lights"
+    },
+    {
+      "name": "6″ LED Reading Light Kit With BNC Connection",
+      "tag": "Reading Lights",
+      "href": "/shop/accessories/reading-lights/6-led-reading-light-kit-with-bnc-connection/",
+      "price": "$140.00",
+      "image": {
+        "url": "/images/catalog/Detachable-BNC-Light2-2f9e42a0ef.jpg",
+        "altText": "6″ LED Reading Light Kit With BNC Connection"
+      },
+      "category": "Reading Lights"
+    },
+    {
+      "name": "6″ LED Reading Light Kit With BNC Connection CS Lectern",
+      "tag": "Reading Lights",
+      "href": "/shop/accessories/reading-lights/6-led-reading-light-kit-with-bnc-connection-cs-lectern/",
+      "price": "$140.00",
+      "image": {
+        "url": "/images/catalog/Detachable-BNC-Light-7c69e4e73d.jpg",
+        "altText": "6″ LED Reading Light Kit With BNC Connection CS Lectern"
+      },
+      "category": "Reading Lights"
+    },
+    {
+      "name": "6″ LED Reading Light Kit With Power Switch",
+      "tag": "Reading Lights",
+      "href": "/shop/accessories/reading-lights/6-led-reading-light-kit-with-power-switch/",
+      "price": "$166.00",
+      "image": {
+        "url": "/images/catalog/Fixed-LED-Light2-1ce2f478e7.jpg",
+        "altText": "6″ LED Reading Light Kit With Power Switch"
+      },
+      "category": "Reading Lights"
+    },
+    {
+      "name": "Road Case – Accessible Lectern",
+      "tag": "Road Cases",
+      "href": "/shop/accessories/road-cases/road-case-aluminum-accessible-lectern/",
+      "price": "$2,193.75",
+      "image": {
+        "url": "/images/catalog/Road-Case-6ba26412b2.jpg",
+        "altText": "Road Case – Accessible Lectern"
+      },
+      "category": "Road Cases"
+    },
+    {
+      "name": "Road Case – Aluminum Adjustable Lectern",
+      "tag": "Road Cases",
+      "href": "/shop/accessories/road-cases/road-case-aluminum-adjustable-lectern/",
+      "price": "$1,787.50",
+      "image": {
+        "url": "/images/catalog/Road-Case-6ba26412b2.jpg",
+        "altText": "Road Case – Aluminum Adjustable Lectern"
+      },
+      "category": "Road Cases"
+    },
+    {
+      "name": "Road Case – Column FS Lectern",
+      "tag": "Road Cases",
+      "href": "/shop/accessories/road-cases/road-case-column-fs-lectern/",
+      "price": "$1,930.50",
+      "image": {
+        "url": "/images/catalog/Road-Case-6ba26412b2.jpg",
+        "altText": "Road Case – Column FS Lectern"
+      },
+      "category": "Road Cases"
+    },
+    {
+      "name": "Road Case – CS1 Lectern",
+      "tag": "Road Cases",
+      "href": "/shop/accessories/road-cases/road-case-cs1-lectern/",
+      "price": "$1,787.50",
+      "image": {
+        "url": "/images/catalog/Road-Case-6ba26412b2.jpg",
+        "altText": "Road Case – CS1 Lectern"
+      },
+      "category": "Road Cases"
+    },
+    {
+      "name": "Road Case – Evening Gala Acrylic Lectern",
+      "tag": "Road Cases",
+      "href": "/shop/accessories/road-cases/road-case-evening-gala-acrylic-lectern/",
+      "price": "$1,930.00",
+      "image": {
+        "url": "/images/catalog/Road-Case-6ba26412b2.jpg",
+        "altText": "Road Case – Evening Gala Acrylic Lectern"
+      },
+      "category": "Road Cases"
+    },
+    {
+      "name": "Road Case – H2W Lectern",
+      "tag": "Road Cases",
+      "href": "/shop/accessories/road-cases/road-case-h2w-lectern/",
+      "price": "$1,787.50",
+      "image": {
+        "url": "/images/catalog/Road-Case-6ba26412b2.jpg",
+        "altText": "Road Case – H2W Lectern"
+      },
+      "category": "Road Cases"
+    },
+    {
+      "name": "Road Case – Large Format Lectern",
+      "tag": "Road Cases",
+      "href": "/shop/accessories/road-cases/road-case-cs2-lectern/",
+      "price": "$1,787.50",
+      "image": {
+        "url": "/images/catalog/Road-Case-6ba26412b2.jpg",
+        "altText": "Road Case – Large Format Lectern"
+      },
+      "category": "Road Cases"
+    },
+    {
+      "name": "Road Case – Standard Format Lectern",
+      "tag": "Road Cases",
+      "href": "/shop/accessories/road-cases/road-case-vh1-h2-lectern/",
+      "price": "$1,787.50",
+      "image": {
+        "url": "/images/catalog/Road-Case-6ba26412b2.jpg",
+        "altText": "Road Case – Standard Format Lectern"
+      },
+      "category": "Road Cases"
+    },
+    {
+      "name": "Road Case – VH3 Lectern",
+      "tag": "Road Cases",
+      "href": "/shop/accessories/road-cases/road-case-vh3-lectern/",
+      "price": "$1,787.50",
+      "image": {
+        "url": "/images/catalog/Road-Case-6ba26412b2.jpg",
+        "altText": "Road Case – VH3 Lectern"
+      },
+      "category": "Road Cases"
+    },
+    {
+      "name": "Road Case – Wood Lectern",
+      "tag": "Road Cases",
+      "href": "/shop/accessories/road-cases/road-case-wood-lectern/",
+      "price": "$1,930.50",
+      "image": {
+        "url": "/images/catalog/Road-Case-6ba26412b2.jpg",
+        "altText": "Road Case – Wood Lectern"
+      },
+      "category": "Road Cases"
+    },
+    {
+      "name": "Road Case felt lined – Large Format Lectern",
+      "tag": "Road Cases",
+      "href": "/shop/accessories/road-cases/road-case-column-flare-lectern/",
+      "price": "$1,930.50",
+      "image": {
+        "url": "/images/catalog/Road-Case-6ba26412b2.jpg",
+        "altText": "Road Case felt lined – Large Format Lectern"
+      },
+      "category": "Road Cases"
+    },
+    {
+      "name": "Road Case felt lined – Standard Format Lectern",
+      "tag": "Road Cases",
+      "href": "/shop/accessories/road-cases/road-case-column-lectern/",
+      "price": "$1,930.00",
+      "image": {
+        "url": "/images/catalog/Road-Case-6ba26412b2.jpg",
+        "altText": "Road Case felt lined – Standard Format Lectern"
+      },
+      "category": "Road Cases"
+    },
+    {
+      "name": "Road Case felt lined – Z Shape Lectern",
+      "tag": "Road Cases",
+      "href": "/shop/accessories/road-cases/road-case-z-shape-lectern/",
+      "price": "$1,930.00",
+      "image": {
+        "url": "/images/catalog/Road-Case-6ba26412b2.jpg",
+        "altText": "Road Case felt lined – Z Shape Lectern"
+      },
+      "category": "Road Cases"
+    },
+    {
+      "name": "Shroud – Adjustable Lectern",
+      "tag": "Shrouds",
+      "href": "/shop/accessories/shrouds/shroud-adjustable-lectern/",
+      "price": "$346.50",
+      "image": {
+        "url": "/images/catalog/Shroud-8295ca2b83.jpg",
+        "altText": "Shroud – Adjustable Lectern"
+      },
+      "category": "Shrouds"
+    },
+    {
+      "name": "Shroud – Column Flare Acrylic Lectern",
+      "tag": "Shrouds",
+      "href": "/shop/accessories/shrouds/shroud-column-flare-acrylic-lectern/",
+      "price": "$379.50",
+      "image": {
+        "url": "/images/catalog/Shroud-Acrylic-1ecda8bc24.jpg",
+        "altText": "Shroud – Column Flare Acrylic Lectern"
+      },
+      "category": "Shrouds"
+    },
+    {
+      "name": "Shroud – Column FS Lectern",
+      "tag": "Shrouds",
+      "href": "/shop/accessories/shrouds/shroud-column-fs-lectern/",
+      "price": "$379.50",
+      "image": {
+        "url": "/images/catalog/Shroud-Acrylic-1ecda8bc24.jpg",
+        "altText": "Shroud – Column FS Lectern"
+      },
+      "category": "Shrouds"
+    },
+    {
+      "name": "Shroud – Column Lectern",
+      "tag": "Shrouds",
+      "href": "/shop/accessories/shrouds/shroud-column-lectern/",
+      "price": "$346.50",
+      "image": {
+        "url": "/images/catalog/Shroud-Acrylic-1ecda8bc24.jpg",
+        "altText": "Shroud – Column Lectern"
+      },
+      "category": "Shrouds"
+    },
+    {
+      "name": "Shroud – CS1 Lectern",
+      "tag": "Shrouds",
+      "href": "/shop/accessories/shrouds/shroud-cs1-lectern/",
+      "price": "$346.50",
+      "image": {
+        "url": "/images/catalog/Shroud-8295ca2b83.jpg",
+        "altText": "Shroud – CS1 Lectern"
+      },
+      "category": "Shrouds"
+    },
+    {
+      "name": "Shroud – CS2 Lectern",
+      "tag": "Shrouds",
+      "href": "/shop/accessories/shrouds/shroud-cs2-lectern/",
+      "price": "$403.00",
+      "image": {
+        "url": "/images/catalog/Shroud-8295ca2b83.jpg",
+        "altText": "Shroud – CS2 Lectern"
+      },
+      "category": "Shrouds"
+    },
+    {
+      "name": "Shroud – Evening Gala Lectern",
+      "tag": "Shrouds",
+      "href": "/shop/accessories/shrouds/shroud-evening-gala-lectern/",
+      "price": "$379.50",
+      "image": {
+        "url": "/images/catalog/Shroud-Acrylic-1ecda8bc24.jpg",
+        "altText": "Shroud – Evening Gala Lectern"
+      },
+      "category": "Shrouds"
+    },
+    {
+      "name": "Shroud – H2 Lectern",
+      "tag": "Shrouds",
+      "href": "/shop/accessories/shrouds/shroud-h2-lectern/",
+      "price": "$346.50",
+      "image": {
+        "url": "/images/catalog/Shroud-8295ca2b83.jpg",
+        "altText": "Shroud – H2 Lectern"
+      },
+      "category": "Shrouds"
+    },
+    {
+      "name": "Shroud – H2W Lectern",
+      "tag": "Shrouds",
+      "href": "/shop/accessories/shrouds/shroud-h2w-lectern/",
+      "price": "$403.00",
+      "image": {
+        "url": "/images/catalog/Shroud-8295ca2b83.jpg",
+        "altText": "Shroud – H2W Lectern"
+      },
+      "category": "Shrouds"
+    },
+    {
+      "name": "Shroud – VH1 Lectern",
+      "tag": "Shrouds",
+      "href": "/shop/accessories/shrouds/shroud-vh1-lectern/",
+      "price": "$346.50",
+      "image": {
+        "url": "/images/catalog/Shroud-8295ca2b83.jpg",
+        "altText": "Shroud – VH1 Lectern"
+      },
+      "category": "Shrouds"
+    },
+    {
+      "name": "Shroud – VH3 Lectern",
+      "tag": "Shrouds",
+      "href": "/shop/accessories/shrouds/shroud-vh3-lectern/",
+      "price": "$346.50",
+      "image": {
+        "url": "/images/catalog/Shroud-8295ca2b83.jpg",
+        "altText": "Shroud – VH3 Lectern"
+      },
+      "category": "Shrouds"
+    },
+    {
+      "name": "Shroud – Wood Lectern",
+      "tag": "Shrouds",
+      "href": "/shop/accessories/shrouds/shroud-wood-lectern/",
+      "price": "$413.00",
+      "image": {
+        "url": "/images/catalog/Shroud-8295ca2b83.jpg",
+        "altText": "Shroud – Wood Lectern"
+      },
+      "category": "Shrouds"
+    },
+    {
+      "name": "Shroud – Z Shape Lectern",
+      "tag": "Shrouds",
+      "href": "/shop/accessories/shrouds/shroud-z-shape-lectern/",
+      "price": "$379.50",
+      "image": {
+        "url": "/images/catalog/Shroud-8295ca2b83.jpg",
+        "altText": "Shroud – Z Shape Lectern"
+      },
+      "category": "Shrouds"
+    },
+    {
+      "name": "Anti-Glare Acrylic Sign Holder Pocket (CS2, H2W, Accessible only)",
+      "tag": "Signage",
+      "href": "/shop/accessories/signage/extra-anti-glare-acrylic-sign-holder-pocket-for-cs2-or-h2w/",
+      "price": "$137.50",
+      "image": {
+        "url": "/images/catalog/Podiums-Pros-Cs2-aluminum-lecter-a7d00bbb4c.jpg",
+        "altText": "Anti-Glare Acrylic Sign Holder Pocket (CS2, H2W, Accessible only)"
+      },
+      "category": "Signage"
+    },
+    {
+      "name": "Brushed Aluminum – Alumount Sign Backing",
+      "tag": "Signage",
+      "href": "/shop/accessories/signage/brushed-aluminum-alumount-sign-backing/",
+      "price": "$121.00",
+      "image": {
+        "url": "/images/catalog/brushed-aluminum-alumount-sign-b-ea35031fe7.jpg",
+        "altText": "Brushed Aluminum – Alumount Sign Backing"
+      },
+      "category": "Signage"
+    },
+    {
+      "name": "Brushed Aluminum Finish – Magnetic Sign Backing – Acrylic Lectern",
+      "tag": "Signage",
+      "href": "/shop/accessories/signage/brushed-aluminum-finish-magnetic-sign-backing-2/",
+      "price": "$176.50",
+      "image": {
+        "url": "/images/catalog/Podium-Pros-Column-Acrylic-lecte-60e326a0a6.jpg",
+        "altText": "Brushed Aluminum Finish – Magnetic Sign Backing – Acrylic Lectern"
+      },
+      "category": "Signage"
+    },
+    {
+      "name": "Clear Anti-Glare Acrylic – Sign Holder Pocket",
+      "tag": "Signage",
+      "href": "/shop/accessories/signage/clear-anti-glare-acrylic-sign-holder-pocket/",
+      "price": "$137.50",
+      "image": {
+        "url": "/images/catalog/Podium-Pros-acrylic-sign-holder--b76a322037.jpg",
+        "altText": "Clear Anti-Glare Acrylic – Sign Holder Pocket"
+      },
+      "category": "Signage"
+    },
+    {
+      "name": "Engraved Acrylic Signage – Acrylic Lectern",
+      "tag": "Signage",
+      "href": "/shop/accessories/signage/engraved-acrylic-signage-acrylic-lectern/",
+      "price": "$324.50",
+      "image": {
+        "url": "/images/catalog/Podium-Pros-Harvest-Church-engra-bf2277e3e8.jpg",
+        "altText": "Engraved Acrylic Signage – Acrylic Lectern"
+      },
+      "category": "Signage"
+    },
+    {
+      "name": "Full Panel Vinyl Sign",
+      "tag": "Signage",
+      "href": "/shop/accessories/signage/sign-grey-komatex-finish-for-full-vinyl-coverage/",
+      "price": "$176.00",
+      "image": {
+        "url": "/images/catalog/Podium-Pros-Vh1-aluminum-lectern-99a86c3b03.jpg",
+        "altText": "Full Panel Vinyl Sign"
+      },
+      "category": "Signage"
+    },
+    {
+      "name": "Lower Logo: 3d Acrylic Signage",
+      "tag": "Signage",
+      "href": "/shop/accessories/signage/lower-logo-3d-acrylic-signage/",
+      "price": "$347.88",
+      "image": {
+        "url": "/images/catalog/morgan-school-logo-lower1-f6a3cb6f42.jpg",
+        "altText": "Lower Logo: 3d Acrylic Signage"
+      },
+      "category": "Signage"
+    },
+    {
+      "name": "Matte Black Aluminum – Alumount Sign Backing",
+      "tag": "Signage",
+      "href": "/shop/accessories/signage/matte-black-aluminum-alumount-sign-backing/",
+      "price": "$121.00",
+      "image": {
+        "url": "/images/catalog/Event-Centers_Terraces_VH1-stand-ca34a8ab22.png",
+        "altText": "Matte Black Aluminum – Alumount Sign Backing"
+      },
+      "category": "Signage"
+    },
+    {
+      "name": "Matte Black Aluminum Finish – Magnetic Sign Backing – Acrylic Lectern",
+      "tag": "Signage",
+      "href": "/shop/accessories/signage/matte-black-aluminum-finish-magnetic-sign-backing-2/",
+      "price": "$176.50",
+      "image": {
+        "url": "/images/catalog/Podium-Pros-Column-Flare-acrylic-12e3b5ce6e.jpg",
+        "altText": "Matte Black Aluminum Finish – Magnetic Sign Backing – Acrylic Lectern"
+      },
+      "category": "Signage"
+    },
+    {
+      "name": "Roll-Up Banner Stand",
+      "tag": "Signage",
+      "href": "/shop/accessories/signage/roll-up-banner-stand/",
+      "price": "$398.00",
+      "image": {
+        "url": "/images/catalog/Roll-Up-Banner-Front2-91dbe49d82.jpg",
+        "altText": "Roll-Up Banner Stand"
+      },
+      "category": "Signage"
+    },
+    {
+      "name": "Sign – 3D Acrylic Signage Backing – Raised Logo Effect – Acrylic Lectern",
+      "tag": "Signage",
+      "href": "/shop/accessories/signage/sign-3d-acrylic-signage-backing-raised-logo-effect-acrylic-lectern/",
+      "price": "$347.88",
+      "image": {
+        "url": "/images/catalog/Podium-Pros-acrylic-lectern-with-32a8eac49e.jpg",
+        "altText": "Sign – 3D Acrylic Signage Backing – Raised Logo Effect – Acrylic Lectern"
+      },
+      "category": "Signage"
+    },
+    {
+      "name": "Sign – 3D Acrylic Signage Backing – Raised Logo Effect – Aluminum Lectern",
+      "tag": "Signage",
+      "href": "/shop/accessories/signage/sign-3d-acrylic-signage-backing-raised-logo-effect-aluminum-lectern/",
+      "price": "$347.88",
+      "image": {
+        "url": "/images/catalog/Vinyl-On-Acrylic-3D-Effect-scale-3c81366e1a.jpg",
+        "altText": "Sign – 3D Acrylic Signage Backing – Raised Logo Effect – Aluminum Lectern"
+      },
+      "category": "Signage"
+    },
+    {
+      "name": "Upper Lettering: 3d Acrylic Signage",
+      "tag": "Signage",
+      "href": "/shop/accessories/signage/upper-lettering-3d-acrylic-signage/",
+      "price": "$347.88",
+      "image": {
+        "url": "/images/catalog/morgan-school-logo-upper1-e66bb228f2.jpg",
+        "altText": "Upper Lettering: 3d Acrylic Signage"
+      },
+      "category": "Signage"
+    },
+    {
+      "name": "Vinyl Logo – 12″H x 16″W – Acrylic Lectern",
+      "tag": "Signage",
+      "href": "/shop/accessories/signage/vinyl-logo-12h-x-16w-acrylic-lectern/",
+      "price": "$145.48",
+      "image": {
+        "url": "/images/catalog/Acrylic-lectern-with-vinyl-logo--0fa628d9bf.jpg",
+        "altText": "Vinyl Logo – 12″H x 16″W – Acrylic Lectern"
+      },
+      "category": "Signage"
+    },
+    {
+      "name": "Vinyl Logo – 12″H x 16″W – Aluminum Lectern",
+      "tag": "Signage",
+      "href": "/shop/accessories/signage/vinyl-logo-12h-x-16w-aluminum-lectern/",
+      "price": "$145.48",
+      "image": {
+        "url": "/images/catalog/Podium-Pros-Vinyl-Logo-on-front--4576a06e79.jpg",
+        "altText": "Vinyl Logo – 12″H x 16″W – Aluminum Lectern"
+      },
+      "category": "Signage"
+    },
+    {
+      "name": "2″ Cable Management Grommet",
+      "tag": "Accessories",
+      "href": "/shop/accessories/other/2-cable-management-grommet/",
+      "price": "$19.00",
+      "image": {
+        "url": "/images/catalog/grommet_-ca52fd9a48.jpg",
+        "altText": "2″ Cable Management Grommet"
+      },
+      "category": "Other"
+    },
+    {
+      "name": "3″ Cable Management Grommet",
+      "tag": "Accessories",
+      "href": "/shop/accessories/other/extra-3-cable-management-grommet/",
+      "price": "$19.00",
+      "image": {
+        "url": "/images/catalog/grommet2-e5e253de97.jpg",
+        "altText": "3″ Cable Management Grommet"
+      },
+      "category": "Other"
+    },
+    {
+      "name": "Black Laptop Swivel Shelf For Aluminum Lectern",
+      "tag": "Accessories",
+      "href": "/shop/accessories/other/black-laptop-swivel-shelf-for-aluminum-lectern/",
+      "price": "$323.73",
+      "image": {
+        "url": "/images/catalog/Podium-Pros-laptop-swivel-arm-op-b0949c06b0.jpg",
+        "altText": "Black Laptop Swivel Shelf For Aluminum Lectern"
+      },
+      "category": "Other"
+    },
+    {
+      "name": "Creme De La Creme Laptop Swivel Shelf For Aluminum Lectern",
+      "tag": "Accessories",
+      "href": "/shop/accessories/other/creme-de-la-creme-laptop-swivel-shelf-for-aluminum-lectern/",
+      "price": "$323.73",
+      "image": {
+        "url": "/images/catalog/Creme-de-la-creme-Laptop-Swivel2-6e821afd2e.jpg",
+        "altText": "Creme De La Creme Laptop Swivel Shelf For Aluminum Lectern"
+      },
+      "category": "Other"
+    },
+    {
+      "name": "Maple Laptop Swivel Shelf For Aluminum Lectern",
+      "tag": "Accessories",
+      "href": "/shop/accessories/other/maple-laptop-swivel-shelf-for-aluminum-lectern/",
+      "price": "$323.73",
+      "image": {
+        "url": "/images/catalog/Natural-Maple-Laptop-Swivel3-c0800f1d6a.jpg",
+        "altText": "Maple Laptop Swivel Shelf For Aluminum Lectern"
+      },
+      "category": "Other"
+    },
+    {
+      "name": "Sunday Brunch Laptop Swivel Shelf For Aluminum Lectern",
+      "tag": "Accessories",
+      "href": "/shop/accessories/other/sunday-brunch-laptop-swivel-shelf-for-aluminum-lectern/",
+      "price": "$323.73",
+      "image": {
+        "url": "/images/catalog/Sunday-Brunch-Laptop-Swivel2-d6ae059998.jpg",
+        "altText": "Sunday Brunch Laptop Swivel Shelf For Aluminum Lectern"
+      },
+      "category": "Other"
+    },
+    {
+      "name": "Sunset Cruise Laptop Swivel Shelf For Aluminum Lectern",
+      "tag": "Accessories",
+      "href": "/shop/accessories/other/sunset-cruise-laptop-swivel-shelf-for-aluminum-lectern-2/",
+      "price": "$323.73",
+      "image": {
+        "url": "/images/catalog/Sunset-Cruise-Laptop-Shelf-3f2efddbb4.jpg",
+        "altText": "Sunset Cruise Laptop Swivel Shelf For Aluminum Lectern"
+      },
+      "category": "Other"
+    },
+    {
+      "name": "One Shock Mount – Includes Quick Disconnect Wiring",
+      "tag": "Accessories",
+      "href": "/shop/accessories/other/one-shock-mount-includes-quick-disconnect-wiring/",
+      "price": "$275.00",
+      "image": {
+        "url": "/images/catalog/Shockmount-a1004d2ca5.jpg",
+        "altText": "One Shock Mount – Includes Quick Disconnect Wiring"
+      },
+      "category": "Other"
+    },
+    {
+      "name": "Two Shock Mounts – Includes Quick Disconnect Wiring",
+      "tag": "Accessories",
+      "href": "/shop/accessories/other/two-shock-mounts-includes-quick-disconnect-wiring/",
+      "price": "$418.00",
+      "image": {
+        "url": "/images/catalog/2x-shock-mount-b2f5c1e5d5.jpg",
+        "altText": "Two Shock Mounts – Includes Quick Disconnect Wiring"
+      },
+      "category": "Other"
+    },
+    {
+      "name": "Power Source for Reading Light with BNC connections",
+      "tag": "Accessories",
+      "href": "/shop/accessories/other/power-source-for-reading-light-with-bnc-connections/",
+      "price": "$30.84",
+      "image": {
+        "url": "/images/catalog/Reading-Light-power-source-BNC-c-bfbd069267.jpg",
+        "altText": "Power Source for Reading Light with BNC connections"
+      },
+      "category": "Other"
+    },
+    {
+      "name": "Dolly Cart For Acrylic Lectern",
+      "tag": "Accessories",
+      "href": "/shop/accessories/other/dolly-cart-for-acrylic-lectern/",
+      "price": "$280.50",
+      "image": {
+        "url": "/images/catalog/Dolly-Cart-78c30431b0.jpg",
+        "altText": "Dolly Cart For Acrylic Lectern"
+      },
+      "category": "Other"
+    },
+    {
+      "name": "Standard Podium Packaging",
+      "tag": "Accessories",
+      "href": "/shop/accessories/other/podium-packaging/",
+      "price": "$60.00",
+      "image": {
+        "url": "/images/catalog/Packaged-Crate-Side-View-183b3b2da4.png",
+        "altText": "Standard Podium Packaging"
+      },
+      "category": "Other"
+    },
+    {
+      "name": "Large Podium Packaging",
+      "tag": "Accessories",
+      "href": "/shop/accessories/other/large-podium-packaging/",
+      "price": "$70.00",
+      "image": {
+        "url": "/images/catalog/Packaged-Crate-Side-View-183b3b2da4.png",
+        "altText": "Large Podium Packaging"
+      },
+      "category": "Other"
+    },
+    {
+      "name": "Digital Podium Packaging",
+      "tag": "Accessories",
+      "href": "/shop/accessories/other/digital-podium-packaging/",
+      "price": "$80.00",
+      "image": {
+        "url": "/images/catalog/digital-podium-packaging-scaled-44381d3831.jpg",
+        "altText": "Digital Podium Packaging"
+      },
+      "category": "Other"
+    },
+    {
+      "name": "Wood Crate",
+      "tag": "Accessories",
+      "href": "/shop/accessories/other/wood-crate/",
+      "price": "$170.00",
+      "image": {
+        "url": "/images/catalog/wood-crate2-0bec9116d2.jpg",
+        "altText": "Wood Crate"
+      },
+      "category": "Other"
+    }
+  ],
+  "searchSuggestions": [
+    "Aluminum Lectern",
+    "Aluminum Motorized Accessible Lectern",
+    "Acrylic Lectern",
+    "Wood Lectern",
+    "Digital Podium",
+    "CS1 Lectern",
+    "CS2 Lectern",
+    "CS2 Deluxe Lectern",
+    "CS2 Digital Display",
+    "Height Adjustable Lectern",
+    "Media Ready Lectern",
+    "Water Table",
+    "Accessories",
+    "Microphones",
+    "Wireless Microphone",
+    "Reading Lights",
+    "Road Cases",
+    "Shrouds",
+    "Signage",
+    "Laptop Shelf"
+  ]
+}

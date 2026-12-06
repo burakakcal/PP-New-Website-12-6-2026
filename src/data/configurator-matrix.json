@@ -1,0 +1,4961 @@
+{
+  "1AL-VH1-S-BLK": {
+    "frontPanels": [
+      {
+        "option": "Brushed",
+        "optionSku": "0-PANEL-***-BR",
+        "status": "Default",
+        "note": ""
+      },
+      {
+        "option": "Black Matte",
+        "optionSku": "0-PANEL-***-BLK",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Frosted",
+        "optionSku": "0-PANEL-***-FA",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "accessories": [
+      {
+        "option": "Wireless mic Sennheiser",
+        "optionSku": "2-AV-MIC-WIRELESSSENN",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "14.37\" A.T. Microphone (needs shockmount)",
+        "optionSku": "2-AT-MIC14",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "1 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (6\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-STD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2\" Grommet",
+        "optionSku": "3-GROMM2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" bnc Light",
+        "optionSku": "2-LITE-LEDBNC-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" Light with Switch",
+        "optionSku": "2-LITE-LEDPS-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Laptop Shelf - (Colour to match Podium Top)",
+        "optionSku": "3-SHELF-LAP-T-****",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard Shroud (VH1)",
+        "optionSku": "3-DSEW-VH1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Road Case - Standard",
+        "optionSku": "3-ECM-VH1",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "signage": [
+      {
+        "option": "Vinyl",
+        "optionSku": "4-VS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d",
+        "optionSku": "3-SIGN-RETAIN3D",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d+ (Logo dependent)",
+        "optionSku": "3-SIGN-3D-PLUS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Full panal",
+        "optionSku": "4-VS-FULL",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (VH1) Sign Holder",
+        "optionSku": "3-SIGN-HOLDER-AG",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Magback",
+        "optionSku": "3-SIGN-MAG-AL",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "packaging": [
+      {
+        "option": "Standard Podium Packaging",
+        "optionSku": "4-PACK-VH1-V2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "styles": [
+      {
+        "option": "Contemporary",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      }
+    ]
+  },
+  "1AL-VH1-D": {
+    "frontPanels": [
+      {
+        "option": "Brushed",
+        "optionSku": "0-PANEL-***-BR",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Black Matte",
+        "optionSku": "0-PANEL-***-BLK",
+        "status": "Default",
+        "note": ""
+      },
+      {
+        "option": "Frosted",
+        "optionSku": "0-PANEL-***-FA",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "accessories": [
+      {
+        "option": "Wireless mic Sennheiser",
+        "optionSku": "2-AV-MIC-WIRELESSSENN",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "14.37\" A.T. Microphone (needs shockmount)",
+        "optionSku": "2-AT-MIC14",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "1 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (6\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-STD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2\" Grommet",
+        "optionSku": "3-GROMM2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" bnc Light",
+        "optionSku": "2-LITE-LEDBNC-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" Light with Switch",
+        "optionSku": "2-LITE-LEDPS-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Laptop Shelf - (Colour to match Podium Top)",
+        "optionSku": "3-SHELF-LAP-T-****",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard Shroud (VH1)",
+        "optionSku": "3-DSEW-VH1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Road Case - Standard",
+        "optionSku": "3-ECM-VH1",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "signage": [
+      {
+        "option": "Vinyl",
+        "optionSku": "4-VS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d",
+        "optionSku": "3-SIGN-RETAIN3D",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d+ (Logo dependent)",
+        "optionSku": "3-SIGN-3D-PLUS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Full panal",
+        "optionSku": "4-VS-FULL",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (VH1) Sign Holder",
+        "optionSku": "3-SIGN-HOLDER-AG",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Magback",
+        "optionSku": "3-SIGN-MAG-AL",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "packaging": [
+      {
+        "option": "Standard Podium Packaging",
+        "optionSku": "4-PACK-VH1-V2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "styles": [
+      {
+        "option": "Contemporary",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      }
+    ]
+  },
+  "1ALT-VH1-C-****": {
+    "frontPanels": [
+      {
+        "option": "Brushed",
+        "optionSku": "0-PANEL-***-BR",
+        "status": "Default",
+        "note": ""
+      },
+      {
+        "option": "Black Matte",
+        "optionSku": "0-PANEL-***-BLK",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Frosted",
+        "optionSku": "0-PANEL-***-FA",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "accessories": [
+      {
+        "option": "Wireless mic Sennheiser",
+        "optionSku": "2-AV-MIC-WIRELESSSENN",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "14.37\" A.T. Microphone (needs shockmount)",
+        "optionSku": "2-AT-MIC14",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "1 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (6\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-STD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2\" Grommet",
+        "optionSku": "3-GROMM2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" bnc Light",
+        "optionSku": "2-LITE-LEDBNC-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" Light with Switch",
+        "optionSku": "2-LITE-LEDPS-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Laptop Shelf - (Colour to match Podium Top)",
+        "optionSku": "3-SHELF-LAP-T-****",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard Shroud (VH1)",
+        "optionSku": "3-DSEW-VH1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Road Case - Standard",
+        "optionSku": "3-ECM-VH1",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "signage": [
+      {
+        "option": "Vinyl",
+        "optionSku": "4-VS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d",
+        "optionSku": "3-SIGN-RETAIN3D",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d+ (Logo dependent)",
+        "optionSku": "3-SIGN-3D-PLUS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Full panal",
+        "optionSku": "4-VS-FULL",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (VH1) Sign Holder",
+        "optionSku": "3-SIGN-HOLDER-AG",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Magback",
+        "optionSku": "3-SIGN-MAG-AL",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "packaging": [
+      {
+        "option": "Standard Podium Packaging",
+        "optionSku": "4-PACK-VH1-V2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "styles": [
+      {
+        "option": "Contemporary",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Elegant",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Traditional",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      }
+    ]
+  },
+  "1AL-VH1-S-SLV": {
+    "frontPanels": [
+      {
+        "option": "Brushed",
+        "optionSku": "0-PANEL-***-BR",
+        "status": "Default",
+        "note": ""
+      },
+      {
+        "option": "Black Matte",
+        "optionSku": "0-PANEL-***-BLK",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Frosted",
+        "optionSku": "0-PANEL-***-FA",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "accessories": [
+      {
+        "option": "Wireless mic Sennheiser",
+        "optionSku": "2-AV-MIC-WIRELESSSENN",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "14.37\" A.T. Microphone (needs shockmount)",
+        "optionSku": "2-AT-MIC14",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "1 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (6\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-STD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2\" Grommet",
+        "optionSku": "3-GROMM2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" bnc Light",
+        "optionSku": "2-LITE-LEDBNC-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" Light with Switch",
+        "optionSku": "2-LITE-LEDPS-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Laptop Shelf - (Colour to match Podium Top)",
+        "optionSku": "3-SHELF-LAP-T-****",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard Shroud (VH1)",
+        "optionSku": "3-DSEW-VH1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Road Case - Standard",
+        "optionSku": "3-ECM-VH1",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "signage": [
+      {
+        "option": "Vinyl",
+        "optionSku": "4-VS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d",
+        "optionSku": "3-SIGN-RETAIN3D",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d+ (Logo dependent)",
+        "optionSku": "3-SIGN-3D-PLUS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Full panal",
+        "optionSku": "4-VS-FULL",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (VH1) Sign Holder",
+        "optionSku": "3-SIGN-HOLDER-AG",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Magback",
+        "optionSku": "3-SIGN-MAG-AL",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "packaging": [
+      {
+        "option": "Standard Podium Packaging",
+        "optionSku": "4-PACK-VH1-V2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "styles": [
+      {
+        "option": "Contemporary",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      }
+    ]
+  },
+  "1AL-H2-S-M": {
+    "frontPanels": [
+      {
+        "option": "Brushed",
+        "optionSku": "0-PANEL-***-BR",
+        "status": "Default",
+        "note": ""
+      },
+      {
+        "option": "Black Matte",
+        "optionSku": "0-PANEL-***-BLK",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Frosted",
+        "optionSku": "0-PANEL-***-FA",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "accessories": [
+      {
+        "option": "Wireless mic Sennheiser",
+        "optionSku": "2-AV-MIC-WIRELESSSENN",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "14.37\" A.T. Microphone (needs shockmount)",
+        "optionSku": "2-AT-MIC14",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "1 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (6\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-STD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2\" Grommet",
+        "optionSku": "3-GROMM2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" bnc Light",
+        "optionSku": "2-LITE-LEDBNC-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" Light with Switch",
+        "optionSku": "2-LITE-LEDPS-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Laptop Shelf - (Colour to match Podium Top)",
+        "optionSku": "3-SHELF-LAP-T-****",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Comdoor",
+        "optionSku": "3-COMDOOR-H2-B-V2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard Shroud (VH1)",
+        "optionSku": "3-DSEW-VH1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Road Case - Standard",
+        "optionSku": "3-ECM-VH1",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "signage": [
+      {
+        "option": "Vinyl",
+        "optionSku": "4-VS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d",
+        "optionSku": "3-SIGN-RETAIN3D",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d+ (Logo dependent)",
+        "optionSku": "3-SIGN-3D-PLUS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Full panal",
+        "optionSku": "4-VS-FULL",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (VH1) Sign Holder",
+        "optionSku": "3-SIGN-HOLDER-AG",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Magback",
+        "optionSku": "3-SIGN-MAG-AL",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "packaging": [
+      {
+        "option": "Standard Podium Packaging",
+        "optionSku": "4-PACK-VH1-V2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "styles": [
+      {
+        "option": "Contemporary",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      }
+    ]
+  },
+  "1AL-H2-D": {
+    "frontPanels": [
+      {
+        "option": "Brushed",
+        "optionSku": "0-PANEL-***-BR",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Black Matte",
+        "optionSku": "0-PANEL-***-BLK",
+        "status": "Default",
+        "note": ""
+      },
+      {
+        "option": "Frosted",
+        "optionSku": "0-PANEL-***-FA",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "accessories": [
+      {
+        "option": "Wireless mic Sennheiser",
+        "optionSku": "2-AV-MIC-WIRELESSSENN",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "14.37\" A.T. Microphone (needs shockmount)",
+        "optionSku": "2-AT-MIC14",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "1 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (6\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-STD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2\" Grommet",
+        "optionSku": "3-GROMM2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" bnc Light",
+        "optionSku": "2-LITE-LEDBNC-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" Light with Switch",
+        "optionSku": "2-LITE-LEDPS-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Laptop Shelf - (Colour to match Podium Top)",
+        "optionSku": "3-SHELF-LAP-T-****",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Comdoor",
+        "optionSku": "3-COMDOOR-H2-B-V2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard Shroud (VH1)",
+        "optionSku": "3-DSEW-VH1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Road Case - Standard",
+        "optionSku": "3-ECM-VH1",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "signage": [
+      {
+        "option": "Vinyl",
+        "optionSku": "4-VS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d",
+        "optionSku": "3-SIGN-RETAIN3D",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d+ (Logo dependent)",
+        "optionSku": "3-SIGN-3D-PLUS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Full panal",
+        "optionSku": "4-VS-FULL",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (VH1) Sign Holder",
+        "optionSku": "3-SIGN-HOLDER-AG",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Magback",
+        "optionSku": "3-SIGN-MAG-AL",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "packaging": [
+      {
+        "option": "Standard Podium Packaging",
+        "optionSku": "4-PACK-VH1-V2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "styles": [
+      {
+        "option": "Contemporary",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      }
+    ]
+  },
+  "1ALT-H2-C-****": {
+    "frontPanels": [
+      {
+        "option": "Brushed",
+        "optionSku": "0-PANEL-***-BR",
+        "status": "Default",
+        "note": ""
+      },
+      {
+        "option": "Black Matte",
+        "optionSku": "0-PANEL-***-BLK",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Frosted",
+        "optionSku": "0-PANEL-***-FA",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "accessories": [
+      {
+        "option": "Wireless mic Sennheiser",
+        "optionSku": "2-AV-MIC-WIRELESSSENN",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "14.37\" A.T. Microphone (needs shockmount)",
+        "optionSku": "2-AT-MIC14",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "1 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (6\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-STD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2\" Grommet",
+        "optionSku": "3-GROMM2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" bnc Light",
+        "optionSku": "2-LITE-LEDBNC-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" Light with Switch",
+        "optionSku": "2-LITE-LEDPS-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Laptop Shelf - (Colour to match Podium Top)",
+        "optionSku": "3-SHELF-LAP-T-****",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Comdoor",
+        "optionSku": "3-COMDOOR-H2-B-V2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard Shroud (VH1)",
+        "optionSku": "3-DSEW-VH1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Road Case - Standard",
+        "optionSku": "3-ECM-VH1",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "signage": [
+      {
+        "option": "Vinyl",
+        "optionSku": "4-VS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d",
+        "optionSku": "3-SIGN-RETAIN3D",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d+ (Logo dependent)",
+        "optionSku": "3-SIGN-3D-PLUS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Full panal",
+        "optionSku": "4-VS-FULL",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (VH1) Sign Holder",
+        "optionSku": "3-SIGN-HOLDER-AG",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Magback",
+        "optionSku": "3-SIGN-MAG-AL",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "packaging": [
+      {
+        "option": "Standard Podium Packaging",
+        "optionSku": "4-PACK-VH1-V2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "styles": [
+      {
+        "option": "Contemporary",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Elegant",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Traditional",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      }
+    ]
+  },
+  "1AL-H2-S-SLV": {
+    "frontPanels": [
+      {
+        "option": "Brushed",
+        "optionSku": "0-PANEL-***-BR",
+        "status": "Default",
+        "note": ""
+      },
+      {
+        "option": "Black Matte",
+        "optionSku": "0-PANEL-***-BLK",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Frosted",
+        "optionSku": "0-PANEL-***-FA",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "accessories": [
+      {
+        "option": "Wireless mic Sennheiser",
+        "optionSku": "2-AV-MIC-WIRELESSSENN",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "14.37\" A.T. Microphone (needs shockmount)",
+        "optionSku": "2-AT-MIC14",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "1 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (6\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-STD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2\" Grommet",
+        "optionSku": "3-GROMM2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" bnc Light",
+        "optionSku": "2-LITE-LEDBNC-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" Light with Switch",
+        "optionSku": "2-LITE-LEDPS-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Laptop Shelf - (Colour to match Podium Top)",
+        "optionSku": "3-SHELF-LAP-T-****",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Comdoor",
+        "optionSku": "3-COMDOOR-H2-B-V2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard Shroud (VH1)",
+        "optionSku": "3-DSEW-VH1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Road Case - Standard",
+        "optionSku": "3-ECM-VH1",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "signage": [
+      {
+        "option": "Vinyl",
+        "optionSku": "4-VS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d",
+        "optionSku": "3-SIGN-RETAIN3D",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d+ (Logo dependent)",
+        "optionSku": "3-SIGN-3D-PLUS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Full panal",
+        "optionSku": "4-VS-FULL",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (VH1) Sign Holder",
+        "optionSku": "3-SIGN-HOLDER-AG",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Magback",
+        "optionSku": "3-SIGN-MAG-AL",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "packaging": [
+      {
+        "option": "Standard Podium Packaging",
+        "optionSku": "4-PACK-VH1-V2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "styles": [
+      {
+        "option": "Contemporary",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      }
+    ]
+  },
+  "1AL-CS1-M": {
+    "frontPanels": [
+      {
+        "option": "Brushed",
+        "optionSku": "0-PANEL-***-BR",
+        "status": "Default",
+        "note": ""
+      }
+    ],
+    "accessories": [
+      {
+        "option": "Wireless mic Sennheiser",
+        "optionSku": "2-AV-MIC-WIRELESSSENN",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "14.37\" A.T. Microphone (needs shockmount)",
+        "optionSku": "2-AT-MIC14",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "1 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (6\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-STD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2\" Grommet",
+        "optionSku": "3-GROMM2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" bnc Light",
+        "optionSku": "2-LITE-LEDBNC-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" Light with Switch",
+        "optionSku": "2-LITE-LEDPS-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard Shroud (VH1)",
+        "optionSku": "3-DSEW-VH1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Road Case - Standard",
+        "optionSku": "3-ECM-VH1",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "signage": [
+      {
+        "option": "Vinyl",
+        "optionSku": "4-VS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d",
+        "optionSku": "3-SIGN-RETAIN3D",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d+ (Logo dependent)",
+        "optionSku": "3-SIGN-3D-PLUS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "(CS) Sign Backer",
+        "optionSku": "0-SIGN-***-AG",
+        "status": "Default",
+        "note": ""
+      }
+    ],
+    "packaging": [
+      {
+        "option": "Standard Podium Packaging",
+        "optionSku": "4-PACK-VH1-V2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "styles": [
+      {
+        "option": "Contemporary",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      }
+    ]
+  },
+  "1AL-CS2": {
+    "frontPanels": [
+      {
+        "option": "Brushed",
+        "optionSku": "0-PANEL-***-BR",
+        "status": "Default",
+        "note": ""
+      }
+    ],
+    "accessories": [
+      {
+        "option": "Wireless mic Sennheiser",
+        "optionSku": "2-AV-MIC-WIRELESSSENN",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "14.37\" A.T. Microphone (needs shockmount)",
+        "optionSku": "2-AT-MIC14",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "1 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (6\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-STD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2\" Grommet",
+        "optionSku": "3-GROMM2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" bnc Light",
+        "optionSku": "2-LITE-LEDBNC-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" Light with Switch",
+        "optionSku": "2-LITE-LEDPS-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Large Shroud (CS2)",
+        "optionSku": "3-DSEW-CS2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Road Case - Large",
+        "optionSku": "3-ECM-CS2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "signage": [
+      {
+        "option": "Vinyl",
+        "optionSku": "4-VS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d",
+        "optionSku": "3-SIGN-RETAIN3D",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d+ (Logo dependent)",
+        "optionSku": "3-SIGN-3D-PLUS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Large (CS2) Sign Holder",
+        "optionSku": "3-SIGN-CS2-AG",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Magback",
+        "optionSku": "3-SIGN-MAG-AL",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "(CS) Sign Backer",
+        "optionSku": "0-SIGN-***-AG",
+        "status": "Default",
+        "note": ""
+      }
+    ],
+    "packaging": [
+      {
+        "option": "Large Podium Packaging",
+        "optionSku": "4-PACK-CS2-V2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "styles": [
+      {
+        "option": "Contemporary",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      }
+    ]
+  },
+  "1AL-DIG-CS2": {
+    "frontPanels": [
+      {
+        "option": "Brushed",
+        "optionSku": "0-PANEL-***-BR",
+        "status": "Default",
+        "note": ""
+      }
+    ],
+    "accessories": [
+      {
+        "option": "Wireless mic Sennheiser",
+        "optionSku": "2-AV-MIC-WIRELESSSENN",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "14.37\" A.T. Microphone (needs shockmount)",
+        "optionSku": "2-AT-MIC14",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "1 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (6\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-STD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2\" Grommet",
+        "optionSku": "3-GROMM2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" bnc Light",
+        "optionSku": "2-LITE-LEDBNC-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" Light with Switch",
+        "optionSku": "2-LITE-LEDPS-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Large Shroud (CS2)",
+        "optionSku": "3-DSEW-CS2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Road Case - Large",
+        "optionSku": "3-ECM-CS2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "signage": [],
+    "packaging": [
+      {
+        "option": "Digital Podium Packaging",
+        "optionSku": "4-PACK-DIGI",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "styles": [
+      {
+        "option": "Contemporary",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Digital Media",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      }
+    ]
+  },
+  "1AL-H2W-SLV-V2": {
+    "frontPanels": [
+      {
+        "option": "Brushed",
+        "optionSku": "0-PANEL-***-BR",
+        "status": "Default",
+        "note": ""
+      },
+      {
+        "option": "Black Matte",
+        "optionSku": "0-PANEL-***-BLK",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Frosted",
+        "optionSku": "0-PANEL-***-FA",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "accessories": [
+      {
+        "option": "Wireless mic Sennheiser",
+        "optionSku": "2-AV-MIC-WIRELESSSENN",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "14.37\" A.T. Microphone (needs shockmount)",
+        "optionSku": "2-AT-MIC14",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "1 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (6\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-STD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2\" Grommet",
+        "optionSku": "3-GROMM2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" bnc Light",
+        "optionSku": "2-LITE-LEDBNC-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" Light with Switch",
+        "optionSku": "2-LITE-LEDPS-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Laptop Shelf - (Colour to match Podium Top)",
+        "optionSku": "3-SHELF-LAP-T-****",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Comdoor",
+        "optionSku": "3-COMDOOR-H2-B-V2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Large Shroud (CS2)",
+        "optionSku": "3-DSEW-CS2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Road Case - Large",
+        "optionSku": "3-ECM-CS2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "signage": [
+      {
+        "option": "Vinyl",
+        "optionSku": "4-VS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d",
+        "optionSku": "3-SIGN-RETAIN3D",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d+ (Logo dependent)",
+        "optionSku": "3-SIGN-3D-PLUS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Full panal",
+        "optionSku": "4-VS-FULL",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (VH1) Sign Holder",
+        "optionSku": "3-SIGN-HOLDER-AG",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Magback",
+        "optionSku": "3-SIGN-MAG-AL",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "packaging": [
+      {
+        "option": "Large Podium Packaging",
+        "optionSku": "4-PACK-CS2-V2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "styles": [
+      {
+        "option": "Contemporary",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      }
+    ]
+  },
+  "1AL-H2W-BLK": {
+    "frontPanels": [
+      {
+        "option": "Brushed",
+        "optionSku": "0-PANEL-***-BR",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Black Matte",
+        "optionSku": "0-PANEL-***-BLK",
+        "status": "Default",
+        "note": ""
+      },
+      {
+        "option": "Frosted",
+        "optionSku": "0-PANEL-***-FA",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "accessories": [
+      {
+        "option": "Wireless mic Sennheiser",
+        "optionSku": "2-AV-MIC-WIRELESSSENN",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "14.37\" A.T. Microphone (needs shockmount)",
+        "optionSku": "2-AT-MIC14",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "1 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (6\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-STD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2\" Grommet",
+        "optionSku": "3-GROMM2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" bnc Light",
+        "optionSku": "2-LITE-LEDBNC-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" Light with Switch",
+        "optionSku": "2-LITE-LEDPS-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Laptop Shelf - (Colour to match Podium Top)",
+        "optionSku": "3-SHELF-LAP-T-****",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Comdoor",
+        "optionSku": "3-COMDOOR-H2-B-V2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Large Shroud (CS2)",
+        "optionSku": "3-DSEW-CS2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Road Case - Large",
+        "optionSku": "3-ECM-CS2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "signage": [
+      {
+        "option": "Vinyl",
+        "optionSku": "4-VS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d",
+        "optionSku": "3-SIGN-RETAIN3D",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d+ (Logo dependent)",
+        "optionSku": "3-SIGN-3D-PLUS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Full panal",
+        "optionSku": "4-VS-FULL",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (VH1) Sign Holder",
+        "optionSku": "3-SIGN-HOLDER-AG",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Magback",
+        "optionSku": "3-SIGN-MAG-AL",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "packaging": [
+      {
+        "option": "Large Podium Packaging",
+        "optionSku": "4-PACK-CS2-V2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "styles": [
+      {
+        "option": "Contemporary",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      }
+    ]
+  },
+  "1AL-H2W-M-SLV-V2": {
+    "frontPanels": [
+      {
+        "option": "Brushed",
+        "optionSku": "0-PANEL-***-BR",
+        "status": "Default",
+        "note": ""
+      },
+      {
+        "option": "Black Matte",
+        "optionSku": "0-PANEL-***-BLK",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Frosted",
+        "optionSku": "0-PANEL-***-FA",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "accessories": [
+      {
+        "option": "Wireless mic Sennheiser",
+        "optionSku": "2-AV-MIC-WIRELESSSENN",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "14.37\" A.T. Microphone (needs shockmount)",
+        "optionSku": "2-AT-MIC14",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "1 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (6\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-STD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2\" Grommet",
+        "optionSku": "3-GROMM2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" bnc Light",
+        "optionSku": "2-LITE-LEDBNC-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" Light with Switch",
+        "optionSku": "2-LITE-LEDPS-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Laptop Shelf - (Colour to match Podium Top)",
+        "optionSku": "3-SHELF-LAP-T-****",
+        "status": "Included",
+        "note": ""
+      },
+      {
+        "option": "Comdoor",
+        "optionSku": "3-COMDOOR-H2-B-V2",
+        "status": "Included",
+        "note": ""
+      },
+      {
+        "option": "Large Shroud (CS2)",
+        "optionSku": "3-DSEW-CS2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Road Case - Large",
+        "optionSku": "3-ECM-CS2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "signage": [
+      {
+        "option": "Vinyl",
+        "optionSku": "4-VS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d",
+        "optionSku": "3-SIGN-RETAIN3D",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d+ (Logo dependent)",
+        "optionSku": "3-SIGN-3D-PLUS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Full panal",
+        "optionSku": "4-VS-FULL",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (VH1) Sign Holder",
+        "optionSku": "3-SIGN-HOLDER-AG",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Magback",
+        "optionSku": "3-SIGN-MAG-AL",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "packaging": [
+      {
+        "option": "Large Podium Packaging",
+        "optionSku": "4-PACK-CS2-V2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "styles": [
+      {
+        "option": "Contemporary",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      }
+    ]
+  },
+  "1AL-H2W-M-BLK": {
+    "frontPanels": [
+      {
+        "option": "Brushed",
+        "optionSku": "0-PANEL-***-BR",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Black Matte",
+        "optionSku": "0-PANEL-***-BLK",
+        "status": "Default",
+        "note": ""
+      },
+      {
+        "option": "Frosted",
+        "optionSku": "0-PANEL-***-FA",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "accessories": [
+      {
+        "option": "Wireless mic Sennheiser",
+        "optionSku": "2-AV-MIC-WIRELESSSENN",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "14.37\" A.T. Microphone (needs shockmount)",
+        "optionSku": "2-AT-MIC14",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "1 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (6\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-STD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2\" Grommet",
+        "optionSku": "3-GROMM2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" bnc Light",
+        "optionSku": "2-LITE-LEDBNC-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" Light with Switch",
+        "optionSku": "2-LITE-LEDPS-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Laptop Shelf - (Colour to match Podium Top)",
+        "optionSku": "3-SHELF-LAP-T-****",
+        "status": "Included",
+        "note": ""
+      },
+      {
+        "option": "Comdoor",
+        "optionSku": "3-COMDOOR-H2-B-V2",
+        "status": "Included",
+        "note": ""
+      },
+      {
+        "option": "Large Shroud (CS2)",
+        "optionSku": "3-DSEW-CS2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Road Case - Large",
+        "optionSku": "3-ECM-CS2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "signage": [
+      {
+        "option": "Vinyl",
+        "optionSku": "4-VS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d",
+        "optionSku": "3-SIGN-RETAIN3D",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d+ (Logo dependent)",
+        "optionSku": "3-SIGN-3D-PLUS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Full panal",
+        "optionSku": "4-VS-FULL",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (VH1) Sign Holder",
+        "optionSku": "3-SIGN-HOLDER-AG",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Magback",
+        "optionSku": "3-SIGN-MAG-AL",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "packaging": [
+      {
+        "option": "Large Podium Packaging",
+        "optionSku": "4-PACK-CS2-V2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "styles": [
+      {
+        "option": "Contemporary",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      }
+    ]
+  },
+  "1AL-ACC-ADJ": {
+    "frontPanels": [
+      {
+        "option": "Brushed",
+        "optionSku": "0-PANEL-***-BR",
+        "status": "Default",
+        "note": ""
+      }
+    ],
+    "accessories": [
+      {
+        "option": "Wireless mic Sennheiser",
+        "optionSku": "2-AV-MIC-WIRELESSSENN",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "18.9\" A.T. Microphone (needs shockmount)",
+        "optionSku": "2-AT-MIC18",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X2",
+        "status": "Included",
+        "note": ""
+      },
+      {
+        "option": "Acrylic xlr board mount connections x2",
+        "optionSku": "2-AV-XLRF",
+        "status": "Included",
+        "note": ""
+      },
+      {
+        "option": "Large (12\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-12",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2\" Grommet",
+        "optionSku": "3-GROMM2",
+        "status": "Included",
+        "note": ""
+      },
+      {
+        "option": "6\" Light with Switch",
+        "optionSku": "2-LITE-LEDPS-6",
+        "status": "Included",
+        "note": ""
+      },
+      {
+        "option": "Custom Shroud-(Model# matches Lectern name)",
+        "optionSku": "3-DSEW-EXAD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Road Case (Custom - to match Podium Name)",
+        "optionSku": "3-ECM-EXAD",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "signage": [
+      {
+        "option": "Vinyl",
+        "optionSku": "4-VS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d",
+        "optionSku": "3-SIGN-RETAIN3D",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d+ (Logo dependent)",
+        "optionSku": "3-SIGN-3D-PLUS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (VH1) Sign Holder",
+        "optionSku": "3-SIGN-HOLDER-AG",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Magback",
+        "optionSku": "3-SIGN-MAG-AL",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "packaging": [
+      {
+        "option": "Crate (see note)",
+        "optionSku": "4-PACK-CRATE",
+        "status": "Required",
+        "note": "When showing \"required\" crate is required unless a road case is ordered."
+      }
+    ],
+    "styles": [
+      {
+        "option": "Contemporary",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Accessible/Height Adjustable",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      }
+    ]
+  },
+  "1AL-VH3-BLK-V2": {
+    "frontPanels": [
+      {
+        "option": "Brushed",
+        "optionSku": "0-PANEL-***-BR",
+        "status": "Default",
+        "note": ""
+      },
+      {
+        "option": "Black Matte",
+        "optionSku": "0-PANEL-***-BLK",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Frosted",
+        "optionSku": "0-PANEL-***-FA",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "accessories": [
+      {
+        "option": "Wireless mic Sennheiser",
+        "optionSku": "2-AV-MIC-WIRELESSSENN",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "14.37\" A.T. Microphone (needs shockmount)",
+        "optionSku": "2-AT-MIC14",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "1 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (6\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-STD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2\" Grommet",
+        "optionSku": "3-GROMM2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" bnc Light",
+        "optionSku": "2-LITE-LEDBNC-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" Light with Switch",
+        "optionSku": "2-LITE-LEDPS-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Laptop Shelf - (Colour to match Podium Top)",
+        "optionSku": "3-SHELF-LAP-T-****",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Large Shroud (CS2)",
+        "optionSku": "3-DSEW-CS2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Road Case - Large",
+        "optionSku": "3-ECM-CS2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "signage": [
+      {
+        "option": "Vinyl",
+        "optionSku": "4-VS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d",
+        "optionSku": "3-SIGN-RETAIN3D",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d+ (Logo dependent)",
+        "optionSku": "3-SIGN-3D-PLUS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Full panal",
+        "optionSku": "4-VS-FULL",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (VH1) Sign Holder",
+        "optionSku": "3-SIGN-HOLDER-AG",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Magback",
+        "optionSku": "3-SIGN-MAG-AL",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "packaging": [
+      {
+        "option": "Large Podium Packaging",
+        "optionSku": "4-PACK-CS2-V2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "styles": [
+      {
+        "option": "Contemporary",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      }
+    ]
+  },
+  "1AL-VH3-D": {
+    "frontPanels": [
+      {
+        "option": "Brushed",
+        "optionSku": "0-PANEL-***-BR",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Black Matte",
+        "optionSku": "0-PANEL-***-BLK",
+        "status": "Default",
+        "note": ""
+      },
+      {
+        "option": "Frosted",
+        "optionSku": "0-PANEL-***-FA",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "accessories": [
+      {
+        "option": "Wireless mic Sennheiser",
+        "optionSku": "2-AV-MIC-WIRELESSSENN",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "14.37\" A.T. Microphone (needs shockmount)",
+        "optionSku": "2-AT-MIC14",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "1 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (6\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-STD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2\" Grommet",
+        "optionSku": "3-GROMM2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" bnc Light",
+        "optionSku": "2-LITE-LEDBNC-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" Light with Switch",
+        "optionSku": "2-LITE-LEDPS-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Laptop Shelf - (Colour to match Podium Top)",
+        "optionSku": "3-SHELF-LAP-T-****",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Large Shroud (CS2)",
+        "optionSku": "3-DSEW-CS2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Road Case - Large",
+        "optionSku": "3-ECM-CS2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "signage": [
+      {
+        "option": "Vinyl",
+        "optionSku": "4-VS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d",
+        "optionSku": "3-SIGN-RETAIN3D",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d+ (Logo dependent)",
+        "optionSku": "3-SIGN-3D-PLUS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Full panal",
+        "optionSku": "4-VS-FULL",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (VH1) Sign Holder",
+        "optionSku": "3-SIGN-HOLDER-AG",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Magback",
+        "optionSku": "3-SIGN-MAG-AL",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "packaging": [
+      {
+        "option": "Large Podium Packaging",
+        "optionSku": "4-PACK-CS2-V2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "styles": [
+      {
+        "option": "Contemporary",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      }
+    ]
+  },
+  "1AL-VH3-SLV-M": {
+    "frontPanels": [
+      {
+        "option": "Brushed",
+        "optionSku": "0-PANEL-***-BR",
+        "status": "Default",
+        "note": ""
+      },
+      {
+        "option": "Black Matte",
+        "optionSku": "0-PANEL-***-BLK",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Frosted",
+        "optionSku": "0-PANEL-***-FA",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "accessories": [
+      {
+        "option": "Wireless mic Sennheiser",
+        "optionSku": "2-AV-MIC-WIRELESSSENN",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "14.37\" A.T. Microphone (needs shockmount)",
+        "optionSku": "2-AT-MIC14",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "1 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (6\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-STD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2\" Grommet",
+        "optionSku": "3-GROMM2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" bnc Light",
+        "optionSku": "2-LITE-LEDBNC-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" Light with Switch",
+        "optionSku": "2-LITE-LEDPS-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Laptop Shelf - (Colour to match Podium Top)",
+        "optionSku": "3-SHELF-LAP-T-****",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Large Shroud (CS2)",
+        "optionSku": "3-DSEW-CS2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Road Case - Large",
+        "optionSku": "3-ECM-CS2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "signage": [
+      {
+        "option": "Vinyl",
+        "optionSku": "4-VS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d",
+        "optionSku": "3-SIGN-RETAIN3D",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d+ (Logo dependent)",
+        "optionSku": "3-SIGN-3D-PLUS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Full panal",
+        "optionSku": "4-VS-FULL",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (VH1) Sign Holder",
+        "optionSku": "3-SIGN-HOLDER-AG",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Magback",
+        "optionSku": "3-SIGN-MAG-AL",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "packaging": [
+      {
+        "option": "Large Podium Packaging",
+        "optionSku": "4-PACK-CS2-V2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "styles": [
+      {
+        "option": "Contemporary",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      }
+    ]
+  },
+  "1AL-CS1-D": {
+    "frontPanels": [
+      {
+        "option": "Black Matte",
+        "optionSku": "0-PANEL-***-BLK",
+        "status": "Default",
+        "note": ""
+      }
+    ],
+    "accessories": [
+      {
+        "option": "Wireless mic Sennheiser",
+        "optionSku": "2-AV-MIC-WIRELESSSENN",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "14.37\" A.T. Microphone (needs shockmount)",
+        "optionSku": "2-AT-MIC14",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "1 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (6\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-STD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2\" Grommet",
+        "optionSku": "3-GROMM2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" bnc Light",
+        "optionSku": "2-LITE-LEDBNC-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" Light with Switch",
+        "optionSku": "2-LITE-LEDPS-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard Shroud (VH1)",
+        "optionSku": "3-DSEW-VH1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Road Case - Standard",
+        "optionSku": "3-ECM-VH1",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "signage": [
+      {
+        "option": "Vinyl",
+        "optionSku": "4-VS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d",
+        "optionSku": "3-SIGN-RETAIN3D",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d+ (Logo dependent)",
+        "optionSku": "3-SIGN-3D-PLUS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "(CS) Sign Backer",
+        "optionSku": "0-SIGN-***-AG",
+        "status": "Default",
+        "note": ""
+      }
+    ],
+    "packaging": [
+      {
+        "option": "Standard Podium Packaging",
+        "optionSku": "4-PACK-VH1-V2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "styles": [
+      {
+        "option": "Contemporary",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      }
+    ]
+  },
+  "1AL-CS2-D": {
+    "frontPanels": [
+      {
+        "option": "Black Matte",
+        "optionSku": "0-PANEL-***-BLK",
+        "status": "Default",
+        "note": ""
+      }
+    ],
+    "accessories": [
+      {
+        "option": "Wireless mic Sennheiser",
+        "optionSku": "2-AV-MIC-WIRELESSSENN",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "14.37\" A.T. Microphone (needs shockmount)",
+        "optionSku": "2-AT-MIC14",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "1 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (6\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-STD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2\" Grommet",
+        "optionSku": "3-GROMM2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" bnc Light",
+        "optionSku": "2-LITE-LEDBNC-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" Light with Switch",
+        "optionSku": "2-LITE-LEDPS-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Large Shroud (CS2)",
+        "optionSku": "3-DSEW-CS2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Road Case - Large",
+        "optionSku": "3-ECM-CS2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "signage": [
+      {
+        "option": "Vinyl",
+        "optionSku": "4-VS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d",
+        "optionSku": "3-SIGN-RETAIN3D",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d+ (Logo dependent)",
+        "optionSku": "3-SIGN-3D-PLUS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Large (CS2) Sign Holder",
+        "optionSku": "3-SIGN-CS2-AG",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Magback",
+        "optionSku": "3-SIGN-MAG-AL",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "(CS) Sign Backer",
+        "optionSku": "0-SIGN-***-AG",
+        "status": "Default",
+        "note": ""
+      }
+    ],
+    "packaging": [
+      {
+        "option": "Large Podium Packaging",
+        "optionSku": "4-PACK-CS2-V2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "styles": [
+      {
+        "option": "Contemporary",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      }
+    ]
+  },
+  "1AL-DIG-CS2-D": {
+    "frontPanels": [
+      {
+        "option": "Black Matte",
+        "optionSku": "0-PANEL-***-BLK",
+        "status": "Default",
+        "note": ""
+      }
+    ],
+    "accessories": [
+      {
+        "option": "Wireless mic Sennheiser",
+        "optionSku": "2-AV-MIC-WIRELESSSENN",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "14.37\" A.T. Microphone (needs shockmount)",
+        "optionSku": "2-AT-MIC14",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "1 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (6\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-STD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2\" Grommet",
+        "optionSku": "3-GROMM2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" bnc Light",
+        "optionSku": "2-LITE-LEDBNC-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" Light with Switch",
+        "optionSku": "2-LITE-LEDPS-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Large Shroud (CS2)",
+        "optionSku": "3-DSEW-CS2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Road Case - Large",
+        "optionSku": "3-ECM-CS2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "signage": [],
+    "packaging": [
+      {
+        "option": "Digital Podium Packaging",
+        "optionSku": "4-PACK-DIGI",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "styles": [
+      {
+        "option": "Contemporary",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Digital Media",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      }
+    ]
+  },
+  "1AL-ACC-ADJ-BLK": {
+    "frontPanels": [
+      {
+        "option": "Black Matte",
+        "optionSku": "0-PANEL-***-BLK",
+        "status": "Default",
+        "note": ""
+      }
+    ],
+    "accessories": [
+      {
+        "option": "Wireless mic Sennheiser",
+        "optionSku": "2-AV-MIC-WIRELESSSENN",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "18.9\" A.T. Microphone (needs shockmount)",
+        "optionSku": "2-AT-MIC18",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X2",
+        "status": "Included",
+        "note": ""
+      },
+      {
+        "option": "Acrylic xlr board mount connections x2",
+        "optionSku": "2-AV-XLRF",
+        "status": "Included",
+        "note": ""
+      },
+      {
+        "option": "Large (12\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-12",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2\" Grommet",
+        "optionSku": "3-GROMM2",
+        "status": "Included",
+        "note": ""
+      },
+      {
+        "option": "6\" Light with Switch",
+        "optionSku": "2-LITE-LEDPS-6",
+        "status": "Included",
+        "note": ""
+      },
+      {
+        "option": "Custom Shroud-(Model# matches Lectern name)",
+        "optionSku": "3-DSEW-EXAD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Road Case (Custom - to match Podium Name)",
+        "optionSku": "3-ECM-EXAD",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "signage": [
+      {
+        "option": "Vinyl",
+        "optionSku": "4-VS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d",
+        "optionSku": "3-SIGN-RETAIN3D",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d+ (Logo dependent)",
+        "optionSku": "3-SIGN-3D-PLUS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (VH1) Sign Holder",
+        "optionSku": "3-SIGN-HOLDER-AG",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Magback",
+        "optionSku": "3-SIGN-MAG-AL",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "packaging": [
+      {
+        "option": "Crate (see note)",
+        "optionSku": "4-PACK-CRATE",
+        "status": "Required",
+        "note": "When showing \"required\" crate is required unless a road case is ordered."
+      }
+    ],
+    "styles": [
+      {
+        "option": "Contemporary",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Accessible/Height Adjustable",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      }
+    ]
+  },
+  "1AL-ADJ-STD": {
+    "frontPanels": [
+      {
+        "option": "Grey Komotex",
+        "optionSku": "0-PANEL-ADJ-G",
+        "status": "Default",
+        "note": ""
+      },
+      {
+        "option": "Black Komotex",
+        "optionSku": "0-PANEL-ADJ-B",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "accessories": [
+      {
+        "option": "Wireless mic Sennheiser",
+        "optionSku": "2-AV-MIC-WIRELESSSENN",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "14.37\" A.T. Microphone (needs shockmount)",
+        "optionSku": "2-AT-MIC14",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "1 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (6\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-STD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" bnc Light",
+        "optionSku": "2-LITE-LEDBNC-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" Light with Switch",
+        "optionSku": "2-LITE-LEDPS-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard Shroud (VH1)",
+        "optionSku": "3-DSEW-VH1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Road Case - Standard",
+        "optionSku": "3-ECM-VH1",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "signage": [
+      {
+        "option": "Full panal",
+        "optionSku": "4-VS-FULL",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "packaging": [
+      {
+        "option": "Standard Podium Packaging",
+        "optionSku": "4-PACK-VH1-V2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "styles": [
+      {
+        "option": "Contemporary",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Accessible/Height Adjustable",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      }
+    ]
+  },
+  "1AL-ADJ-B": {
+    "frontPanels": [
+      {
+        "option": "Grey Komotex",
+        "optionSku": "0-PANEL-ADJ-G",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Black Komotex",
+        "optionSku": "0-PANEL-ADJ-B",
+        "status": "Default",
+        "note": ""
+      }
+    ],
+    "accessories": [
+      {
+        "option": "Wireless mic Sennheiser",
+        "optionSku": "2-AV-MIC-WIRELESSSENN",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "14.37\" A.T. Microphone (needs shockmount)",
+        "optionSku": "2-AT-MIC14",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "1 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (6\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-STD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" bnc Light",
+        "optionSku": "2-LITE-LEDBNC-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" Light with Switch",
+        "optionSku": "2-LITE-LEDPS-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard Shroud (VH1)",
+        "optionSku": "3-DSEW-VH1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Road Case - Standard",
+        "optionSku": "3-ECM-VH1",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "signage": [
+      {
+        "option": "Full panal",
+        "optionSku": "4-VS-FULL",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "packaging": [
+      {
+        "option": "Standard Podium Packaging",
+        "optionSku": "4-PACK-VH1-V2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "styles": [
+      {
+        "option": "Contemporary",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Accessible/Height Adjustable",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      }
+    ]
+  },
+  "1AL-ADJ-S": {
+    "frontPanels": [
+      {
+        "option": "Grey Komotex",
+        "optionSku": "0-PANEL-ADJ-G",
+        "status": "Default",
+        "note": ""
+      },
+      {
+        "option": "Black Komotex",
+        "optionSku": "0-PANEL-ADJ-B",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "accessories": [
+      {
+        "option": "Wireless mic Sennheiser",
+        "optionSku": "2-AV-MIC-WIRELESSSENN",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "14.37\" A.T. Microphone (needs shockmount)",
+        "optionSku": "2-AT-MIC14",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "1 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (6\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-STD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" bnc Light",
+        "optionSku": "2-LITE-LEDBNC-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" Light with Switch",
+        "optionSku": "2-LITE-LEDPS-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard Shroud (VH1)",
+        "optionSku": "3-DSEW-VH1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Road Case - Standard",
+        "optionSku": "3-ECM-VH1",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "signage": [
+      {
+        "option": "Full panal",
+        "optionSku": "4-VS-FULL",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "packaging": [
+      {
+        "option": "Standard Podium Packaging",
+        "optionSku": "4-PACK-VH1-V2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "styles": [
+      {
+        "option": "Contemporary",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Accessible/Height Adjustable",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      }
+    ]
+  },
+  "1AL-DIG-H2W": {
+    "frontPanels": [],
+    "accessories": [
+      {
+        "option": "Wireless mic Sennheiser",
+        "optionSku": "2-AV-MIC-WIRELESSSENN",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "14.37\" A.T. Microphone (needs shockmount)",
+        "optionSku": "2-AT-MIC14",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "1 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (6\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-STD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2\" Grommet",
+        "optionSku": "3-GROMM2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" bnc Light",
+        "optionSku": "2-LITE-LEDBNC-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" Light with Switch",
+        "optionSku": "2-LITE-LEDPS-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Large Shroud (CS2)",
+        "optionSku": "3-DSEW-CS2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Road Case - Large",
+        "optionSku": "3-ECM-CS2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "signage": [],
+    "packaging": [
+      {
+        "option": "Digital Podium Packaging",
+        "optionSku": "4-PACK-DIGI",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "styles": [
+      {
+        "option": "Contemporary",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Digital Media",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      }
+    ]
+  },
+  "1AL-DIG-H2W-D": {
+    "frontPanels": [],
+    "accessories": [
+      {
+        "option": "Wireless mic Sennheiser",
+        "optionSku": "2-AV-MIC-WIRELESSSENN",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "14.37\" A.T. Microphone (needs shockmount)",
+        "optionSku": "2-AT-MIC14",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "1 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (6\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-STD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2\" Grommet",
+        "optionSku": "3-GROMM2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" bnc Light",
+        "optionSku": "2-LITE-LEDBNC-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" Light with Switch",
+        "optionSku": "2-LITE-LEDPS-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Large Shroud (CS2)",
+        "optionSku": "3-DSEW-CS2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Road Case - Large",
+        "optionSku": "3-ECM-CS2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "signage": [],
+    "packaging": [
+      {
+        "option": "Digital Podium Packaging",
+        "optionSku": "4-PACK-DIGI",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "styles": [
+      {
+        "option": "Contemporary",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Digital Media",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      }
+    ]
+  },
+  "1AL-OCTO": {
+    "frontPanels": [],
+    "accessories": [
+      {
+        "option": "Wireless mic Sennheiser",
+        "optionSku": "2-AV-MIC-WIRELESSSENN",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "14.37\" A.T. Microphone (needs shockmount)",
+        "optionSku": "2-AT-MIC14",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "1 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (6\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-STD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2\" Grommet",
+        "optionSku": "3-GROMM2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" bnc Light",
+        "optionSku": "2-LITE-LEDBNC-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" Light with Switch",
+        "optionSku": "2-LITE-LEDPS-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard Shroud (VH1)",
+        "optionSku": "3-DSEW-VH1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Road Case - Standard",
+        "optionSku": "3-ECM-VH1",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "signage": [
+      {
+        "option": "3d",
+        "optionSku": "3-SIGN-RETAIN3D",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Magback",
+        "optionSku": "3-SIGN-MAG-AL",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "packaging": [
+      {
+        "option": "Standard Podium Packaging",
+        "optionSku": "4-PACK-VH1-V2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "styles": [
+      {
+        "option": "Contemporary",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      }
+    ]
+  },
+  "1AC-COL": {
+    "frontPanels": [],
+    "accessories": [
+      {
+        "option": "Wireless mic Sennheiser",
+        "optionSku": "2-AV-MIC-WIRELESSSENN",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (6\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-STD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard Shroud (VH1)",
+        "optionSku": "3-DSEW-VH1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Road Case Acrylic Standard",
+        "optionSku": "3-ECM-COL-U",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "signage": [
+      {
+        "option": "Vinyl",
+        "optionSku": "4-VS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d",
+        "optionSku": "3-SIGN-RETAIN3D",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d+ (Logo dependent)",
+        "optionSku": "3-SIGN-3D-PLUS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Full panal",
+        "optionSku": "4-VS-FULL",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Magback",
+        "optionSku": "3-SIGN-MAG-AL",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "packaging": [
+      {
+        "option": "Standard Podium Packaging",
+        "optionSku": "4-PACK-VH1-V2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "styles": [
+      {
+        "option": "Elegant",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      }
+    ]
+  },
+  "1AC-COL-WC": {
+    "frontPanels": [],
+    "accessories": [
+      {
+        "option": "Wireless mic Sennheiser",
+        "optionSku": "2-AV-MIC-WIRELESSSENN",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "14.37\" A.T. Microphone (needs shockmount)",
+        "optionSku": "2-AT-MIC14",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Acrylic xlr board mount connections x2",
+        "optionSku": "2-AV-XLRF",
+        "status": "Included",
+        "note": ""
+      },
+      {
+        "option": "Standard (6\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-STD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" bnc Light",
+        "optionSku": "2-LITE-LEDBNC-6",
+        "status": "Included",
+        "note": ""
+      },
+      {
+        "option": "Standard Shroud (VH1)",
+        "optionSku": "3-DSEW-VH1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Road Case Acrylic Standard",
+        "optionSku": "3-ECM-COL-U",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "signage": [
+      {
+        "option": "Vinyl",
+        "optionSku": "4-VS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d",
+        "optionSku": "3-SIGN-RETAIN3D",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d+ (Logo dependent)",
+        "optionSku": "3-SIGN-3D-PLUS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Full panal",
+        "optionSku": "4-VS-FULL",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Magback",
+        "optionSku": "3-SIGN-MAG-AL",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "packaging": [
+      {
+        "option": "Standard Podium Packaging",
+        "optionSku": "4-PACK-VH1-V2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "styles": [
+      {
+        "option": "Elegant",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      }
+    ]
+  },
+  "1AC-EVGAL-WC": {
+    "frontPanels": [],
+    "accessories": [
+      {
+        "option": "Wireless mic Sennheiser",
+        "optionSku": "2-AV-MIC-WIRELESSSENN",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "14.37\" A.T. Microphone (needs shockmount)",
+        "optionSku": "2-AT-MIC14",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Acrylic xlr board mount connections x2",
+        "optionSku": "2-AV-XLRF",
+        "status": "Included",
+        "note": ""
+      },
+      {
+        "option": "Standard (6\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-STD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" bnc Light",
+        "optionSku": "2-LITE-LEDBNC-6",
+        "status": "Included",
+        "note": ""
+      },
+      {
+        "option": "Standard Shroud (VH1)",
+        "optionSku": "3-DSEW-VH1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Road Case Acrylic Standard",
+        "optionSku": "3-ECM-COL-U",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "signage": [],
+    "packaging": [
+      {
+        "option": "Standard Podium Packaging",
+        "optionSku": "4-PACK-VH1-V2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "styles": [
+      {
+        "option": "Elegant",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      }
+    ]
+  },
+  "1AC-COLFLR-WC": {
+    "frontPanels": [],
+    "accessories": [
+      {
+        "option": "Wireless mic Sennheiser",
+        "optionSku": "2-AV-MIC-WIRELESSSENN",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "14.37\" A.T. Microphone (needs shockmount)",
+        "optionSku": "2-AT-MIC14",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Acrylic xlr board mount connections x2",
+        "optionSku": "2-AV-XLRF",
+        "status": "Included",
+        "note": ""
+      },
+      {
+        "option": "Standard (6\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-STD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" bnc Light",
+        "optionSku": "2-LITE-LEDBNC-6",
+        "status": "Included",
+        "note": ""
+      },
+      {
+        "option": "Large Shroud (CS2)",
+        "optionSku": "3-DSEW-CS2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Road Case Acrylic Large",
+        "optionSku": "3-ECM-COLFL",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "signage": [
+      {
+        "option": "Vinyl",
+        "optionSku": "4-VS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d",
+        "optionSku": "3-SIGN-RETAIN3D",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d+ (Logo dependent)",
+        "optionSku": "3-SIGN-3D-PLUS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Full panal",
+        "optionSku": "4-VS-FULL",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Magback",
+        "optionSku": "3-SIGN-MAG-AL",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "packaging": [
+      {
+        "option": "Large Podium Packaging",
+        "optionSku": "4-PACK-CS2-V2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "styles": [
+      {
+        "option": "Elegant",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      }
+    ]
+  },
+  "1AC-COLFS-WC": {
+    "frontPanels": [],
+    "accessories": [
+      {
+        "option": "Wireless mic Sennheiser",
+        "optionSku": "2-AV-MIC-WIRELESSSENN",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "14.37\" A.T. Microphone (needs shockmount)",
+        "optionSku": "2-AT-MIC14",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Acrylic xlr board mount connections x2",
+        "optionSku": "2-AV-XLRF",
+        "status": "Included",
+        "note": ""
+      },
+      {
+        "option": "Standard (6\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-STD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" bnc Light",
+        "optionSku": "2-LITE-LEDBNC-6",
+        "status": "Included",
+        "note": ""
+      },
+      {
+        "option": "Large Shroud (CS2)",
+        "optionSku": "3-DSEW-CS2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Road Case Acrylic Large",
+        "optionSku": "3-ECM-COLFL",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "signage": [
+      {
+        "option": "Vinyl",
+        "optionSku": "4-VS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d",
+        "optionSku": "3-SIGN-RETAIN3D",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d+ (Logo dependent)",
+        "optionSku": "3-SIGN-3D-PLUS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Full panal",
+        "optionSku": "4-VS-FULL",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Magback",
+        "optionSku": "3-SIGN-MAG-AL",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "packaging": [
+      {
+        "option": "Large Podium Packaging",
+        "optionSku": "4-PACK-CS2-V2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "styles": [
+      {
+        "option": "Elegant",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      }
+    ]
+  },
+  "1AC-Z": {
+    "frontPanels": [],
+    "accessories": [
+      {
+        "option": "Wireless mic Sennheiser",
+        "optionSku": "2-AV-MIC-WIRELESSSENN",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "14.37\" A.T. Microphone (needs shockmount)",
+        "optionSku": "2-AT-MIC14",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Acrylic xlr board mount connections x2",
+        "optionSku": "2-AV-XLRF",
+        "status": "Included",
+        "note": ""
+      },
+      {
+        "option": "Standard (6\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-STD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" bnc Light",
+        "optionSku": "2-LITE-LEDBNC-6",
+        "status": "Included",
+        "note": ""
+      },
+      {
+        "option": "Large Shroud (CS2)",
+        "optionSku": "3-DSEW-CS2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Road Case (Custom - to match Podium Name)",
+        "optionSku": "3-ECM-EXAD",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "signage": [],
+    "packaging": [
+      {
+        "option": "Large Podium Packaging",
+        "optionSku": "4-PACK-CS2-V2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "styles": [
+      {
+        "option": "Elegant",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      }
+    ]
+  },
+  "1WEXNOAD": {
+    "frontPanels": [],
+    "accessories": [
+      {
+        "option": "Wireless mic Sennheiser",
+        "optionSku": "2-AV-MIC-WIRELESSSENN",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "18.9\" A.T. Microphone (needs shockmount)",
+        "optionSku": "2-AT-MIC18",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "1 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (6\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-STD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Large (12\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-12",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2\" Grommet",
+        "optionSku": "3-GROMM2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "12\" bnc Light",
+        "optionSku": "2-LITE-LEDBNC-12",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" Light with Switch",
+        "optionSku": "2-LITE-LEDPS-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "12\" Light with Switch",
+        "optionSku": "2-LITE-LEDPS-12",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Custom Shroud-(Model# matches Lectern name)",
+        "optionSku": "3-DSEW-EXAD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Road Case (Custom - to match Podium Name)",
+        "optionSku": "3-ECM-EXAD",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "signage": [
+      {
+        "option": "3d",
+        "optionSku": "3-SIGN-RETAIN3D",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d+ (Logo dependent)",
+        "optionSku": "3-SIGN-3D-PLUS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Magback",
+        "optionSku": "3-SIGN-MAG-AL",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Upper Logo",
+        "optionSku": "3-SIGN-RETAIN3D",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "packaging": [
+      {
+        "option": "Crate (see note)",
+        "optionSku": "4-PACK-CRATE",
+        "status": "Required",
+        "note": "When showing \"required\" crate is required unless a road case is ordered."
+      }
+    ],
+    "styles": [
+      {
+        "option": "Traditional",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      }
+    ]
+  },
+  "1WEXAD": {
+    "frontPanels": [],
+    "accessories": [
+      {
+        "option": "Wireless mic Sennheiser",
+        "optionSku": "2-AV-MIC-WIRELESSSENN",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "18.9\" A.T. Microphone (needs shockmount)",
+        "optionSku": "2-AT-MIC18",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "1 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (6\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-STD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Large (12\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-12",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "12\" bnc Light",
+        "optionSku": "2-LITE-LEDBNC-12",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" Light with Switch",
+        "optionSku": "2-LITE-LEDPS-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "12\" Light with Switch",
+        "optionSku": "2-LITE-LEDPS-12",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Custom Shroud-(Model# matches Lectern name)",
+        "optionSku": "3-DSEW-EXAD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Road Case (Custom - to match Podium Name)",
+        "optionSku": "3-ECM-EXAD",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "signage": [
+      {
+        "option": "3d",
+        "optionSku": "3-SIGN-RETAIN3D",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d+ (Logo dependent)",
+        "optionSku": "3-SIGN-3D-PLUS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Magback",
+        "optionSku": "3-SIGN-MAG-AL",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Upper Logo",
+        "optionSku": "3-SIGN-RETAIN3D",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "packaging": [
+      {
+        "option": "Crate (see note)",
+        "optionSku": "4-PACK-CRATE",
+        "status": "Required",
+        "note": "When showing \"required\" crate is required unless a road case is ordered."
+      }
+    ],
+    "styles": [
+      {
+        "option": "Traditional",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Accessible/Height Adjustable",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      }
+    ]
+  },
+  "1W-COLOAK": {
+    "frontPanels": [],
+    "accessories": [
+      {
+        "option": "Wireless mic Sennheiser",
+        "optionSku": "2-AV-MIC-WIRELESSSENN",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "18.9\" A.T. Microphone (needs shockmount)",
+        "optionSku": "2-AT-MIC18",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "1 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (6\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-STD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Large (12\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-12",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2\" Grommet",
+        "optionSku": "3-GROMM2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "12\" bnc Light",
+        "optionSku": "2-LITE-LEDBNC-12",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" Light with Switch",
+        "optionSku": "2-LITE-LEDPS-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "12\" Light with Switch",
+        "optionSku": "2-LITE-LEDPS-12",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Custom Shroud-(Model# matches Lectern name)",
+        "optionSku": "3-DSEW-EXAD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Road Case (Custom - to match Podium Name)",
+        "optionSku": "3-ECM-EXAD",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "signage": [
+      {
+        "option": "3d",
+        "optionSku": "3-SIGN-RETAIN3D",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d+ (Logo dependent)",
+        "optionSku": "3-SIGN-3D-PLUS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Magback",
+        "optionSku": "3-SIGN-MAG-AL",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Upper Logo",
+        "optionSku": "3-SIGN-RETAIN3D",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "packaging": [
+      {
+        "option": "Crate (see note)",
+        "optionSku": "4-PACK-CRATE",
+        "status": "Required",
+        "note": "When showing \"required\" crate is required unless a road case is ordered."
+      }
+    ],
+    "styles": [
+      {
+        "option": "Traditional",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      }
+    ]
+  },
+  "1W-EMP": {
+    "frontPanels": [],
+    "accessories": [
+      {
+        "option": "Wireless mic Sennheiser",
+        "optionSku": "2-AV-MIC-WIRELESSSENN",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "18.9\" A.T. Microphone (needs shockmount)",
+        "optionSku": "2-AT-MIC18",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "1 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (6\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-STD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Large (12\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-12",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2\" Grommet",
+        "optionSku": "3-GROMM2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "12\" bnc Light",
+        "optionSku": "2-LITE-LEDBNC-12",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" Light with Switch",
+        "optionSku": "2-LITE-LEDPS-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "12\" Light with Switch",
+        "optionSku": "2-LITE-LEDPS-12",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Custom Shroud-(Model# matches Lectern name)",
+        "optionSku": "3-DSEW-EXAD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Road Case (Custom - to match Podium Name)",
+        "optionSku": "3-ECM-EXAD",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "signage": [
+      {
+        "option": "3d",
+        "optionSku": "3-SIGN-RETAIN3D",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d+ (Logo dependent)",
+        "optionSku": "3-SIGN-3D-PLUS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Magback",
+        "optionSku": "3-SIGN-MAG-AL",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "packaging": [
+      {
+        "option": "Crate (see note)",
+        "optionSku": "4-PACK-CRATE",
+        "status": "Required",
+        "note": "When showing \"required\" crate is required unless a road case is ordered."
+      }
+    ],
+    "styles": [
+      {
+        "option": "Traditional",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      }
+    ]
+  },
+  "1W-CONC": {
+    "frontPanels": [],
+    "accessories": [
+      {
+        "option": "Wireless mic Sennheiser",
+        "optionSku": "2-AV-MIC-WIRELESSSENN",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "18.9\" A.T. Microphone (needs shockmount)",
+        "optionSku": "2-AT-MIC18",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "1 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (6\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-STD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Large (12\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-12",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2\" Grommet",
+        "optionSku": "3-GROMM2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "12\" bnc Light",
+        "optionSku": "2-LITE-LEDBNC-12",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" Light with Switch",
+        "optionSku": "2-LITE-LEDPS-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "12\" Light with Switch",
+        "optionSku": "2-LITE-LEDPS-12",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Custom Shroud-(Model# matches Lectern name)",
+        "optionSku": "3-DSEW-EXAD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Road Case (Custom - to match Podium Name)",
+        "optionSku": "3-ECM-EXAD",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "signage": [
+      {
+        "option": "3d",
+        "optionSku": "3-SIGN-RETAIN3D",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d+ (Logo dependent)",
+        "optionSku": "3-SIGN-3D-PLUS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (VH1) Sign Holder",
+        "optionSku": "3-SIGN-HOLDER-AG",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Magback",
+        "optionSku": "3-SIGN-MAG-AL",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "packaging": [
+      {
+        "option": "Crate (see note)",
+        "optionSku": "4-PACK-CRATE",
+        "status": "Required",
+        "note": "When showing \"required\" crate is required unless a road case is ordered."
+      }
+    ],
+    "styles": [
+      {
+        "option": "Traditional",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      }
+    ]
+  },
+  "1WSPEAK": {
+    "frontPanels": [],
+    "accessories": [
+      {
+        "option": "Wireless mic Sennheiser",
+        "optionSku": "2-AV-MIC-WIRELESSSENN",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "18.9\" A.T. Microphone (needs shockmount)",
+        "optionSku": "2-AT-MIC18",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "1 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X1",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2 x Shock mount",
+        "optionSku": "2-SHOCKXLR-X2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (6\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-STD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Large (12\") Mic Holder",
+        "optionSku": "2-AV-GOOSECLIP-12",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "2\" Grommet",
+        "optionSku": "3-GROMM2",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "12\" bnc Light",
+        "optionSku": "2-LITE-LEDBNC-12",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "6\" Light with Switch",
+        "optionSku": "2-LITE-LEDPS-6",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "12\" Light with Switch",
+        "optionSku": "2-LITE-LEDPS-12",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Custom Shroud-(Model# matches Lectern name)",
+        "optionSku": "3-DSEW-EXAD",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Road Case (Custom - to match Podium Name)",
+        "optionSku": "3-ECM-EXAD",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "signage": [
+      {
+        "option": "3d",
+        "optionSku": "3-SIGN-RETAIN3D",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "3d+ (Logo dependent)",
+        "optionSku": "3-SIGN-3D-PLUS",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Standard (VH1) Sign Holder",
+        "optionSku": "3-SIGN-HOLDER-AG",
+        "status": "True",
+        "note": ""
+      },
+      {
+        "option": "Magback",
+        "optionSku": "3-SIGN-MAG-AL",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "packaging": [
+      {
+        "option": "Crate (see note)",
+        "optionSku": "4-PACK-CRATE",
+        "status": "Required",
+        "note": "When showing \"required\" crate is required unless a road case is ordered."
+      }
+    ],
+    "styles": [
+      {
+        "option": "Traditional",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      }
+    ]
+  },
+  "1AL-WAT-TAB": {
+    "frontPanels": [],
+    "accessories": [],
+    "signage": [],
+    "packaging": [
+      {
+        "option": "Standard Podium Packaging",
+        "optionSku": "4-PACK-VH1-V2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "styles": [
+      {
+        "option": "Contemporary",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      }
+    ]
+  },
+  "1AC-WAT-TAB-A": {
+    "frontPanels": [],
+    "accessories": [],
+    "signage": [],
+    "packaging": [
+      {
+        "option": "Standard Podium Packaging",
+        "optionSku": "4-PACK-VH1-V2",
+        "status": "True",
+        "note": ""
+      }
+    ],
+    "styles": [
+      {
+        "option": "Elegant",
+        "optionSku": "N/A",
+        "status": "True",
+        "note": ""
+      }
+    ]
+  }
+}

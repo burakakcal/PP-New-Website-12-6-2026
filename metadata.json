@@ -1,0 +1,8 @@
+{
+  "name": "Podium Pros",
+  "description": "Custom podiums and lecterns designed and manufactured in Canada. Explore Aluminum, Wood, Acrylic, Digital, Accessible, and Accessory collections, use the Product Finder, or build your own podium.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

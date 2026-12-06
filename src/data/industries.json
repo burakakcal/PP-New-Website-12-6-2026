@@ -1,0 +1,1385 @@
+{
+  "industries": [
+    {
+      "slug": "audio-visual",
+      "route": "/industries/audio-visual/",
+      "name": "Audio-Visual (AV)",
+      "hero": {
+        "eyebrow": "Industries",
+        "title": "Lecterns for Audio-Visual Professionals",
+        "image": "/images/industries/audio-visual/hero.webp",
+        "button": {
+          "label": "Design Your Own Podium",
+          "href": "/configure/"
+        }
+      },
+      "lead": "Designed for seamless technology integration, efficient event production and exceptional presentations.",
+      "intro": "From international conferences and corporate productions to live events and permanent installations, AV professionals need equipment that performs as well as it looks.",
+      "featurePanel": {
+        "title": "Smarter Solutions for Seamless Event Production",
+        "text": "Founded by former AV professional Tony Montes, Podium Pros brings firsthand industry experience to the design and manufacturing of lecterns that simplify production, integrate with your technology and elevate the presentation experience.",
+        "features": [
+          {
+            "title": "Integrated Technology",
+            "text": "Accommodate microphones, monitors, control panels and other AV equipment with configurable technology mounting options.",
+            "icon": "/images/icons/feature-av-integration.webp"
+          },
+          {
+            "title": "Intelligent Cable Management",
+            "text": "Keep connections organized, protected and out of sight for a cleaner, more professional presentation.",
+            "icon": "/images/icons/feature-cable-management.webp"
+          },
+          {
+            "title": "Built for Mobility & Durability",
+            "text": "Designed to withstand frequent use, transportation and the demands of changing event environments.",
+            "icon": "/images/icons/feature-versatility.webp"
+          },
+          {
+            "title": "Effortless Brand Transitions",
+            "text": "Adapt your lectern to different clients and events with interchangeable signage and digital display options.",
+            "icon": "/images/icons/feature-customization.webp"
+          }
+        ]
+      },
+      "banner": {
+        "title": "Designed for the Professionals Behind Every Great Event",
+        "image": "/images/industries/audio-visual/banner.webp"
+      },
+      "useCases": [
+        {
+          "title": "Corporate Events & Conferences",
+          "text": "Professional lecterns that support seamless AV integration for keynote presentations, executive addresses and business gatherings."
+        },
+        {
+          "title": "Conventions & Trade Shows",
+          "text": "Versatile presentation solutions designed for product demonstrations, industry exhibitions and high-profile presentations."
+        },
+        {
+          "title": "Live Events & Award Ceremonies",
+          "text": "Refined podiums that complement professional stage environments, production lighting and memorable live experiences."
+        },
+        {
+          "title": "Press Conferences & Media Events",
+          "text": "Media-ready lecterns that accommodate microphones, organizational branding and professional broadcast equipment."
+        },
+        {
+          "title": "Permanent AV Installations",
+          "text": "Thoughtfully designed lecterns that integrate with existing audio-visual systems and complement the surrounding architecture."
+        },
+        {
+          "title": "Hybrid & Broadcast Events",
+          "text": "Adaptable presentation solutions that support digital connectivity, live streaming and engaging in-person and virtual experiences."
+        }
+      ],
+      "recommendedProducts": {
+        "title": "Recommended Podium Collections",
+        "productNames": [
+          "H2W Media Lectern",
+          "CS2 Digital Display Lectern",
+          "VH1 Deluxe Lectern",
+          "Column Acrylic Lectern With AV Connections"
+        ],
+        "note": "Pull these from the store by name/SKU. These 4 are placeholders chosen for the demo; the client should confirm. Layout = same product grid as collection pages, configurator tile after the 4th card.",
+        "configuratorTileImage": "/images/industries/_shared/configurator-tile.webp"
+      },
+      "digitalCard": {
+        "title": "One Lectern. Endless Creative Possibilities.",
+        "paragraphs": [
+          "Bring presentations to life with integrated digital display technology.",
+          "From dynamic client branding and sponsor recognition to animated event graphics and speaker introductions, digital lecterns give AV professionals greater creative freedom without the need to replace physical signage."
+        ],
+        "image": "/images/industries/_shared/digital-card.webp",
+        "button": {
+          "label": "Explore Digital Lecterns",
+          "href": "/digital/"
+        }
+      },
+      "accessibleCard": {
+        "title": "Every Speaker Deserves a Stage.",
+        "paragraphs": [
+          "Create more inclusive presentation environments with accessible lecterns designed to accommodate a wider range of speakers.",
+          "Our motorized height-adjustable solutions allow AV teams to adapt the speaking environment to individual presenter needs"
+        ],
+        "image": "/images/industries/_shared/accessible-card.webp",
+        "button": {
+          "label": "Explore Accessible Lecterns",
+          "href": "/accessible/"
+        }
+      },
+      "gallery": {
+        "layout": "mosaic: row 1 = big photo (895×670) | right block [two photos 448×348 + 431×348 over one 895×308]; row 2 = 489×432 | 895×432 | 388×432 (sizes from the 1920 design)",
+        "photos": [
+          {
+            "image": "/images/industries/audio-visual/gallery-1.webp",
+            "sourceFile": "Copy of DSC_0082.JPG"
+          },
+          {
+            "image": "/images/industries/audio-visual/gallery-2.webp",
+            "sourceFile": "7DW2RHRUXFEBNEUFI4HJJB3AK4.jpg"
+          },
+          {
+            "image": "/images/industries/audio-visual/gallery-3.webp",
+            "sourceFile": "Podium Pros Vh1 aluminum lectern on stage (1).jpg"
+          },
+          {
+            "image": "/images/industries/audio-visual/gallery-4.webp",
+            "sourceFile": "Copy of DSC_0056.JPG"
+          },
+          {
+            "image": "/images/industries/audio-visual/gallery-5.webp",
+            "sourceFile": "Podium Pros Vh1 aluminum lectern on stage.jpg"
+          },
+          {
+            "image": "/images/industries/audio-visual/gallery-6.webp",
+            "sourceFile": "Podium Pros Vh1 aluminum lectern US Canada flag press conference.png"
+          },
+          {
+            "image": "/images/industries/audio-visual/gallery-7.webp",
+            "sourceFile": "Podium Pros Column Flare Acrylic Lectern on stage virtual meeting.jpg"
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Podium Pros lecterns integrate with existing AV equipment?",
+          "a": "Yes. Depending on the model, lecterns can accommodate microphones, monitors, control panels and other presentation equipment."
+        },
+        {
+          "q": "Can I change the logo between events?",
+          "a": "Yes. We offer interchangeable signage systems and digital display options that allow you to adapt your branding for different clients and events."
+        },
+        {
+          "q": "Can I customize a lectern to accommodate specific AV requirements?",
+          "a": "Our team can work with you to explore suitable configurations, technology mounting options, accessories and custom branding."
+        }
+      ],
+      "caseStudies": {
+        "title": "Featured Projects & Case Studies",
+        "cards": [
+          {
+            "title": "Sustaining World-Class Events with Durable Canadian Design",
+            "logo": "/images/industries/audio-visual/case-logo-1.webp",
+            "button": {
+              "label": "View Case Study",
+              "href": "/case-studies/"
+            }
+          },
+          {
+            "title": "Soundbox – Transforming Events with Digital Display Technology",
+            "logo": "/images/industries/audio-visual/case-logo-2.webp",
+            "button": {
+              "label": "View Case Study",
+              "href": "/case-studies/"
+            }
+          },
+          {
+            "title": "Q Productions: Transforming Events with Branded Lecterns",
+            "logo": "/images/industries/audio-visual/case-logo-3.webp",
+            "button": {
+              "label": "View Case Study",
+              "href": "/case-studies/"
+            }
+          },
+          {
+            "title": "Encore: Creating a Stage for AV Success",
+            "logo": "/images/industries/audio-visual/case-logo-4.webp",
+            "button": {
+              "label": "View Case Study",
+              "href": "/case-studies/"
+            }
+          }
+        ],
+        "style": "2×2 blue cards, white logo top-left, title bottom, light pill button"
+      },
+      "sectionOrder": [
+        "hero",
+        "lead + intro",
+        "featurePanel (blue)",
+        "banner",
+        "useCases (3×2)",
+        "recommendedProducts",
+        "digitalCard + accessibleCard",
+        "caseStudies",
+        "gallery (full width)",
+        "faq",
+        "usps (global)"
+      ]
+    },
+    {
+      "slug": "banquet-halls-event-centers",
+      "route": "/industries/banquet-halls-event-centers/",
+      "name": "Banquet Halls & Event Centers",
+      "hero": {
+        "eyebrow": "Industries",
+        "title": "Banquet Halls & Event Centers",
+        "image": "/images/industries/banquet-halls-event-centers/hero.webp",
+        "button": {
+          "label": "Design Your Own Podium",
+          "href": "/configure/"
+        }
+      },
+      "lead": "Elegant, versatile podiums and lecterns designed to complement your venue and elevate every event.",
+      "intro": "From intimate wedding receptions to large-scale corporate events, every occasion deserves a professional presentation space that complements its surroundings.",
+      "featurePanel": {
+        "title": "Every Venue. Every Occasion. The Perfect Podium.",
+        "text": "Podium Pros designs and manufactures customizable lecterns for hotels, banquet halls and event centers, combining refined aesthetics with everyday functionality. With a wide selection of materials, finishes, branding options and integrated technology, our podiums can be tailored to reflect your venue’s identity while accommodating the diverse needs of your clients.",
+        "features": [
+          {
+            "title": "Sophisticated Design",
+            "text": "Complement your venue’s architecture, décor and atmosphere with beautifully crafted lecterns.",
+            "icon": "/images/icons/feature-durability.webp"
+          },
+          {
+            "title": "Inclusive & Accessible",
+            "text": "Accessible lectern options accommodate speakers with diverse mobility needs.",
+            "icon": "/images/icons/feature-accessibility.webp"
+          },
+          {
+            "title": "Versatility for Every Event",
+            "text": "Adapt to everything from elegant celebrations to professional conferences and formal presentations.",
+            "icon": "/images/icons/feature-versatility.webp"
+          },
+          {
+            "title": "Personalized Branding",
+            "text": "Create a distinctive presentation experience with custom signage, finishes and branding options.",
+            "icon": "/images/icons/feature-professional-design.webp"
+          }
+        ]
+      },
+      "banner": {
+        "title": "Make Every Occasion Memorable",
+        "image": "/images/industries/banquet-halls-event-centers/banner.webp"
+      },
+      "useCases": [
+        {
+          "title": "Weddings & Receptions",
+          "text": "Elegant lecterns that complement sophisticated décor and provide a refined setting for speeches, toasts and heartfelt moments."
+        },
+        {
+          "title": "Corporate Events",
+          "text": "Professional presentation solutions for business gatherings, company announcements and executive addresses."
+        },
+        {
+          "title": "Galas & Fundraisers",
+          "text": "Distinguished podiums that enhance the atmosphere of charitable events, formal dinners and fundraising initiatives."
+        },
+        {
+          "title": "Award Ceremonies",
+          "text": "Create a memorable stage presence for recognizing excellence, presenting awards and celebrating achievements."
+        },
+        {
+          "title": "Graduations & Celebrations",
+          "text": "Stylish lecterns that complement milestone celebrations, graduation ceremonies and special occasions."
+        },
+        {
+          "title": "Conferences & Seminars",
+          "text": "Functional presentation solutions that support keynote speakers, educational sessions and professional discussions."
+        }
+      ],
+      "recommendedProducts": {
+        "title": "Recommended Podium Collections",
+        "productNames": [
+          "Evening Gala Lectern With AV Connections",
+          "Column Flare Lectern With AV Connections",
+          "VH1 Standard Lectern",
+          "Aluminum Motorized Adjustable Lectern"
+        ],
+        "note": "Pull these from the store by name/SKU. These 4 are placeholders chosen for the demo; the client should confirm. Layout = same product grid as collection pages, configurator tile after the 4th card.",
+        "configuratorTileImage": "/images/industries/_shared/configurator-tile.webp"
+      },
+      "digitalCard": {
+        "title": "One Lectern. Endless Creative Possibilities.",
+        "paragraphs": [
+          "Transform your presentation space with digital podiums that adapt to the occasion. From personalized wedding graphics and corporate branding to sponsor recognition and event announcements, digital displays allow your lectern to take on a new identity without replacing physical signage."
+        ],
+        "image": "/images/industries/_shared/digital-card.webp",
+        "button": {
+          "label": "Explore Digital Lecterns",
+          "href": "/digital/"
+        }
+      },
+      "accessibleCard": {
+        "title": "Every Speaker Deserves a Stage.",
+        "paragraphs": [
+          "Create a welcoming and inclusive presentation environment with accessible lecterns designed to accommodate speakers of different heights and mobility needs. Our motorized, height-adjustable solutions help your venue deliver a more comfortable experience for every presenter."
+        ],
+        "image": "/images/industries/_shared/accessible-card.webp",
+        "button": {
+          "label": "Explore Accessible Lecterns",
+          "href": "/accessible/"
+        }
+      },
+      "gallery": {
+        "layout": "mosaic: row 1 = big photo (895×670) | right block [two photos 448×348 + 431×348 over one 895×308]; row 2 = 489×432 | 895×432 | 388×432 (sizes from the 1920 design)",
+        "photos": [
+          {
+            "image": "/images/industries/banquet-halls-event-centers/gallery-1.webp",
+            "sourceFile": "500265529_1269576195173662_9039004812902175937_n.jpg"
+          },
+          {
+            "image": "/images/industries/banquet-halls-event-centers/gallery-2.webp",
+            "sourceFile": "Bishop Strachan Acrlyic 1.jpeg"
+          },
+          {
+            "image": "/images/industries/banquet-halls-event-centers/gallery-3.webp",
+            "sourceFile": "500604679_1274534974677784_8895251317560066674_n.jpg"
+          },
+          {
+            "image": "/images/industries/banquet-halls-event-centers/gallery-4.webp",
+            "sourceFile": "513833521_18383220406193751_7662870722918018925_n.jpg"
+          },
+          {
+            "image": "/images/industries/banquet-halls-event-centers/gallery-5.webp",
+            "sourceFile": "Dexter Southfield wood 1.jpg"
+          },
+          {
+            "image": "/images/industries/banquet-halls-event-centers/gallery-6.webp",
+            "sourceFile": "Copy of DSC_0250.JPG"
+          },
+          {
+            "image": "/images/industries/banquet-halls-event-centers/gallery-7.webp",
+            "sourceFile": "Copy of DSC_0059.JPG"
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "What type of podium is best for a banquet hall or event center?",
+          "a": "The ideal podium depends on your venue’s décor, event requirements and frequency of use. Acrylic lecterns offer understated elegance, while aluminum models provide a contemporary aesthetic and practical mobility."
+        },
+        {
+          "q": "Can our podium be customized to match our venue’s branding?",
+          "a": "Yes. Podium Pros offers custom signage, material and finish options, allowing you to coordinate your lectern with your venue’s visual identity."
+        },
+        {
+          "q": "Can we change the logo for different events?",
+          "a": "Yes. Interchangeable signage and digital display options are available for venues hosting events for multiple organizations."
+        }
+      ],
+      "sectionOrder": [
+        "hero",
+        "lead + intro",
+        "featurePanel (blue)",
+        "banner",
+        "useCases (3×2)",
+        "recommendedProducts",
+        "digitalCard + accessibleCard",
+        "gallery (full width)",
+        "faq",
+        "usps (global)"
+      ]
+    },
+    {
+      "slug": "conference-convention-centers",
+      "route": "/industries/conference-convention-centers/",
+      "name": "Conference & Convention Centers",
+      "hero": {
+        "eyebrow": "Industries",
+        "title": "Conference & Convention Centers",
+        "image": "/images/industries/conference-convention-centers/hero.webp",
+        "button": {
+          "label": "Design Your Own Podium",
+          "href": "/configure/"
+        }
+      },
+      "lead": "Elevate every presentation with professional lecterns designed for world-class venues, dynamic events and audiences of every size.",
+      "intro": "Combining exceptional craftsmanship, contemporary design and customizable features, our podiums are built to support the demands of busy, multi-purpose venues.",
+      "featurePanel": {
+        "title": "From Intimate Discussions to International Conventions",
+        "text": "Every event deserves a professional presentation environment. From executive meetings and educational seminars to international conventions and keynote presentations, Podium Pros offers lecterns that complement your venue while meeting the evolving needs of speakers, event organizers and AV professionals.",
+        "features": [
+          {
+            "title": "Refined Aesthetics",
+            "text": "Quality materials and durable construction for demanding event schedules.",
+            "icon": "/images/icons/feature-durability.webp"
+          },
+          {
+            "title": "Inclusive & Accessible",
+            "text": "Accessible lectern options accommodate speakers with diverse mobility needs.",
+            "icon": "/images/icons/feature-accessibility.webp"
+          },
+          {
+            "title": "Seamless AV Integration",
+            "text": "Support professional presentations with microphone connections, integrated technology and optional AV accessories.",
+            "icon": "/images/icons/feature-professional-presentation.webp"
+          },
+          {
+            "title": "Personalized Branding",
+            "text": "Adapt your lectern to different events with interchangeable signage.",
+            "icon": "/images/icons/feature-professional-design.webp"
+          }
+        ]
+      },
+      "banner": {
+        "title": "Designed to Meet the Demands of Professional Event Spaces",
+        "image": "/images/industries/conference-convention-centers/banner.webp"
+      },
+      "useCases": [
+        {
+          "title": "Conferences & Keynotes",
+          "text": "Create a commanding stage presence for industry leaders, guest speakers and professional presenters."
+        },
+        {
+          "title": "Conventions & Trade Shows",
+          "text": "Support product demonstrations, industry announcements and presentations across dynamic exhibition spaces."
+        },
+        {
+          "title": "Seminars & Breakout Sessions",
+          "text": "Equip smaller presentation spaces with functional, adaptable lecterns."
+        },
+        {
+          "title": "Award Ceremonies & Events",
+          "text": "Enhance milestone celebrations and formal presentations with a refined stage centerpiece."
+        },
+        {
+          "title": "Restaurants & Hospitality Lounges",
+          "text": "Elevate guest arrival experiences, private dining events and special presentations."
+        },
+        {
+          "title": "Press Conferences & VIP Events",
+          "text": "Create a distinguished setting for media announcements, exclusive gatherings and high-profile speakers."
+        }
+      ],
+      "recommendedProducts": {
+        "title": "Recommended Podium Collections",
+        "productNames": [
+          "VH1 Standard Lectern",
+          "H2W Digital Display Lectern",
+          "CS2 Lectern",
+          "Aluminum Motorized Accessible Lectern"
+        ],
+        "note": "Pull these from the store by name/SKU. These 4 are placeholders chosen for the demo; the client should confirm. Layout = same product grid as collection pages, configurator tile after the 4th card.",
+        "configuratorTileImage": "/images/industries/_shared/configurator-tile.webp"
+      },
+      "digitalCard": {
+        "title": "One Lectern. Endless Creative Possibilities.",
+        "paragraphs": [
+          "Transform your presentation space with digital podiums that adapt to the occasion. From personalized wedding graphics and corporate branding to sponsor recognition and event announcements, digital displays allow your lectern to take on a new identity without replacing physical signage."
+        ],
+        "image": "/images/industries/_shared/digital-card.webp",
+        "button": {
+          "label": "Explore Digital Lecterns",
+          "href": "/digital/"
+        }
+      },
+      "accessibleCard": {
+        "title": "Every Speaker Deserves a Stage.",
+        "paragraphs": [
+          "Create a welcoming and inclusive presentation environment with accessible lecterns designed to accommodate speakers of different heights and mobility needs. Our motorized, height-adjustable solutions help your venue deliver a more comfortable experience for every presenter."
+        ],
+        "image": "/images/industries/_shared/accessible-card.webp",
+        "button": {
+          "label": "Explore Accessible Lecterns",
+          "href": "/accessible/"
+        }
+      },
+      "gallery": {
+        "layout": "mosaic: row 1 = big photo (895×670) | right block [two photos 448×348 + 431×348 over one 895×308]; row 2 = 489×432 | 895×432 | 388×432 (sizes from the 1920 design)",
+        "photos": [
+          {
+            "image": "/images/industries/conference-convention-centers/gallery-1.webp",
+            "sourceFile": "AV-TIFF-KateWinsletIdrisElbaTIFF20172.png"
+          },
+          {
+            "image": "/images/industries/conference-convention-centers/gallery-2.webp",
+            "sourceFile": "Podium Pros Acrylic lectern Column Flare Toyota Auto Show Larry_Hutchinson_2019.jpg"
+          },
+          {
+            "image": "/images/industries/conference-convention-centers/gallery-3.webp",
+            "sourceFile": "Elexicon Energy.jpeg"
+          },
+          {
+            "image": "/images/industries/conference-convention-centers/gallery-4.webp",
+            "sourceFile": "Air Canada.jpg"
+          },
+          {
+            "image": "/images/industries/conference-convention-centers/gallery-5.webp",
+            "sourceFile": "insta-5.jpg"
+          },
+          {
+            "image": "/images/industries/conference-convention-centers/gallery-6.webp",
+            "sourceFile": "podiums-for-various-industries-1024x683.jpg"
+          },
+          {
+            "image": "/images/industries/conference-convention-centers/gallery-7.webp",
+            "sourceFile": "Palm Beaches Convention Center.jpg"
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "What type of lectern is best for a convention center?",
+          "a": "Consider stage size, presentation requirements, mobility and branding needs. Aluminum lecterns are a versatile option for venues hosting a wide range of events."
+        },
+        {
+          "q": "Can we change the branding on our lectern for different events?",
+          "a": "Yes. We offer interchangeable signage solutions that allow venues to update branding between events."
+        },
+        {
+          "q": "Can your lecterns accommodate AV equipment?",
+          "a": "Depending on the model and selected options, lecterns can accommodate microphones, power connections and other presentation equipment."
+        }
+      ],
+      "sectionOrder": [
+        "hero",
+        "lead + intro",
+        "featurePanel (blue)",
+        "banner",
+        "useCases (3×2)",
+        "recommendedProducts",
+        "digitalCard + accessibleCard",
+        "gallery (full width)",
+        "faq",
+        "usps (global)"
+      ]
+    },
+    {
+      "slug": "hotels",
+      "route": "/industries/hotels/",
+      "name": "Hotels",
+      "hero": {
+        "eyebrow": "Industries",
+        "title": "Hotels",
+        "image": "/images/industries/hotels/hero.webp",
+        "button": {
+          "label": "Design Your Own Podium",
+          "href": "/configure/"
+        }
+      },
+      "lead": "Elevate your guest experience with thoughtfully designed podiums that complement your hotel’s interiors, enhance presentations and adapt to a variety of event spaces.",
+      "intro": "From boutique hotels to internationally recognized hospitality brands, every detail contributes to the guest experience. Your podium should be no exception.",
+      "featurePanel": {
+        "title": "Exceptional Podiums for Exceptional Hospitality",
+        "text": "Podium Pros offers a versatile collection of podiums that balance refined aesthetics with everyday functionality. Whether hosting corporate conferences, welcoming guests, celebrating special occasions or accommodating distinguished speakers, our podiums are designed to integrate seamlessly into your hotel’s environment.",
+        "features": [
+          {
+            "title": "Refined Aesthetics",
+            "text": "Premium materials, elegant finishes and contemporary designs that complement sophisticated hospitality interiors.",
+            "icon": "/images/icons/feature-durability.webp"
+          },
+          {
+            "title": "Inclusive & Accessible",
+            "text": "Height-adjustable and wheelchair-accessible solutions that support inclusive public participation.",
+            "icon": "/images/icons/feature-accessibility.webp"
+          },
+          {
+            "title": "Seamless AV Integration",
+            "text": "Support professional presentations with microphone connections, integrated technology and optional AV accessories.",
+            "icon": "/images/icons/feature-professional-presentation.webp"
+          },
+          {
+            "title": "Personalized Branding",
+            "text": "Reinforce your hotel’s identity with custom finishes, dimensional logos and interchangeable signage.",
+            "icon": "/images/icons/feature-professional-design.webp"
+          }
+        ]
+      },
+      "banner": {
+        "title": "Designed to Complement Your Space and Elevate Every Occasion",
+        "image": "/images/industries/hotels/banner.webp"
+      },
+      "useCases": [
+        {
+          "title": "Hotel Lobbies & Reception Areas",
+          "text": "Create a polished first impression with branded podiums for guest services and special receptions."
+        },
+        {
+          "title": "Ballrooms & Grand Events",
+          "text": "Complement elegant interiors and large-scale celebrations with refined podium designs."
+        },
+        {
+          "title": "Corporate Meetings & Conferences",
+          "text": "Provide a professional presentation platform for executives, keynote speakers and business guests."
+        },
+        {
+          "title": "Weddings & Private Celebrations",
+          "text": "Enhance memorable occasions with elegant lecterns that complement the event décor."
+        },
+        {
+          "title": "Restaurants & Hospitality Lounges",
+          "text": "Elevate guest arrival experiences, private dining events and special presentations."
+        },
+        {
+          "title": "Press Conferences & VIP Events",
+          "text": "Create a distinguished setting for media announcements, exclusive gatherings and high-profile speakers."
+        }
+      ],
+      "recommendedProducts": {
+        "title": "Recommended Podium Collections",
+        "productNames": [
+          "Column Flare Lectern With AV Connections",
+          "Concierge Lectern",
+          "VH1 Custom Lectern (Wood Grain)",
+          "Evening Gala Lectern With AV Connections"
+        ],
+        "note": "Pull these from the store by name/SKU. These 4 are placeholders chosen for the demo; the client should confirm. Layout = same product grid as collection pages, configurator tile after the 4th card.",
+        "configuratorTileImage": "/images/industries/_shared/configurator-tile.webp"
+      },
+      "digitalCard": {
+        "title": "One Lectern. Endless Creative Possibilities.",
+        "paragraphs": [
+          "Transform your presentation space with digital podiums that adapt to the occasion. From personalized wedding graphics and corporate branding to sponsor recognition and event announcements, digital displays allow your lectern to take on a new identity without replacing physical signage."
+        ],
+        "image": "/images/industries/_shared/digital-card.webp",
+        "button": {
+          "label": "Explore Digital Lecterns",
+          "href": "/digital/"
+        }
+      },
+      "accessibleCard": {
+        "title": "Every Speaker Deserves a Stage.",
+        "paragraphs": [
+          "Create a welcoming and inclusive presentation environment with accessible lecterns designed to accommodate speakers of different heights and mobility needs. Our motorized, height-adjustable solutions help your venue deliver a more comfortable experience for every presenter."
+        ],
+        "image": "/images/industries/_shared/accessible-card.webp",
+        "button": {
+          "label": "Explore Accessible Lecterns",
+          "href": "/accessible/"
+        }
+      },
+      "gallery": {
+        "layout": "mosaic: row 1 = big photo (895×670) | right block [two photos 448×348 + 431×348 over one 895×308]; row 2 = 489×432 | 895×432 | 388×432 (sizes from the 1920 design)",
+        "photos": [
+          {
+            "image": "/images/industries/hotels/gallery-1.webp",
+            "sourceFile": "Ritz Carlton 2.jpeg"
+          },
+          {
+            "image": "/images/industries/hotels/gallery-2.webp",
+            "sourceFile": "Four_Seasons_Hotel_Toronto_Wedding_Photos-Rhythm_Photography-851.jpg"
+          },
+          {
+            "image": "/images/industries/hotels/gallery-3.webp",
+            "sourceFile": "Copy of DSC_0350.JPG"
+          },
+          {
+            "image": "/images/industries/hotels/gallery-4.webp",
+            "sourceFile": "Podium Pros acrylic lectern Park Hyatt grand opening.jpg"
+          },
+          {
+            "image": "/images/industries/hotels/gallery-5.webp",
+            "sourceFile": "Four Seasons 2.jpeg"
+          },
+          {
+            "image": "/images/industries/hotels/gallery-6.webp",
+            "sourceFile": "Podium Pros Evening Gala Acrylic lectern Toronto sidewalk labs announcement.jpg"
+          },
+          {
+            "image": "/images/industries/hotels/gallery-7.webp",
+            "sourceFile": "Sheraton saskatoon.jpg"
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can we change the podium signage for different events?",
+          "a": "Yes. Interchangeable signage options allow hotels to accommodate corporate clients, weddings, conferences and special events without purchasing separate podiums."
+        },
+        {
+          "q": "Which podiums are best for multipurpose hotel event spaces?",
+          "a": "Aluminum podiums are particularly well suited to flexible event spaces because of their lightweight construction, durability and mobility."
+        },
+        {
+          "q": "Do you offer podiums with integrated AV technology?",
+          "a": "Yes. Depending on the model, podiums can be equipped with microphone connections, reading lights, laptop supports and integrated digital displays."
+        }
+      ],
+      "partnerLogos": {
+        "title": "Trusted by Leading Names in Hospitality",
+        "subtitle": "Exceptional Craftsmanship for Exceptional Destinations",
+        "logos": [
+          {
+            "name": "Fairmont Chateau Laurier H B",
+            "image": "/images/industries/hotels/logo-1.webp"
+          },
+          {
+            "name": "the ritz carlton",
+            "image": "/images/industries/hotels/logo-2.webp"
+          },
+          {
+            "name": "HiltonHotelsLogo",
+            "image": "/images/industries/hotels/logo-3.webp"
+          },
+          {
+            "name": "Four Seasons Logo",
+            "image": "/images/industries/hotels/logo-4.webp"
+          },
+          {
+            "name": "Sheraton Saskatoon Black Version",
+            "image": "/images/industries/hotels/logo-5.webp"
+          }
+        ],
+        "note": "Kasia’s design notes \"please provide list\" — the client should confirm which hotel brands to show."
+      },
+      "sectionOrder": [
+        "hero",
+        "lead + intro",
+        "featurePanel (blue)",
+        "banner",
+        "useCases (3×2)",
+        "recommendedProducts",
+        "digitalCard + accessibleCard",
+        "partnerLogos",
+        "gallery (full width)",
+        "faq",
+        "usps (global)"
+      ]
+    },
+    {
+      "slug": "municipalities-government",
+      "route": "/industries/municipalities-government/",
+      "name": "Municipalities & Government",
+      "hero": {
+        "eyebrow": "Industries",
+        "title": "Municipalities & Government",
+        "image": "/images/industries/municipalities-government/hero.webp",
+        "button": {
+          "label": "Design Your Own Podium",
+          "href": "/configure/"
+        }
+      },
+      "lead": "Professional podiums and lecterns designed for government institutions, civic spaces and public sector environments, where every message matters.",
+      "intro": "From municipal council chambers and government press conferences to public ceremonies and community engagements, the right lectern creates a professional setting for meaningful communication.",
+      "featurePanel": {
+        "title": "A Distinguished Presence for Every Public Address",
+        "text": "Podium Pros designs and manufactures podiums that balance distinguished aesthetics with everyday functionality. With customizable finishes, official signage, accessible configurations and integrated presentation technology, our lecterns can be tailored to reflect the identity and requirements of your organization.",
+        "features": [
+          {
+            "title": "Built for Frequent Use",
+            "text": "Durable construction and practical features designed for frequent use across multiple public spaces.",
+            "icon": "/images/icons/feature-durability.webp"
+          },
+          {
+            "title": "Inclusive & Accessible",
+            "text": "Height-adjustable and wheelchair-accessible solutions that support inclusive public participation.",
+            "icon": "/images/icons/feature-accessibility.webp"
+          },
+          {
+            "title": "Seamless AV Integration",
+            "text": "Support microphones, presentation equipment and digital communication technology with customizable configurations.",
+            "icon": "/images/icons/feature-professional-presentation.webp"
+          },
+          {
+            "title": "Custom Government Branding",
+            "text": "Personalize your lectern with official seals, municipal crests, departmental logos and custom finishes",
+            "icon": "/images/icons/feature-professional-design.webp"
+          }
+        ]
+      },
+      "banner": {
+        "title": "Designed for Every Setting Where Public Voices Are Heard",
+        "image": "/images/industries/municipalities-government/banner.webp"
+      },
+      "useCases": [
+        {
+          "title": "Council Chambers & City Halls",
+          "text": "Professional lecterns for council meetings, public hearings and municipal presentations."
+        },
+        {
+          "title": "Press Conferences & Media Briefings",
+          "text": "A distinguished platform for official announcements, media interviews and public communications."
+        },
+        {
+          "title": "Civic Ceremonies & Official Events",
+          "text": "Elegant presentation solutions for recognition ceremonies, commemorations and special occasions."
+        },
+        {
+          "title": "Community Engagement",
+          "text": "Functional and accessible lecterns that encourage dialogue and community participation."
+        },
+        {
+          "title": "Public Safety & Emergency Services",
+          "text": "Professional podiums for police, fire and emergency management briefings and announcements."
+        },
+        {
+          "title": "Government Offices & Training Facilities",
+          "text": "Versatile solutions for departmental meetings, internal presentations and professional development."
+        }
+      ],
+      "recommendedProducts": {
+        "title": "Recommended Podium Collections",
+        "productNames": [
+          "Executive Non-Adjustable Lectern",
+          "Aluminum Motorized Accessible Lectern",
+          "H2 Standard Lectern",
+          "Speaker’s Lectern"
+        ],
+        "note": "Pull these from the store by name/SKU. These 4 are placeholders chosen for the demo; the client should confirm. Layout = same product grid as collection pages, configurator tile after the 4th card.",
+        "configuratorTileImage": "/images/industries/_shared/configurator-tile.webp"
+      },
+      "digitalCard": {
+        "title": "One Lectern. Endless Creative Possibilities.",
+        "paragraphs": [
+          "Transform your presentation space with digital podiums that adapt to the occasion. From personalized wedding graphics and corporate branding to sponsor recognition and event announcements, digital displays allow your lectern to take on a new identity without replacing physical signage."
+        ],
+        "image": "/images/industries/_shared/digital-card.webp",
+        "button": {
+          "label": "Explore Digital Lecterns",
+          "href": "/digital/"
+        }
+      },
+      "accessibleCard": {
+        "title": "Every Speaker Deserves a Stage.",
+        "paragraphs": [
+          "Create a welcoming and inclusive presentation environment with accessible lecterns designed to accommodate speakers of different heights and mobility needs. Our motorized, height-adjustable solutions help your venue deliver a more comfortable experience for every presenter."
+        ],
+        "image": "/images/industries/_shared/accessible-card.webp",
+        "button": {
+          "label": "Explore Accessible Lecterns",
+          "href": "/accessible/"
+        }
+      },
+      "gallery": {
+        "layout": "mosaic: row 1 = big photo (895×670) | right block [two photos 448×348 + 431×348 over one 895×308]; row 2 = 489×432 | 895×432 | 388×432 (sizes from the 1920 design)",
+        "photos": [
+          {
+            "image": "/images/industries/municipalities-government/gallery-1.webp",
+            "sourceFile": "insta-2.jpg"
+          },
+          {
+            "image": "/images/industries/municipalities-government/gallery-2.webp",
+            "sourceFile": "insta-4.jpg"
+          },
+          {
+            "image": "/images/industries/municipalities-government/gallery-3.webp",
+            "sourceFile": "City of Greenville.jpg"
+          },
+          {
+            "image": "/images/industries/municipalities-government/gallery-4.webp",
+            "sourceFile": "City of North Las Vegas Fire.jpeg"
+          },
+          {
+            "image": "/images/industries/municipalities-government/gallery-5.webp",
+            "sourceFile": "JusticeInstituteofBCAluminumAccessible - fixed.jpg"
+          },
+          {
+            "image": "/images/industries/municipalities-government/gallery-6.webp",
+            "sourceFile": "Screenshot-2025-07-28-at-10.23.52-PM-768x504.png"
+          },
+          {
+            "image": "/images/industries/municipalities-government/gallery-7.webp",
+            "sourceFile": "insta-1.jpg"
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Do you offer wheelchair-accessible podiums for government facilities?",
+          "a": "Yes. Our accessible lectern collection includes motorized height-adjustable models designed to accommodate wheelchair users and standing presenters."
+        },
+        {
+          "q": "Can our podium be customized with an official government seal or municipal crest?",
+          "a": "Yes. Podium Pros offers a variety of custom signage options, including dimensional acrylic, vinyl graphics, magnetic signage and digital displays to incorporate your organization’s official branding."
+        },
+        {
+          "q": "Can a podium be used across multiple departments or meeting rooms?",
+          "a": "Yes. Select models feature lightweight aluminum construction and integrated casters, making it easier to relocate lecterns between different spaces."
+        }
+      ],
+      "sectionOrder": [
+        "hero",
+        "lead + intro",
+        "featurePanel (blue)",
+        "banner",
+        "useCases (3×2)",
+        "recommendedProducts",
+        "digitalCard + accessibleCard",
+        "gallery (full width)",
+        "faq",
+        "usps (global)"
+      ]
+    },
+    {
+      "slug": "healthcare-emergency-services",
+      "route": "/industries/healthcare-emergency-services/",
+      "name": "Healthcare & Emergency Services",
+      "hero": {
+        "eyebrow": "Industries",
+        "title": "Healthcare & Emergency Services",
+        "image": "/images/industries/healthcare-emergency-services/hero.webp",
+        "button": {
+          "label": "Design Your Own Podium",
+          "href": "/configure/"
+        }
+      },
+      "lead": "Podiums and lecterns designed for healthcare facilities, medical education, emergency response organizations and public safety professionals.",
+      "intro": "From medical conferences and hospital training sessions to emergency response briefings and public safety announcements, effective communication plays a vital role in healthcare and emergency services.",
+      "featurePanel": {
+        "title": "Supporting the Voices That Make a Difference.",
+        "text": "Podium Pros designs and manufactures professional lecterns that support these demanding environments. Combining thoughtful functionality, accessible design options and customizable finishes, our podiums help organizations create professional spaces for education, collaboration and critical communication.",
+        "features": [
+          {
+            "title": "Built for Frequent Use",
+            "text": "Quality materials and durable construction designed for busy, multi-purpose professional environments.",
+            "icon": "/images/icons/feature-durability.webp"
+          },
+          {
+            "title": "Accessible by Design",
+            "text": "Height-adjustable and accessible lectern options help accommodate presenters with diverse mobility needs.",
+            "icon": "/images/icons/feature-accessibility.webp"
+          },
+          {
+            "title": "Seamless AV Integration",
+            "text": "Support microphones, presentation equipment and digital communication technology with customizable configurations.",
+            "icon": "/images/icons/feature-professional-presentation.webp"
+          },
+          {
+            "title": "Professional Brand Identity",
+            "text": "Custom logos, finishes and signage reflect your organization’s identity and create a cohesive presentation space.",
+            "icon": "/images/icons/feature-professional-design.webp"
+          }
+        ]
+      },
+      "banner": {
+        "title": "Supporting Healthcare, Education and Public Safety",
+        "image": "/images/industries/healthcare-emergency-services/banner.webp"
+      },
+      "useCases": [
+        {
+          "title": "Hospitals & Healthcare Facilities",
+          "text": "Professional lecterns for hospital auditoriums, staff meetings, leadership presentations and community outreach programs."
+        },
+        {
+          "title": "Medical Conferences & Symposiums",
+          "text": "Sophisticated presentation solutions for medical research, industry conferences and continuing professional education."
+        },
+        {
+          "title": "Medical Education & Training",
+          "text": "Functional podiums for teaching hospitals, simulation centres, clinical training and healthcare education facilities."
+        },
+        {
+          "title": "Emergency Response & Operations",
+          "text": "Practical presentation solutions for emergency preparedness, coordination meetings and operational briefings."
+        },
+        {
+          "title": "Fire, Police & EMS Services",
+          "text": "Professional lecterns for training sessions, departmental ceremonies, public education and leadership addresses."
+        },
+        {
+          "title": "Public Health & Media Briefings",
+          "text": "Branded podiums that provide a professional platform for press conferences, public announcements and community updates."
+        }
+      ],
+      "recommendedProducts": {
+        "title": "Recommended Podium Collections",
+        "productNames": [
+          "Aluminum Motorized Accessible Lectern",
+          "VH1 Standard Lectern",
+          "H2W Media Lectern",
+          "Column Acrylic Lectern"
+        ],
+        "note": "Pull these from the store by name/SKU. These 4 are placeholders chosen for the demo; the client should confirm. Layout = same product grid as collection pages, configurator tile after the 4th card.",
+        "configuratorTileImage": "/images/industries/_shared/configurator-tile.webp"
+      },
+      "digitalCard": {
+        "title": "One Lectern. Endless Creative Possibilities.",
+        "paragraphs": [
+          "Transform your presentation space with digital podiums that adapt to the occasion. From personalized wedding graphics and corporate branding to sponsor recognition and event announcements, digital displays allow your lectern to take on a new identity without replacing physical signage."
+        ],
+        "image": "/images/industries/_shared/digital-card.webp",
+        "button": {
+          "label": "Explore Digital Lecterns",
+          "href": "/digital/"
+        }
+      },
+      "accessibleCard": {
+        "title": "Every Speaker Deserves a Stage.",
+        "paragraphs": [
+          "Create a welcoming and inclusive presentation environment with accessible lecterns designed to accommodate speakers of different heights and mobility needs. Our motorized, height-adjustable solutions help your venue deliver a more comfortable experience for every presenter."
+        ],
+        "image": "/images/industries/_shared/accessible-card.webp",
+        "button": {
+          "label": "Explore Accessible Lecterns",
+          "href": "/accessible/"
+        }
+      },
+      "gallery": {
+        "layout": "mosaic: row 1 = big photo (895×670) | right block [two photos 448×348 + 431×348 over one 895×308]; row 2 = 489×432 | 895×432 | 388×432 (sizes from the 1920 design)",
+        "photos": [
+          {
+            "image": "/images/industries/healthcare-emergency-services/gallery-1.webp",
+            "sourceFile": "St Jude 1.jpg"
+          },
+          {
+            "image": "/images/industries/healthcare-emergency-services/gallery-2.webp",
+            "sourceFile": "Acrylic Podium.jpeg"
+          },
+          {
+            "image": "/images/industries/healthcare-emergency-services/gallery-3.webp",
+            "sourceFile": "St Jude 3.jpg"
+          },
+          {
+            "image": "/images/industries/healthcare-emergency-services/gallery-4.webp",
+            "sourceFile": "City of North Las Vegas Fire.jpeg"
+          },
+          {
+            "image": "/images/industries/healthcare-emergency-services/gallery-5.webp",
+            "sourceFile": "1791584039394.jpeg"
+          },
+          {
+            "image": "/images/industries/healthcare-emergency-services/gallery-6.webp",
+            "sourceFile": "St Jude 2.jpg"
+          },
+          {
+            "image": "/images/industries/healthcare-emergency-services/gallery-7.webp",
+            "sourceFile": "St Amant 1.jpg"
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Do you offer accessible podiums for healthcare facilities?",
+          "a": "Yes. Our accessible lectern collection includes height-adjustable options designed to accommodate a range of presenter needs, including wheelchair users."
+        },
+        {
+          "q": "Can podiums be customized with our hospital or department logo?",
+          "a": "Yes. We offer custom branding options, including organizational logos, department insignia and personalized signage."
+        },
+        {
+          "q": "Can your lecterns accommodate microphones and AV equipment?",
+          "a": "Our podiums can be configured with a range of microphone and AV integration options to support presentations, training sessions and hybrid events."
+        }
+      ],
+      "sectionOrder": [
+        "hero",
+        "lead + intro",
+        "featurePanel (blue)",
+        "banner",
+        "useCases (3×2)",
+        "recommendedProducts",
+        "digitalCard + accessibleCard",
+        "gallery (full width)",
+        "faq",
+        "usps (global)"
+      ]
+    },
+    {
+      "slug": "sports-teams",
+      "route": "/industries/sports-teams/",
+      "name": "Sports Teams",
+      "hero": {
+        "eyebrow": "Industries",
+        "title": "Sports Teams",
+        "image": "/images/industries/sports-teams/hero.webp",
+        "button": {
+          "label": "Design Your Own Podium",
+          "href": "/configure/"
+        }
+      },
+      "lead": "Podiums and lecterns designed for professional sports organizations, athletic facilities, media events and memorable moments.",
+      "intro": "From post-game press conferences and player introductions to championship celebrations and corporate events, every public appearance is an opportunity to reinforce your team’s identity.",
+      "featurePanel": {
+        "title": "Built for Performance. Designed to Stand Out.",
+        "text": "Podium Pros designs and manufactures premium lecterns that combine distinctive branding, thoughtful functionality and lasting quality. Whether you’re outfitting a stadium, training facility or dedicated media room, our customizable solutions help your organization make a powerful impression.",
+        "features": [
+          {
+            "title": "Built for Frequent Use",
+            "text": "Durable construction and quality materials designed for demanding schedules and busy sporting venues.",
+            "icon": "/images/icons/feature-durability.webp"
+          },
+          {
+            "title": "Effortless Mobility",
+            "text": "Select models offer integrated wheels and practical designs for easy repositioning between events and facilities.",
+            "icon": "/images/icons/feature-mobility.webp"
+          },
+          {
+            "title": "Media-Ready Functionality",
+            "text": "Integrate microphones, AV connections and presentation technology for professional media appearances.",
+            "icon": "/images/icons/feature-av-integration.webp"
+          },
+          {
+            "title": "Distinctive Team Branding",
+            "text": "Showcase your team colours, logos and sponsor graphics with customized signage and finishes.",
+            "icon": "/images/icons/feature-customization.webp"
+          }
+        ]
+      },
+      "banner": {
+        "title": "From the Press Room to the Championship Stage",
+        "image": "/images/industries/sports-teams/banner.webp"
+      },
+      "useCases": [
+        {
+          "title": "Press Conferences & Media Rooms",
+          "text": "Create a professional setting for interviews, post-game discussions and media announcements."
+        },
+        {
+          "title": "Stadiums & Arenas",
+          "text": "Complement high-profile sporting venues with podiums designed to reflect their architecture and identity."
+        },
+        {
+          "title": "Training Facilities & Team Meetings",
+          "text": "Support coaches, team leaders and athletic staff during meetings, strategy sessions and presentations."
+        },
+        {
+          "title": "Awards & Championship Celebrations",
+          "text": "Provide a distinguished platform for recognizing achievements, presenting awards and celebrating milestones."
+        },
+        {
+          "title": "Player Introductions & Announcements",
+          "text": "Make a lasting impression during player signings, draft announcements and official team introductions."
+        },
+        {
+          "title": "Corporate & Sponsor Events",
+          "text": "Reinforce team and partner branding at fundraising events, sponsorship presentations and VIP gatherings."
+        }
+      ],
+      "recommendedProducts": {
+        "title": "Recommended Podium Collections",
+        "productNames": [
+          "H2W Digital Display Lectern",
+          "VH1 Deluxe Lectern",
+          "CS2 Lectern",
+          "Evening Gala Lectern With AV Connections"
+        ],
+        "note": "Pull these from the store by name/SKU. These 4 are placeholders chosen for the demo; the client should confirm. Layout = same product grid as collection pages, configurator tile after the 4th card.",
+        "configuratorTileImage": "/images/industries/_shared/configurator-tile.webp"
+      },
+      "digitalCard": {
+        "title": "One Lectern. Endless Creative Possibilities.",
+        "paragraphs": [
+          "Transform your presentation space with digital podiums that adapt to the occasion. From personalized wedding graphics and corporate branding to sponsor recognition and event announcements, digital displays allow your lectern to take on a new identity without replacing physical signage."
+        ],
+        "image": "/images/industries/_shared/digital-card.webp",
+        "button": {
+          "label": "Explore Digital Lecterns",
+          "href": "/digital/"
+        }
+      },
+      "accessibleCard": {
+        "title": "Every Speaker Deserves a Stage.",
+        "paragraphs": [
+          "Create a welcoming and inclusive presentation environment with accessible lecterns designed to accommodate speakers of different heights and mobility needs. Our motorized, height-adjustable solutions help your venue deliver a more comfortable experience for every presenter."
+        ],
+        "image": "/images/industries/_shared/accessible-card.webp",
+        "button": {
+          "label": "Explore Accessible Lecterns",
+          "href": "/accessible/"
+        }
+      },
+      "gallery": {
+        "layout": "mosaic: row 1 = big photo (895×670) | right block [two photos 448×348 + 431×348 over one 895×308]; row 2 = 489×432 | 895×432 | 388×432 (sizes from the 1920 design)",
+        "photos": [
+          {
+            "image": "/images/industries/sports-teams/gallery-1.webp",
+            "sourceFile": "Podium Pros Vh1 aluminum lectern International Olympic Committee Lausanne Switzerland Stage.jpg"
+          },
+          {
+            "image": "/images/industries/sports-teams/gallery-2.webp",
+            "sourceFile": "Podium Pros custom H2W lectern Ivey School of Business.jpg"
+          },
+          {
+            "image": "/images/industries/sports-teams/gallery-3.webp",
+            "sourceFile": "Podium Pros Evening gala acrylic lectern toronto raptors.jpg"
+          },
+          {
+            "image": "/images/industries/sports-teams/gallery-4.webp",
+            "sourceFile": "Podium Pros Aluminum Adjustable lectern City of Estevan Hockey.jpg"
+          },
+          {
+            "image": "/images/industries/sports-teams/gallery-5.webp",
+            "sourceFile": "1791584039394.jpeg"
+          },
+          {
+            "image": "/images/industries/sports-teams/gallery-6.webp",
+            "sourceFile": "Podium Pros Evening Gala acrylic lectern toronto raptors Masai Ujiri.jpeg"
+          },
+          {
+            "image": "/images/industries/sports-teams/gallery-7.webp",
+            "sourceFile": "San Antonio CS2.jpg"
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can you customize a podium with our sports team’s logo and colours?",
+          "a": "Yes. We offer a variety of customization options, including team logos, personalized signage, material selections and finishes that complement your organization’s brand."
+        },
+        {
+          "q": "Do you offer portable podiums for sporting venues?",
+          "a": "Yes. Select models feature integrated wheels and lightweight construction, making them easier to move between media rooms, event spaces and training facilities."
+        },
+        {
+          "q": "Can we change sponsor graphics between events?",
+          "a": "Yes. Depending on the model, interchangeable signage systems and digital displays allow you to update branding for different sponsors, events and occasions."
+        }
+      ],
+      "sectionOrder": [
+        "hero",
+        "lead + intro",
+        "featurePanel (blue)",
+        "banner",
+        "useCases (3×2)",
+        "recommendedProducts",
+        "digitalCard + accessibleCard",
+        "gallery (full width)",
+        "faq",
+        "usps (global)"
+      ]
+    },
+    {
+      "slug": "schools",
+      "route": "/industries/schools/",
+      "name": "Schools",
+      "hero": {
+        "eyebrow": "Industries",
+        "title": "Schools",
+        "image": "/images/industries/schools/hero.webp",
+        "button": {
+          "label": "Design Your Own Podium",
+          "href": "/configure/"
+        }
+      },
+      "lead": "Premium podiums and lecterns designed for classrooms, lecture halls, school auditoriums and the memorable moments that shape the educational experience.",
+      "intro": "From everyday classroom instruction and academic presentations to graduation ceremonies and distinguished guest speakers, educational spaces deserve lecterns that are as functional as they are inspiring.",
+      "featurePanel": {
+        "title": "A Platform for Knowledge, Inspiration and Achievement",
+        "text": "Podium Pros designs and manufactures professional lecterns that combine quality craftsmanship, thoughtful functionality and personalized design. Whether you’re equipping a single classroom or an entire campus, our solutions complement your learning environments while reflecting your institution’s identity.",
+        "features": [
+          {
+            "title": "Built for Everyday Use",
+            "text": "Durable materials and quality craftsmanship designed to withstand the demands of busy educational environments.",
+            "icon": "/images/icons/feature-durability.webp"
+          },
+          {
+            "title": "Inclusive by Design",
+            "text": "Accessible and height-adjustable options help create welcoming presentation spaces for educators, students and guest speakers.",
+            "icon": "/images/icons/feature-accessibility.webp"
+          },
+          {
+            "title": "Ready to Use",
+            "text": "Delivered fully assembled, with mobility options available on select models for easy repositioning throughout your facility.",
+            "icon": "/images/icons/feature-fully-assembled.webp"
+          },
+          {
+            "title": "Personalized School Identity",
+            "text": "Showcase your institution’s crest, logo and colours with custom signage, materials and finishes.",
+            "icon": "/images/icons/feature-customization.webp"
+          }
+        ]
+      },
+      "banner": {
+        "title": "From The Classroom To The Graduation Stage",
+        "image": "/images/industries/schools/banner.webp"
+      },
+      "useCases": [
+        {
+          "title": "Classrooms & Lecture Halls",
+          "text": "Functional presentation solutions that support daily instruction, academic discussions and student engagement."
+        },
+        {
+          "title": "School Auditoriums & Theatres",
+          "text": "Professional podiums that complement performance spaces, school assemblies and guest speaker presentations."
+        },
+        {
+          "title": "Graduations & Convocations",
+          "text": "Distinguished lecterns that create a memorable setting for celebrating academic achievements and important milestones."
+        },
+        {
+          "title": "Libraries & Learning Commons",
+          "text": "Contemporary lecterns for workshops, collaborative learning, author talks and educational programs."
+        },
+        {
+          "title": "Faculty & Administrative Spaces",
+          "text": "Refined presentation solutions for faculty meetings, board meetings, leadership addresses and professional development."
+        },
+        {
+          "title": "Campus Events & Conferences",
+          "text": "Versatile podiums for academic symposiums, alumni gatherings, open houses and institutional events."
+        }
+      ],
+      "recommendedProducts": {
+        "title": "Recommended Podium Collections",
+        "productNames": [
+          "Collegiate Lectern",
+          "Executive Adjustable Lectern",
+          "VH3 Lectern",
+          "Aluminum Motorized Adjustable Lectern"
+        ],
+        "note": "Pull these from the store by name/SKU. These 4 are placeholders chosen for the demo; the client should confirm. Layout = same product grid as collection pages, configurator tile after the 4th card.",
+        "configuratorTileImage": "/images/industries/_shared/configurator-tile.webp"
+      },
+      "digitalCard": {
+        "title": "One Lectern. Endless Creative Possibilities.",
+        "paragraphs": [
+          "Transform your presentation space with digital podiums that adapt to the occasion. From personalized wedding graphics and corporate branding to sponsor recognition and event announcements, digital displays allow your lectern to take on a new identity without replacing physical signage."
+        ],
+        "image": "/images/industries/_shared/digital-card.webp",
+        "button": {
+          "label": "Explore Digital Lecterns",
+          "href": "/digital/"
+        }
+      },
+      "accessibleCard": {
+        "title": "Every Speaker Deserves a Stage.",
+        "paragraphs": [
+          "Create a welcoming and inclusive presentation environment with accessible lecterns designed to accommodate speakers of different heights and mobility needs. Our motorized, height-adjustable solutions help your venue deliver a more comfortable experience for every presenter."
+        ],
+        "image": "/images/industries/_shared/accessible-card.webp",
+        "button": {
+          "label": "Explore Accessible Lecterns",
+          "href": "/accessible/"
+        }
+      },
+      "gallery": {
+        "layout": "mosaic: row 1 = big photo (895×670) | right block [two photos 448×348 + 431×348 over one 895×308]; row 2 = 489×432 | 895×432 | 388×432 (sizes from the 1920 design)",
+        "photos": [
+          {
+            "image": "/images/industries/schools/gallery-1.webp",
+            "sourceFile": "aa578d95-ca33-43d8-8de9-3e7ee60e0cd4.sized-1000x1000.jpg"
+          },
+          {
+            "image": "/images/industries/schools/gallery-2.webp",
+            "sourceFile": "Podium Pros Executive Adjustable Smith College.png"
+          },
+          {
+            "image": "/images/industries/schools/gallery-3.webp",
+            "sourceFile": "SantaAnaCollege-accessible-lectern.jpg"
+          },
+          {
+            "image": "/images/industries/schools/gallery-4.webp",
+            "sourceFile": "Podium Pros Executive Adjustable Colorado School of Mines graduation event.jpg"
+          },
+          {
+            "image": "/images/industries/schools/gallery-5.webp",
+            "sourceFile": "505164258_18381542650193751_1872481845334394555_n.jpg"
+          },
+          {
+            "image": "/images/industries/schools/gallery-6.webp",
+            "sourceFile": "Podium Pros Aluminum accesssible lectern silver and black NYU Taylor Swift.jpg"
+          },
+          {
+            "image": "/images/industries/schools/gallery-7.webp",
+            "sourceFile": "Bishop Strachan Acrlyic 1.jpeg"
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Do your podiums arrive fully assembled?",
+          "a": "Yes. Our lecterns arrive fully assembled and ready to use, simplifying setup for your school or institution."
+        },
+        {
+          "q": "Can we customize a podium with our school crest or logo?",
+          "a": "Absolutely. We offer a variety of custom signage, material and finish options to reflect your institution’s unique identity."
+        },
+        {
+          "q": "Do you offer wheelchair-accessible lecterns?",
+          "a": "Yes. Our accessible collection includes motorized height-adjustable lecterns designed to accommodate wheelchair users and presenters with varying mobility needs."
+        }
+      ],
+      "sectionOrder": [
+        "hero",
+        "lead + intro",
+        "featurePanel (blue)",
+        "banner",
+        "useCases (3×2)",
+        "recommendedProducts",
+        "digitalCard + accessibleCard",
+        "gallery (full width)",
+        "faq",
+        "usps (global)"
+      ]
+    }
+  ]
+}

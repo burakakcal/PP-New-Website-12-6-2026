@@ -1,0 +1,194 @@
+{
+  "resources": [
+    {
+      "name": "Photo Gallery",
+      "href": "/photo-gallery/"
+    },
+    {
+      "name": "Video Gallery",
+      "href": "/video-gallery/"
+    },
+    {
+      "name": "Case Studies",
+      "href": "/case-studies/"
+    },
+    {
+      "name": "Blog",
+      "href": "/blog/"
+    },
+    {
+      "name": "Find My Podium",
+      "href": "/find-your-podium/"
+    }
+  ],
+  "whyPodiumPros": [
+    {
+      "name": "Made in Canada",
+      "href": "/made-in-canada/"
+    },
+    {
+      "name": "Giving Back",
+      "href": "/giving-back/"
+    },
+    {
+      "name": "Innovation",
+      "href": "/innovation/"
+    },
+    {
+      "name": "Distributors",
+      "href": "/distributors/"
+    }
+  ],
+  "industries": [
+    {
+      "name": "Audio-Visual (AV)",
+      "href": "/industries/audio-visual/",
+      "photo": "/images/nav/industries/audio-visual-av.webp"
+    },
+    {
+      "name": "Banquet Halls & Event Centers",
+      "href": "/industries/banquet-halls-event-centers/",
+      "photo": "/images/nav/industries/banquet-halls-and-event-centers.webp"
+    },
+    {
+      "name": "Conference & Convention Centers",
+      "href": "/industries/conference-convention-centers/",
+      "photo": "/images/nav/industries/conference-and-convention-centers.webp"
+    },
+    {
+      "name": "Hotels",
+      "href": "/industries/hotels/",
+      "photo": "/images/nav/industries/hotels.webp"
+    },
+    {
+      "name": "Municipalities & Government",
+      "href": "/industries/municipalities-government/",
+      "photo": "/images/nav/industries/municipalities-and-government.webp"
+    },
+    {
+      "name": "Healthcare & Emergency Services",
+      "href": "/industries/healthcare-emergency-services/",
+      "photo": "/images/nav/industries/healthcare-and-emergency-services.webp"
+    },
+    {
+      "name": "Sports Teams",
+      "href": "/industries/sports-teams/",
+      "photo": "/images/nav/industries/sports-teams.webp"
+    },
+    {
+      "name": "Schools",
+      "href": "/industries/schools/",
+      "photo": "/images/nav/industries/schools.webp"
+    }
+  ],
+  "products": [
+    {
+      "name": "Aluminum",
+      "href": "/aluminum/",
+      "photo": "/images/nav/products/aluminum.webp",
+      "lines": [
+        {
+          "name": "CS Line",
+          "href": "/aluminum/cs-line/",
+          "products": [
+            "CS1 Lectern",
+            "CS2 Lectern",
+            "CS2 Deluxe Lectern",
+            "CS1 Deluxe Lectern",
+            "CS2 Deluxe Digital",
+            "CS2 Digital Display"
+          ]
+        },
+        {
+          "name": "H2 Line",
+          "href": "/aluminum/h2-line/",
+          "products": []
+        },
+        {
+          "name": "VH Line",
+          "href": "/aluminum/vh-line/",
+          "products": []
+        },
+        {
+          "name": "Height Adjustable",
+          "href": "/aluminum/height-adjustable/",
+          "products": []
+        },
+        {
+          "name": "Media Ready",
+          "href": "/aluminum/media-ready/",
+          "products": []
+        },
+        {
+          "name": "Water Table",
+          "href": "/aluminum/water-table/",
+          "products": []
+        }
+      ]
+    },
+    {
+      "name": "Wood",
+      "href": "/wood/",
+      "photo": "/images/nav/products/wood.webp",
+      "lines": []
+    },
+    {
+      "name": "Acrylic Lecterns",
+      "href": "/acrylic/",
+      "photo": "/images/nav/products/acrylic-lecterns.webp",
+      "lines": []
+    },
+    {
+      "name": "Digital",
+      "href": "/digital/",
+      "photo": "/images/nav/products/digital.webp",
+      "lines": []
+    },
+    {
+      "name": "Accessible",
+      "href": "/accessible/",
+      "photo": "/images/nav/products/accessible.webp",
+      "lines": []
+    },
+    {
+      "name": "Signage",
+      "href": "/signage/",
+      "photo": "/images/nav/products/signage.webp",
+      "lines": []
+    },
+    {
+      "name": "Accessories",
+      "href": "/accessories/",
+      "photo": "/images/nav/products/accessories.webp",
+      "lines": []
+    },
+    {
+      "name": "New Arrivals",
+      "href": "/new-arrivals/",
+      "photo": "/images/nav/products/new-arrivals.webp",
+      "lines": []
+    },
+    {
+      "name": "Best Sellers",
+      "href": "/best-sellers/",
+      "photo": "/images/nav/products/best-sellers.webp",
+      "lines": []
+    },
+    {
+      "name": "On-Sale",
+      "href": "/on-sale/",
+      "photo": "/images/nav/products/on-sale.webp",
+      "lines": []
+    }
+  ],
+  "megaMenuDefaultPhoto": "/images/nav/mega-default.webp",
+  "industriesAllLink": {
+    "label": "View all industries",
+    "href": "/industries/"
+  },
+  "_notes": [
+    "Desktop: hover-intent mega menus (see docs/BEHAVIOURS.md). Mobile: slide-in drawer with drill-down panels built from this same data.",
+    "Products menu: hovering a category swaps the photo; Aluminum has sub-lines; CS Line lists its products.",
+    "Industries menu: 8 industries in two columns of four; hovering swaps the photo."
+  ]
+}

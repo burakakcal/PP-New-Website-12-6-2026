@@ -1,0 +1,202 @@
+{
+  "route": "/industries/",
+  "hero": {
+    "eyebrow": "Industries",
+    "title": "Every Stage Has a Story",
+    "image": "/images/industries/landing/hero.webp",
+    "button": {
+      "label": "Design Your Own Podium",
+      "href": "/configure/"
+    }
+  },
+  "lead": "Exceptional podiums for the world’s leading venues, organizations and events.",
+  "intro": "From intimate gatherings to internationally recognized events, every presentation space has its own identity, purpose and requirements. At Podium Pros, we bring together thoughtful design, innovative technology and personalized craftsmanship to create presentation solutions that complement your environment, elevate your brand and empower your speakers.",
+  "industryList": {
+    "title": "Explore the industries we serve",
+    "items": [
+      {
+        "slug": "audio-visual",
+        "name": "Audio-Visual (AV)",
+        "text": "Built for the demands of professional event production, our podiums combine seamless technology integration, versatility and reliable performance.",
+        "image": "/images/industries/landing/card-audio-visual.webp",
+        "layout": "text left, image right (wide)",
+        "button": {
+          "label": "Explore Solutions",
+          "href": "/industries/audio-visual/"
+        }
+      },
+      {
+        "slug": "banquet-halls-event-centers",
+        "name": "Banquet Halls & Event Centers",
+        "text": "Sophisticated presentation solutions that complement your venue and adapt effortlessly to every occasion.",
+        "image": "/images/industries/landing/card-banquet-halls-event-centers.webp",
+        "layout": "full-width image, text below",
+        "button": {
+          "label": "Explore Solutions",
+          "href": "/industries/banquet-halls-event-centers/"
+        }
+      },
+      {
+        "slug": "conference-convention-centers",
+        "name": "Conference & Convention Centers",
+        "text": "Make an impact on any stage with adaptable, professional podiums designed for dynamic presentation environments.",
+        "image": "/images/industries/landing/card-conference-convention-centers.webp",
+        "layout": "half (left)",
+        "button": {
+          "label": "Explore Solutions",
+          "href": "/industries/conference-convention-centers/"
+        }
+      },
+      {
+        "slug": "hotels",
+        "name": "Hotels",
+        "text": "Refined podium designs that complement distinctive interiors and elevate the guest experience, from business meetings to prestigious celebrations.",
+        "image": "/images/industries/landing/card-hotels.webp",
+        "layout": "half (right)",
+        "button": {
+          "label": "Explore Solutions",
+          "href": "/industries/hotels/"
+        }
+      },
+      {
+        "slug": "municipalities-government",
+        "name": "Municipalities & Government",
+        "text": "Distinguished presentation platforms that reflect the professionalism, identity and purpose of public institutions.",
+        "image": "/images/industries/landing/card-municipalities-government.webp",
+        "layout": "image left, text right",
+        "button": {
+          "label": "Explore Solutions",
+          "href": "/industries/municipalities-government/"
+        }
+      },
+      {
+        "slug": "healthcare-emergency-services",
+        "name": "Healthcare & Emergency Services",
+        "text": "Functional, inclusive presentation solutions that support education, public communication and important announcements.",
+        "image": "/images/industries/landing/card-healthcare-emergency-services.webp",
+        "layout": "text left, image right (wide)",
+        "button": {
+          "label": "Explore Solutions",
+          "href": "/industries/healthcare-emergency-services/"
+        }
+      },
+      {
+        "slug": "sports-teams",
+        "name": "Sports Teams",
+        "text": "Put your team’s identity front and centre with custom-branded podiums designed for press conferences, media events and unforgettable moments.",
+        "image": "/images/industries/landing/card-sports-teams.webp",
+        "layout": "full-width image, text below",
+        "button": {
+          "label": "Explore Solutions",
+          "href": "/industries/sports-teams/"
+        }
+      },
+      {
+        "slug": "schools",
+        "name": "Schools",
+        "text": "Premium podiums and lecterns designed for classrooms, lecture halls, school auditoriums and the memorable moments that shape the educational experience.",
+        "image": "/images/industries/landing/card-schools.webp",
+        "layout": "image left, text right",
+        "button": {
+          "label": "Explore Solutions",
+          "href": "/industries/schools/"
+        }
+      }
+    ]
+  },
+  "trusted": "Re-use the homepage Trusted By section (content/home.json → trusted)",
+  "detailsCarousel": {
+    "title": "The Details Make the Difference",
+    "subtitle": "Explore how professional accessories, integrated technology and custom branding come together to create exceptional presentation spaces around the world.",
+    "note": "3 slides, swipe/scroll-snap with arrows",
+    "slides": [
+      {
+        "title": "Create a podium as distinctive as your brand.",
+        "subtitle": "Try our configurator",
+        "button": {
+          "label": "Build Your Podium",
+          "href": "/configure/"
+        },
+        "image": "/images/industries/landing/slide-1.webp"
+      },
+      {
+        "title": "A stage for every voice",
+        "subtitle": "Discover inclusive design and adjustable height technology",
+        "button": {
+          "label": "Explore Accessible Solutions",
+          "href": "/accessible/"
+        },
+        "image": "/images/industries/landing/slide-2.webp"
+      },
+      {
+        "title": "Technology in action",
+        "subtitle": "Dynamic digital displays that transform the presentation experience.",
+        "button": {
+          "label": "Explore Digital Podiums",
+          "href": "/digital/"
+        },
+        "image": "/images/industries/landing/slide-3.webp"
+      }
+    ]
+  },
+  "caseStudies": {
+    "title": "Featured Projects & Case Studies",
+    "subtitle": "Discover how organizations across industries bring their vision to life through personalized podium design, innovative functionality and exceptional craftsmanship.",
+    "button": {
+      "label": "View More",
+      "href": "/case-studies/"
+    },
+    "note": "Kasia: feature 3 case studies — Holland Bloorview, Ritz-Carlton, Anaheim. Same swipe style as above.",
+    "cards": [
+      {
+        "title": "Promoting Inclusivity with an Accessible Lectern",
+        "button": {
+          "label": "View Case Study",
+          "href": "/case-studies/"
+        },
+        "image": "/images/industries/landing/case-1.webp"
+      },
+      {
+        "title": "The Ritz-Carlton, Toronto: Enhancing Elegance with the Column Flare Lectern",
+        "button": {
+          "label": "View Case Study",
+          "href": "/case-studies/"
+        },
+        "image": "/images/industries/landing/case-2.webp"
+      },
+      {
+        "title": "Anaheim Convention Center: Easy Branding with a Versatile Lectern",
+        "button": {
+          "label": "View Case Study",
+          "href": "/case-studies/"
+        },
+        "image": "/images/industries/landing/case-3.webp"
+      }
+    ]
+  },
+  "cta": {
+    "title": "Let’s create something exceptional",
+    "text": "Whatever your industry, our team is here to help you find the perfect balance of design, functionality and personalization.",
+    "buttons": [
+      {
+        "label": "Let’s Talk About Your Project",
+        "href": "/contact-us/"
+      },
+      {
+        "label": "Explore Collections",
+        "href": "/products/"
+      }
+    ],
+    "image": "/images/industries/landing/cta.webp"
+  },
+  "sectionOrder": [
+    "hero",
+    "lead + intro",
+    "industryList",
+    "trusted",
+    "detailsCarousel",
+    "caseStudies",
+    "cta",
+    "usps (global)"
+  ]
+}

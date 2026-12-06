@@ -1,0 +1,235 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Exact Podium Pros fluid type scale (design/tokens.json & design/tokens.css, 1920px canvas) */
+  --text-pp-60: clamp(36px, 3.125vw, 60px);
+  --text-pp-60--line-height: 1.15;
+  --text-pp-hero-57: clamp(34px, 2.95vw, 57px);
+  --text-pp-hero-57--line-height: 1.2;
+  --text-pp-45: clamp(28px, 2.34vw, 45px);
+  --text-pp-45--line-height: 1.2;
+  --text-pp-40: clamp(24px, 2.08vw, 40px);
+  --text-pp-40--line-height: 1.2;
+  --text-pp-35: clamp(22px, 1.82vw, 35px);
+  --text-pp-35--line-height: 1.2;
+  --text-pp-30: clamp(19px, 1.5625vw, 30px);
+  --text-pp-30--line-height: 1.3;
+  --text-pp-25: clamp(16px, 1.3vw, 25px);
+  --text-pp-25--line-height: 1.45;
+  --text-pp-20: clamp(15px, 1.04vw, 20px);
+  --text-pp-20--line-height: 1.5;
+  --text-pp-18: clamp(14px, 0.94vw, 18px);
+  --text-pp-18--line-height: 1.5;
+  --text-pp-16: 16px;
+  --text-pp-16--line-height: 1.4;
+}
+
+:root {
+  /* Podium Pros approved palette (design/tokens.json) */
+  --pp-navy: #10112A;
+  --pp-blue: #136EB4;
+  --pp-bright: #2490E3;
+  --pp-white: #F8F9FA;
+  --pp-light: #EEF2F6;
+  --pp-line: #D8E0EA;
+  --pp-pillBg: #DCE8F3;
+  --pp-productPhotoBg: #FDFDFE;
+
+  /* Fluid layout tokens (1920px canvas, design/tokens.css) */
+  --pp-gutter: clamp(20px, 2.8125vw, 54px);
+  --pp-inset: clamp(20px, 7.4vw, 142px);
+  --pp-header-h: clamp(76px, 7.3vw, 140px);
+  --pp-radius: clamp(12px, 1.05vw, 20px);
+
+  /* Fluid Montserrat type scale (design/tokens.css) */
+  --pp-fs-60: clamp(36px, 3.125vw, 60px);
+  --pp-fs-hero-57: clamp(34px, 2.95vw, 57px);
+  --pp-fs-45: clamp(28px, 2.34vw, 45px);
+  --pp-fs-40: clamp(24px, 2.08vw, 40px);
+  --pp-fs-35: clamp(22px, 1.82vw, 35px);
+  --pp-fs-30: clamp(19px, 1.5625vw, 30px);
+  --pp-fs-25: clamp(16px, 1.3vw, 25px);
+  --pp-fs-20: clamp(15px, 1.04vw, 20px);
+  --pp-fs-18: clamp(14px, 0.94vw, 18px);
+  --pp-fs-16: 16px;
+  --pp-font: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --pp-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--pp-font);
+    background-color: var(--pp-white);
+    color: var(--pp-navy);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--pp-white);
+    color: var(--pp-navy);
+    font-family: var(--pp-font);
+    font-size: 18px;
+    line-height: 1.5;
+    overflow-x: hidden;
+    margin: 0;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+
+  :focus-visible {
+    outline: 2.5px solid var(--pp-bright);
+    outline-offset: 2px;
+  }
+}
+
+/* Fluid layout helpers */
+.pp-gutter {
+  padding-left: var(--pp-gutter);
+  padding-right: var(--pp-gutter);
+}
+
+.pp-inset {
+  padding-left: var(--pp-inset);
+  padding-right: var(--pp-inset);
+}
+
+.pp-radius {
+  border-radius: var(--pp-radius);
+}
+
+/* Approved pill button tokens (design/tokens.json & styles.css) */
+.pp-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: clamp(44px, 2.6vw, 50px);
+  border-radius: 9999px;
+  background-color: var(--pp-blue);
+  color: var(--pp-white);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.2;
+  padding: 0 clamp(24px, 1.8vw, 34px);
+  white-space: nowrap;
+  transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1), transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pp-btn-primary:hover {
+  background-color: var(--pp-bright);
+}
+
+.pp-btn-light {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: clamp(44px, 2.6vw, 50px);
+  border-radius: 9999px;
+  background-color: var(--pp-pillBg);
+  color: var(--pp-blue);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.2;
+  padding: 0 clamp(24px, 1.8vw, 34px);
+  white-space: nowrap;
+  transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1), color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pp-btn-light:hover {
+  background-color: var(--pp-white);
+  color: var(--pp-navy);
+}
+
+.pp-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: clamp(44px, 2.6vw, 50px);
+  border-radius: 9999px;
+  border: 1.5px solid var(--pp-blue);
+  background-color: transparent;
+  color: var(--pp-blue);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.2;
+  padding: 0 clamp(22px, 1.7vw, 32px);
+  white-space: nowrap;
+  transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1), color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pp-btn-outline:hover {
+  background-color: var(--pp-blue);
+  color: var(--pp-white);
+}
+
+/* Transparent header scrim over full-bleed hero */
+.pp-header-scrim::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(16, 17, 42, 0.74) 0%,
+    rgba(16, 17, 42, 0.48) 56%,
+    rgba(16, 17, 42, 0) 100%
+  );
+  transition: opacity 250ms ease;
+}
+
+.pp-header-solid::before {
+  opacity: 0;
+}
+
+/* Native smooth snap carousels with hidden scrollbars */
+.pp-no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.pp-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Product Finder match image blend (approved client requirement) */
+.pp-finder-photo-panel {
+  background-color: var(--pp-productPhotoBg);
+}
+
+.pp-finder-photo-panel img {
+  mix-blend-mode: multiply;
+}
+
+/* Headline orphan prevention */
+.pp-balance {
+  text-wrap: balance;
+}
+
+/* Reduced motion compliance */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

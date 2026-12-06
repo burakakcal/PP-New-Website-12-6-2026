@@ -1,0 +1,101 @@
+{
+  "search": {
+    "route": "/search/?q=…",
+    "note": "Logic, ranking and the results data come from the developers’ repo (PP.search, PP.searchPage, PP.searchSuggestions). The header search shows live suggestions as you type; Enter or \"See all results\" opens this page.",
+    "sections": [
+      {
+        "title": "Search results",
+        "subtitle": "Search products and articles",
+        "inputPlaceholder": "Search our podiums and accessories"
+      },
+      {
+        "title": "Products",
+        "content": "product grid (same card as collections) + result count"
+      },
+      {
+        "title": "Related Blog Articles",
+        "articles": [
+          {
+            "title": "Why Acrylic Lecterns Are the Top Choice for Hotels & Event Spaces in the U.S.",
+            "excerpt": "Hotels and event venues across the U.S. are evolving. From corporate conferences and weddings to media events and panel discussions, presentation spaces are becoming more design-conscious and technology-driven.",
+            "image": "/images/articles/blog-acrylic-hotels.webp"
+          },
+          {
+            "title": "Best Podiums for Spring Events in 2026: Why Aluminum & Acrylic Lead the Way",
+            "excerpt": "Spring is one of the busiest seasons for event planners, municipalities, universities, and corporate teams. From outdoor ceremonies and garden fundraisers to conference kickoffs and spring galas, venues need podiums that are durable, lightweight, stylish, and functional.",
+            "image": "/images/articles/blog-spring-events.webp"
+          }
+        ]
+      },
+      {
+        "title": "Still Not Sure?",
+        "links": [
+          "Best Sellers",
+          "New Arrivals",
+          "On Sale"
+        ]
+      }
+    ]
+  },
+  "productFinder": {
+    "route": "/find-your-podium/",
+    "note": "Questions, scoring and matching come from the developers’ repo (PP.finderPage, PP.rank). The demo shows: 3-step wizard → Your Best Match card → More Options → Still Not Sure? → Ask A Podium Expert.",
+    "hero": {
+      "title": "Find Your Perfect Podium",
+      "subtitle": "In 3 Easy Steps",
+      "buttons": [
+        "View All Podiums",
+        "Talk To Our Team"
+      ]
+    },
+    "steps": [
+      {
+        "q": "What Industry Are You From?",
+        "options": [
+          "Audio-Visual",
+          "Banquet Halls & Event Centers",
+          "Conference & Convention Centers",
+          "Hotels",
+          "Municipalities & Government",
+          "Healthcare & Emergency Services",
+          "Sports Teams",
+          "Corporations",
+          "Schools",
+          "Other"
+        ]
+      },
+      {
+        "q": "What Is Your Podium Style Requirement?",
+        "options": [
+          "Contemporary",
+          "Elegant",
+          "Traditional"
+        ]
+      },
+      {
+        "q": "What Is Your Budget?",
+        "options": [
+          "Less than $2,000",
+          "$2,000 - $3,000",
+          "$3,500 Plus"
+        ],
+        "note": "Client to supply updated price ranges"
+      }
+    ],
+    "resultButton": "View My Results",
+    "match": {
+      "eyebrow": "Your Best Match",
+      "button": "Build This Lectern",
+      "imageBackground": "#FDFDFE (product photo blends into the panel)"
+    },
+    "expert": {
+      "title": "Ask A Podium Expert For Advice",
+      "buttons": [
+        "View All Podiums",
+        "Contact Our Team"
+      ],
+      "image": "/images/finder/ask-an-expert.webp"
+    },
+    "proposedEnhancement": "Optional extra question on material with a \"Not sure\" answer (suggested to the client)."
+  }
+}

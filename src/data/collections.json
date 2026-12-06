@@ -1,0 +1,555 @@
+{
+  "aluminum": {
+    "route": "/aluminum/",
+    "title": "Aluminum Podium Collection",
+    "collectionName": "Aluminum",
+    "intro": "Contemporary design, lightweight construction and exceptional versatility for today’s professional presentation spaces.",
+    "heroImage": "/images/collections/aluminum/hero.webp",
+    "configuratorTileImage": "/images/collections/aluminum/configurator-tile.webp",
+    "featureCards": [
+      {
+        "title": "Precision Craftsmanship",
+        "text": "Anodized aluminum construction delivers a refined, contemporary appearance with exceptional durability.",
+        "photo": "/images/collections/aluminum/feature-1.webp"
+      },
+      {
+        "title": "Designed for Ease",
+        "text": "Lightweight construction, integrated tilt-back wheels and thoughtful design details ensure effortless mobility and a comfortable presentation experience.",
+        "photo": "/images/collections/aluminum/feature-2.webp"
+      },
+      {
+        "title": "Personalized to Your Vision",
+        "text": "Create a podium that reflects your identity with custom branding, distinctive finishes and functional accessories.",
+        "photo": "/images/collections/aluminum/feature-3.webp"
+      },
+      {
+        "title": "Stage-Ready on Arrival",
+        "text": "Delivered fully assembled, with wiring and microphone setup taken care of, your podium is ready to take the stage straight out of the box.",
+        "photo": "/images/collections/aluminum/feature-4.webp"
+      }
+    ],
+    "productFilter": "function (p) { return p.material === 'aluminum'; }",
+    "spotlight": {
+      "title": "In The Spotlight",
+      "text": "From prestigious venues and international conferences to corporate events and inspiring educational spaces, discover how our aluminum podiums bring presence and purpose to the stage.",
+      "photos": [
+        "/images/collections/aluminum/feature-1.webp",
+        "/images/collections/aluminum/feature-2.webp",
+        "/images/collections/aluminum/feature-3.webp",
+        "/images/collections/aluminum/feature-4.webp"
+      ]
+    },
+    "faq": [
+      {
+        "q": "What are the benefits of an aluminum podium?",
+        "a": "Aluminum podiums combine contemporary design with durable, lightweight construction. They are ideal for conference centres, corporate environments, educational institutions and event venues where both appearance and functionality are important."
+      },
+      {
+        "q": "Can I customize my aluminum podium with a company logo?",
+        "a": "Yes. Podium Pros offers a variety of branding options, including dimensional acrylic logos, vinyl graphics and interchangeable signage, allowing you to create a podium that reflects your organization’s identity."
+      },
+      {
+        "q": "Are accessible aluminum podiums available?",
+        "a": "Yes. Our collection includes a motorized, height-adjustable aluminum podium designed to accommodate presenters with varying accessibility needs while maintaining a sophisticated, professional appearance."
+      }
+    ],
+    "extraSection": {
+      "type": "split",
+      "title": "A Stage for Every Voice.",
+      "text": "Create a more inclusive presentation environment with height-adjustable podium solutions designed to accommodate presenters with different accessibility needs, without compromising on style or functionality.",
+      "button": {
+        "label": "Explore Accessible Podiums",
+        "href": "/accessible/"
+      },
+      "image": "/images/collections/accessible/feature-2.webp",
+      "imageAlt": "A presenter using an accessible Podium Pros lectern from her wheelchair"
+    }
+  },
+  "wood": {
+    "route": "/wood/",
+    "title": "Wood Podium Collection",
+    "collectionName": "Wood",
+    "intro": "Timeless craftsmanship, rich natural finishes and bespoke designs that bring distinction to any stage.",
+    "heroImage": "/images/collections/wood/hero.webp",
+    "configuratorTileImage": "/images/collections/wood/configurator-tile.webp",
+    "featureCards": [
+      {
+        "title": "Exceptional Craftsmanship",
+        "text": "Beautiful wood veneers, solid hardwood trim and meticulous attention to detail create a refined finish built to stand the test of time.",
+        "photo": "/images/collections/wood/feature-1.webp"
+      },
+      {
+        "title": "Distinctive Wood Finishes",
+        "text": "Choose from a selection of wood species and hand-applied stains to complement your interior and showcase the natural beauty of the grain.",
+        "photo": "/images/collections/wood/feature-2.webp"
+      },
+      {
+        "title": "Personalized to Your Vision",
+        "text": "Bring your vision to life with custom branding, functional accessories and bespoke details tailored to your presentation needs.",
+        "photo": "/images/collections/wood/feature-3.webp"
+      },
+      {
+        "title": "Stage-Ready on Arrival",
+        "text": "Delivered fully assembled with discreetly integrated audiovisual components, your podium is ready for your next presentation.",
+        "photo": "/images/collections/wood/feature-4.webp"
+      }
+    ],
+    "productFilter": "function (p) { return p.material === 'wood'; }",
+    "spotlight": {
+      "title": "In The Spotlight",
+      "text": "From prestigious academic institutions and civic spaces to elegant hospitality venues and corporate auditoriums, discover how our wood podiums bring warmth, character and distinction to professional presentation environments.",
+      "photos": [
+        "/images/collections/wood/feature-1.webp",
+        "/images/collections/wood/feature-2.webp",
+        "/images/collections/wood/feature-3.webp",
+        "/images/collections/wood/feature-4.webp"
+      ]
+    },
+    "faq": [
+      {
+        "q": "What are the benefits of a wood podium?",
+        "a": "Wood podiums offer timeless elegance, natural warmth and a sophisticated appearance. Their customizable finishes and refined craftsmanship make them particularly well suited to academic institutions, corporate environments, government facilities and hospitality venues."
+      },
+      {
+        "q": "What materials are used to manufacture your wood podiums?",
+        "a": "Our wood podiums are crafted using high-quality wood veneers and solid hardwood trim, with hand-applied stains that enhance the natural beauty of the wood grain."
+      },
+      {
+        "q": "Can I choose the wood species and stain for my podium?",
+        "a": "Yes. Podium Pros offers a selection of wood species and stain options, allowing you to customize your podium to complement your existing furnishings, architectural finishes and interior design."
+      }
+    ],
+    "woodFinishes": [
+      {
+        "name": "Black",
+        "code": "W240",
+        "swatch": "/images/collections/wood/finish-black.webp"
+      },
+      {
+        "name": "Brown Cherry",
+        "code": "W263",
+        "swatch": "/images/collections/wood/finish-brown-cherry.webp"
+      },
+      {
+        "name": "Brown Mahogany",
+        "code": "W260",
+        "swatch": "/images/collections/wood/finish-brown-mahogany.webp"
+      },
+      {
+        "name": "Clear Maple",
+        "code": null,
+        "swatch": "/images/collections/wood/finish-clear-maple.webp"
+      },
+      {
+        "name": "Golden (Oak Only)",
+        "code": "W201",
+        "swatch": "/images/collections/wood/finish-golden-oak-only.webp"
+      },
+      {
+        "name": "Gunstock Walnut",
+        "code": "W247",
+        "swatch": "/images/collections/wood/finish-gunstock-walnut.webp"
+      },
+      {
+        "name": "Pecan",
+        "code": "W239",
+        "swatch": "/images/collections/wood/finish-pecan.webp"
+      },
+      {
+        "name": "Regency Mahogany",
+        "code": "W268",
+        "swatch": "/images/collections/wood/finish-regency-mahogany.webp"
+      },
+      {
+        "name": "Rosewood",
+        "code": "W200",
+        "swatch": "/images/collections/wood/finish-rosewood.webp"
+      }
+    ],
+    "extraSection": {
+      "type": "woodFinishes",
+      "title": "Every Grain Tells a Story.",
+      "text": "From the warm richness of walnut to the distinctive character of oak, select a wood species and stain that harmonize with your architecture, furnishings and surroundings. Our bespoke approach ensures your podium feels like a natural extension of your space."
+    }
+  },
+  "acrylic": {
+    "route": "/acrylic/",
+    "title": "Acrylic Podium Collection",
+    "collectionName": "Acrylic",
+    "intro": "Contemporary elegance, clean lines and refined transparency designed to complement any stage.",
+    "heroImage": "/images/collections/acrylic/hero.webp",
+    "configuratorTileImage": "/images/collections/acrylic/configurator-tile.webp",
+    "featureCards": [
+      {
+        "title": "Exceptional Craftsmanship",
+        "text": "Premium North American acrylic delivers beautiful transparency, refined detailing and a sophisticated contemporary finish.",
+        "photo": "/images/collections/acrylic/feature-1.webp"
+      },
+      {
+        "title": "Seamless Integration",
+        "text": "Discreetly concealed audiovisual components preserve the clean, uninterrupted lines of your acrylic podium.",
+        "photo": "/images/collections/acrylic/feature-2.webp"
+      },
+      {
+        "title": "Personalized to Your Vision",
+        "text": "Create a podium that reflects your identity with custom branding, distinctive graphics and functional accessories.",
+        "photo": "/images/collections/acrylic/feature-3.webp"
+      },
+      {
+        "title": "Stage-Ready on Arrival",
+        "text": "Delivered fully assembled and ready for immediate use, your podium can take the stage straight out of the box.",
+        "photo": "/images/collections/acrylic/feature-4.webp"
+      }
+    ],
+    "productFilter": "function (p) { return p.material === 'acrylic'; }",
+    "spotlight": {
+      "title": "In The Spotlight",
+      "text": "From prestigious award ceremonies and elegant galas to international conferences and inspiring presentation spaces, discover how our acrylic podiums bring contemporary sophistication to the world stage.",
+      "photos": [
+        "/images/collections/acrylic/feature-1.webp",
+        "/images/collections/acrylic/feature-2.webp",
+        "/images/collections/acrylic/feature-3.webp",
+        "/images/collections/acrylic/feature-4.webp"
+      ]
+    },
+    "faq": [
+      {
+        "q": "What are the benefits of an acrylic podium?",
+        "a": "Acrylic podiums offer a modern, elegant appearance with a visually lightweight presence. Their transparent construction complements a wide range of presentation environments without distracting from the speaker or surrounding décor."
+      },
+      {
+        "q": "Can I customize my acrylic podium with a company logo?",
+        "a": "Yes. Podium Pros offers a variety of custom branding options, including dimensional acrylic logos, vinyl graphics, interchangeable signage and full-panel vinyl overlays."
+      },
+      {
+        "q": "Are audiovisual components visible on an acrylic podium?",
+        "a": "Our acrylic podiums are thoughtfully designed to conceal audiovisual components and wiring, helping maintain a clean, refined appearance."
+      }
+    ],
+    "extraSection": {
+      "type": "banner",
+      "title": "Let the Speaker Take Centre Stage.",
+      "text": "With their transparent construction and clean architectural lines, acrylic podiums create a refined stage presence without interrupting sightlines or competing with the surrounding décor. A natural choice for sophisticated venues and occasions where every visual detail matters.",
+      "image": "/images/nav/products/acrylic-lecterns.webp"
+    }
+  },
+  "digital": {
+    "route": "/digital/",
+    "title": "Digital Podium Collection",
+    "collectionName": "Digital",
+    "intro": "Innovative technology and contemporary design that bring your brand, message and presentations to life.",
+    "heroImage": "/images/collections/digital/hero.webp",
+    "configuratorTileImage": "/images/collections/digital/configurator-tile.webp",
+    "featureCards": [
+      {
+        "title": "Integrated Display Technology",
+        "text": "High-resolution front-facing displays bring visual content to life within a sleek, contemporary design.",
+        "photo": "/images/collections/digital/feature-1.webp"
+      },
+      {
+        "title": "Dynamic Brand Expression",
+        "text": "Showcase your brand, recognize sponsors and introduce speakers with personalized digital content.",
+        "photo": "/images/collections/digital/feature-2.webp"
+      },
+      {
+        "title": "Limitless Creative Possibilities",
+        "text": "Enhance presentations with engaging graphics, videos, animations and slideshows.",
+        "photo": "/images/collections/digital/feature-3.webp"
+      },
+      {
+        "title": "Designed to Adapt",
+        "text": "Refresh your messaging between presentations and events without replacing physical signage.",
+        "photo": "/images/collections/digital/feature-4.webp"
+      }
+    ],
+    "productFilter": "function (p) { return p.digital; }",
+    "spotlight": {
+      "title": "In The Spotlight",
+      "text": "From prestigious award ceremonies and international conventions to corporate launches and high-profile events, discover how our digital podiums bring brands, messages and memorable moments to the world stage.",
+      "photos": [
+        "/images/collections/digital/feature-1.webp",
+        "/images/collections/digital/feature-2.webp",
+        "/images/collections/digital/feature-3.webp",
+        "/images/collections/digital/feature-4.webp"
+      ]
+    },
+    "faq": [
+      {
+        "q": "What is a digital podium?",
+        "a": "A digital podium is a professional presentation lectern featuring an integrated, audience-facing display. It allows presenters and event organizers to showcase branding, graphics, videos and other visual content directly from the podium."
+      },
+      {
+        "q": "Can I change the branding on my digital podium for different events?",
+        "a": "Yes. One of the key advantages of a digital podium is the ability to update visual content for different speakers, organizations and events without replacing physical signage."
+      },
+      {
+        "q": "Do you ship digital podiums internationally?",
+        "a": "Yes. Podium Pros supplies professional presentation solutions to organizations and event venues worldwide. Contact our team for shipping information and estimated delivery times."
+      }
+    ],
+    "extraSection": {
+      "type": "split",
+      "title": "Your Stage. Your Message.",
+      "text": "Create a personalized presentation experience that evolves with your event. From corporate identities and sponsor recognition to event graphics and speaker introductions, your digital podium becomes a powerful extension of your brand.",
+      "ask": "Ask A Podium Expert For Advice",
+      "button": {
+        "label": "Contact Our Team",
+        "href": "/contact-us/"
+      },
+      "image": "/images/collections/digital/split-your-stage-your-message.webp",
+      "imageAlt": "A speaker at a branded digital podium on stage"
+    }
+  },
+  "accessible": {
+    "route": "/accessible/",
+    "title": "Accessible Podium Collection",
+    "collectionName": "Accessible",
+    "intro": "Inclusive design, innovative functionality and refined craftsmanship that empower every presenter.",
+    "heroImage": "/images/collections/accessible/hero.webp",
+    "configuratorTileImage": "/images/collections/accessible/configurator-tile.webp",
+    "featureCards": [
+      {
+        "title": "Inclusive by Design",
+        "text": "Adjustable height accommodates seated and standing presenters, creating a more comfortable and inclusive speaking experience.",
+        "photo": "/images/collections/accessible/feature-1.webp"
+      },
+      {
+        "title": "Designed for Ease",
+        "text": "Lightweight yet durable construction allows for convenient mobility and seamless integration into different presentation spaces.",
+        "photo": "/images/collections/accessible/feature-2.webp"
+      },
+      {
+        "title": "Personalized to Your Vision",
+        "text": "Reflect your organization’s identity with custom branding, distinctive finishes and functional accessories.",
+        "photo": "/images/collections/accessible/feature-3.webp"
+      },
+      {
+        "title": "Stage-Ready on Arrival",
+        "text": "Delivered fully assembled and ready for immediate use, your podium can take the stage straight out of the box.",
+        "photo": "/images/collections/accessible/feature-4.webp"
+      }
+    ],
+    "productFilter": "function (p) { return p.accessible; }",
+    "spotlight": null,
+    "faq": [
+      {
+        "q": "What is an accessible podium?",
+        "a": "An accessible podium is a presentation lectern designed to accommodate speakers of varying heights and mobility needs, including wheelchair users. Adjustable height functionality helps create a more comfortable and inclusive speaking experience."
+      },
+      {
+        "q": "What is the height range of your accessible podium?",
+        "a": "Our aluminum motorized accessible podium features an adjustable height range of 27″ to 40″, accommodating both seated and standing presenters."
+      },
+      {
+        "q": "Are accessible podiums easy to move?",
+        "a": "Yes. Our accessible podiums feature lightweight, durable construction designed to simplify repositioning between stages, rooms and presentation spaces."
+      }
+    ],
+    "extraSection": [
+      {
+        "type": "heightAdjuster",
+        "title": "The Podium Adapts to You.",
+        "text": "At the touch of a button, the motorized speaking surface adjusts from 27″ to 40″, accommodating seated and standing presenters. Bluetooth-enabled height control offers additional flexibility, helping create a more comfortable and personalized presentation experience.",
+        "specs": [
+          {
+            "value": "27–40″",
+            "title": "Adjustable Height",
+            "text": "For seated and standing presenters."
+          },
+          {
+            "value": "40 × 24″",
+            "title": "Speaking Surface",
+            "text": "Generous space for presentation essentials."
+          },
+          {
+            "value": "[Bluetooth icon]",
+            "title": "Bluetooth Control",
+            "text": "Convenient app-enabled height adjustment."
+          }
+        ],
+        "interactive": "Podium diagram with a slider (27″–40″, starts at 34″) and Lower/Raise buttons; the top of the podium and the dimension line move with the value. Kasia’s reference: reference/designer-files/podium-height-interactive.html"
+      },
+      {
+        "type": "caseStudy",
+        "eyebrow": "Case Study",
+        "title": "Holland Bloorview Kids Rehabilitation Hospital – Toronto",
+        "video": "https://youtu.be/eUMsq09wKyw",
+        "thumbnail": "/images/collections/accessible/feature-1.webp",
+        "paragraphs": [
+          "Holland Bloorview Kids Rehabilitation Hospital – Toronto, made a sound investment with an Aluminum Motorized Accessible Lectern to equip their facility with a motorized height adjustable lectern, capable of accommodating wheelchair users and speakers of varying heights, providing inclusivity for everyone who is seeking to address the audience, along with providing accessibility to tech-integrated furniture to meet the presentation needs of various speakers.",
+          "This lectern was conveniently wired up with two XLR shock mount connectors for quick plug-and-play ability of up to two slim gooseneck microphones, along with a 12″ LED reading light, featuring a power switch.",
+          "Quick disconnect connectors and a conveniently placed power bar at the base of the lectern, provided easy access for AV technician set up. Two 2″ grommets provided easy cable passthrough for a neat and tidy configuration of surface placed accessories.",
+          "The Aluminum Accessible lectern is featured as a part of a very important awareness campaign, and an integral part of accessibility at Holland Bloorview Kids Rehabilitation Hospital.",
+          "Check out the #deareverybody hashtag to find out how you can be involved!"
+        ]
+      }
+    ]
+  },
+  "accessories": {
+    "route": "/accessories/",
+    "title": "Podium Accessories",
+    "collectionName": null,
+    "intro": "Enhance functionality, personalize your podium and perfect every presentation with our selection of professional accessories.",
+    "heroImage": "/images/collections/accessories/hero.webp",
+    "configuratorTileImage": "/images/collections/accessories/configurator-tile.webp",
+    "featureCards": null,
+    "productFilter": "accessory cards (PP.accessoryCards), filtered by tab",
+    "spotlight": {
+      "title": "The Details Make The Difference",
+      "text": "Explore how professional accessories, integrated technology and custom branding come together to create exceptional presentation spaces around the world.",
+      "photos": [
+        "/images/collections/accessories/spotlight-1.webp",
+        "/images/collections/accessories/spotlight-2.webp",
+        "/images/collections/accessories/spotlight-3.webp",
+        "/images/collections/accessories/spotlight-4.webp"
+      ]
+    },
+    "faq": [
+      {
+        "q": "Can I add accessories to my existing podium?",
+        "a": "Compatibility varies depending on your podium model and the accessory selected. Contact our team to discuss suitable options for your existing podium."
+      },
+      {
+        "q": "How can I protect my podium during transportation?",
+        "a": "Our road cases are designed to protect lecterns during transportation and storage, making them particularly useful for travelling events and AV production companies."
+      },
+      {
+        "q": "Can I order accessories with my new podium?",
+        "a": "Yes. Our team can help you select appropriate accessories and branding options when configuring your new podium."
+      }
+    ],
+    "accessoryTabs": [
+      {
+        "category": "Microphones",
+        "label": "Microphones & Audio",
+        "icon": "/images/collections/accessories/tab-microphones.webp"
+      },
+      {
+        "category": "Reading Lights",
+        "label": "Reading Lights",
+        "icon": "/images/collections/accessories/tab-reading-lights.webp"
+      },
+      {
+        "category": "Shrouds",
+        "label": "Shrouds & Protective Covers",
+        "icon": "/images/collections/accessories/tab-shrouds.webp"
+      },
+      {
+        "category": "Road Cases",
+        "label": "Road Cases",
+        "icon": "/images/collections/accessories/tab-road-cases.webp"
+      },
+      {
+        "category": "Signage",
+        "label": "Signage & Branding",
+        "icon": "/images/collections/accessories/tab-signage.webp"
+      }
+    ],
+    "extraSection": {
+      "type": "split (image left)",
+      "title": "Protect Your Investment.",
+      "text": "From busy convention centres to travelling events, keep your podium protected between presentations. Our road cases and protective covers help safeguard your equipment during transportation and storage, ensuring it’s ready for its next appearance.",
+      "button": {
+        "label": "Explore Protective Solutions",
+        "action": "selects the Road Cases tab and scrolls to the grid"
+      },
+      "image": "/images/collections/accessories/split-protect-your-investment.webp",
+      "imageAlt": "An acrylic lectern beside its road case"
+    }
+  },
+  "_landing": {
+    "route": "/products/",
+    "title": "Discover Our Podium Collections",
+    "tabs": [
+      {
+        "key": "aluminum",
+        "label": "Aluminum",
+        "icon": "/images/collections/tabs/aluminum.webp"
+      },
+      {
+        "key": "wood",
+        "label": "Wood",
+        "icon": "/images/collections/tabs/wood.webp"
+      },
+      {
+        "key": "acrylic",
+        "label": "Acrylic",
+        "icon": "/images/collections/tabs/acrylic.webp"
+      },
+      {
+        "key": "digital",
+        "label": "Digital",
+        "icon": "/images/collections/tabs/digital.webp"
+      },
+      {
+        "key": "accessible",
+        "label": "Accessible",
+        "icon": "/images/collections/tabs/accessible.webp"
+      },
+      {
+        "key": "accessories",
+        "label": "Accessories",
+        "icon": "/images/collections/tabs/accessories.webp"
+      }
+    ],
+    "faq": [
+      {
+        "q": "What are the benefits of an aluminum podium?",
+        "a": "Aluminum podiums combine contemporary design with durable, lightweight construction. They are ideal for conference centres, corporate environments, educational institutions and event venues where both appearance and functionality are important."
+      },
+      {
+        "q": "Can I customize my aluminum podium with a company logo?",
+        "a": "Yes. Podium Pros offers a variety of branding options, including dimensional acrylic logos, vinyl graphics and interchangeable signage, allowing you to create a podium that reflects your organization’s identity."
+      },
+      {
+        "q": "Are accessible aluminum podiums available?",
+        "a": "Yes. Our collection includes a motorized, height-adjustable aluminum podium designed to accommodate presenters with varying accessibility needs while maintaining a sophisticated, professional appearance."
+      }
+    ],
+    "heroImage": "/images/collections/landing/hero.webp",
+    "expertBanner": {
+      "note": "Re-uses the \"Ask a podium expert\" block from the Product Finder page",
+      "image": "/images/finder/ask-an-expert.webp"
+    }
+  },
+  "_sectionOrder": {
+    "standard": [
+      "hero (title + \"Design Your Own\" button)",
+      "intro line",
+      "4 feature cards (click to flip to photo)",
+      "\"Explore the {X} Collection\" product grid with configurator tile after the 4th card, \"Show All n\" after 10",
+      "extraSection",
+      "In The Spotlight photo carousel",
+      "Customer Testimonials (same as home)",
+      "FAQ (3 cards)"
+    ],
+    "accessories": [
+      "hero",
+      "intro",
+      "accessory-type tabs (toggle filter)",
+      "accessory grid + configurator tile",
+      "extraSection",
+      "spotlight (\"The Details Make The Difference\")",
+      "testimonials",
+      "FAQ"
+    ],
+    "accessible": [
+      "hero",
+      "intro",
+      "feature cards",
+      "product grid",
+      "height adjuster",
+      "case study",
+      "testimonials",
+      "FAQ  (no spotlight)"
+    ],
+    "landing (/products/)": [
+      "hero",
+      "6 collection tabs (switch the grid in place)",
+      "grid + configurator tile",
+      "\"View the {X} page\" button",
+      "FAQ (blue cards)",
+      "Ask a podium expert banner"
+    ]
+  }
+}
