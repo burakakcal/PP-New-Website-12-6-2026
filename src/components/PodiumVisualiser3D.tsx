@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { Box, Camera, Check, Download, Image as ImageIcon, Plus, RotateCcw } from 'lucide-react';
+import { Box, Camera, Check, ChevronLeft, ChevronRight, Download, Image as ImageIcon, Plus, RotateCcw } from 'lucide-react';
+import type { ProductRealPhoto } from '../lib/productPhotos';
 import {
   buildPodium3D,
   type ActiveAccessories3D,
@@ -53,6 +54,7 @@ interface PodiumVisualiser3DProps {
   sku: string;
   productName: string;
   productImageUrl: string;
+  productPhotos?: ProductRealPhoto[];
   materialCategory: 'aluminum' | 'wood' | 'acrylic';
   view: VisualiserView;
   onViewChange: (v: VisualiserView) => void;
@@ -169,6 +171,7 @@ export const PodiumVisualiser3D: React.FC<PodiumVisualiser3DProps> = ({
   sku,
   productName,
   productImageUrl,
+  productPhotos,
   materialCategory,
   view,
   onViewChange,
@@ -184,7 +187,20 @@ export const PodiumVisualiser3D: React.FC<PodiumVisualiser3DProps> = ({
 }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [stageMode, setStageMode] = useState<'3d' | 'photo'>('3d');
+  const [activePhotoIdx, setActivePhotoIdx] = useState(0);
   const [projectedPins, setProjectedPins] = useState<ProjectedPin[]>([]);
+
+  const galleryPhotos: ProductRealPhoto[] =
+    productPhotos && productPhotos.length > 0
+      ? productPhotos
+      : [{ url: productImageUrl, caption: `${productName} — Studio Photo`, kind: 'studio' }];
+
+  const safePhotoIdx = Math.min(activePhotoIdx, Math.max(0, galleryPhotos.length - 1));
+  const currentPhoto = galleryPhotos[safePhotoIdx] || galleryPhotos[0];
+
+  useEffect(() => {
+    setActivePhotoIdx(0);
+  }, [sku]);
 
   // Persistent Three.js runtime refs (stable across React prop updates)
   const runtimeRef = useRef<{
@@ -279,6 +295,10 @@ export const PodiumVisualiser3D: React.FC<PodiumVisualiser3DProps> = ({
     const rimLight = new THREE.DirectionalLight('#dbeafe', 0.72);
     rimLight.position.set(6.5, 6.5, 7.5);
     scene.add(rimLight);
+
+    const fillLight = new THREE.DirectionalLight('#f4f8ff', 0.48);
+    fillLight.position.set(5.2, 5.4, -6.2);
+    scene.add(fillLight);
 
     // Ground Contact Shadow Plane (prevents floating)
     const shadowPlane = createContactShadowPlane();
@@ -605,7 +625,7 @@ export const PodiumVisualiser3D: React.FC<PodiumVisualiser3DProps> = ({
                 }`}
               >
                 <ImageIcon className="w-3.5 h-3.5" />
-                Photo
+                Real Photos ({galleryPhotos.length})
               </button>
             </div>
 
@@ -634,7 +654,7 @@ export const PodiumVisualiser3D: React.FC<PodiumVisualiser3DProps> = ({
         </div>
 
         {/* Viewport Container (Isolated WebGL Mount) */}
-        <div className="relative h-[460px] sm:h-[540px] w-full bg-[#F3F6FA] select-none">
+        <div className="relative h-[460px] sm:h-[520px] w-full bg-[#F3F6FA] select-none">
           {/* Dedicated Empty Ref Container for WebGLRenderer */}
           <div
             ref={mountRef}
@@ -643,14 +663,57 @@ export const PodiumVisualiser3D: React.FC<PodiumVisualiser3DProps> = ({
             }`}
           />
 
-          {/* Authentic Studio Photo Mode */}
-          {stageMode === 'photo' && (
-            <div className="absolute inset-0 z-10 bg-[#FDFDFE] flex items-center justify-center p-8">
-              <img
-                src={productImageUrl}
-                alt={productName}
-                className="max-h-full max-w-full object-contain mix-blend-multiply"
-              />
+          {/* Authentic Real Studio & Venue Photo Gallery Viewer */}
+          {stageMode === 'photo' && currentPhoto && (
+            <div className="absolute inset-0 z-10 bg-[#FDFDFE] flex flex-col items-center justify-center p-6 sm:p-8">
+              <div className="relative w-full h-full flex items-center justify-center">
+                <img
+                  src={currentPhoto.url}
+                  alt={currentPhoto.caption}
+                  className={
+                    currentPhoto.kind === 'venue'
+                      ? 'max-h-full max-w-full rounded-xl object-contain shadow-sm'
+                      : 'max-h-full max-w-full object-contain mix-blend-multiply'
+                  }
+                />
+
+                {galleryPhotos.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      aria-label="Previous real photo"
+                      onClick={() =>
+                        setActivePhotoIdx((i) => (i - 1 + galleryPhotos.length) % galleryPhotos.length)
+                      }
+                      className="absolute left-0 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 border border-[#D8E0EA] text-[#10112A] hover:border-[#136EB4] hover:text-[#136EB4] shadow-sm flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                      <ChevronLeft className="w-5 h-5" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="Next real photo"
+                      onClick={() => setActivePhotoIdx((i) => (i + 1) % galleryPhotos.length)}
+                      className="absolute right-0 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 border border-[#D8E0EA] text-[#10112A] hover:border-[#136EB4] hover:text-[#136EB4] shadow-sm flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                      <ChevronRight className="w-5 h-5" />
+                    </button>
+                  </>
+                )}
+              </div>
+
+              <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
+                <span className="px-3 py-1 rounded-md bg-white/95 border border-[#D8E0EA] text-xs font-semibold text-[#10112A] shadow-sm truncate">
+                  {currentPhoto.caption} ({safePhotoIdx + 1}/{galleryPhotos.length})
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setStageMode('3d')}
+                  className="pointer-events-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#10112A] text-white text-xs font-semibold hover:bg-[#136EB4] transition-colors shadow-sm cursor-pointer shrink-0"
+                >
+                  <Box className="w-3.5 h-3.5" />
+                  Back to 3D Live
+                </button>
+              </div>
             </div>
           )}
 
@@ -719,6 +782,66 @@ export const PodiumVisualiser3D: React.FC<PodiumVisualiser3DProps> = ({
               {v} View
             </button>
           ))}
+        </div>
+
+        {/* Always-Visible Real Product Photography Strip (Click Any Photo for Full Studio View) */}
+        <div className="px-4 py-3 bg-[#F8F9FA] border-t border-[#D8E0EA]">
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#10112A]/75 flex items-center gap-1.5">
+              <ImageIcon className="w-3.5 h-3.5 text-[#136EB4]" />
+              Real Product Photography ({galleryPhotos.length})
+            </span>
+            <span className="text-[11px] text-[#10112A]/60">
+              {stageMode === 'photo' ? 'Viewing real studio photo' : 'Click any photo to inspect'}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2.5 overflow-x-auto pb-0.5">
+            {/* Quick 3D Live Thumbnail Tile */}
+            <button
+              type="button"
+              onClick={() => setStageMode('3d')}
+              className={`shrink-0 w-16 h-16 rounded-lg border flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
+                stageMode === '3d'
+                  ? 'bg-[#10112A] text-white border-[#10112A] ring-2 ring-[#136EB4]/40'
+                  : 'bg-white text-[#10112A] border-[#D8E0EA] hover:border-[#2490E3]'
+              }`}
+              title="Switch to Interactive 3D Visualiser"
+            >
+              <Box className="w-4 h-4" />
+              <span className="text-[10px] font-bold leading-none">3D Live</span>
+            </button>
+
+            {galleryPhotos.map((photo, idx) => {
+              const isSelected = stageMode === 'photo' && safePhotoIdx === idx;
+              return (
+                <button
+                  key={`${photo.url}-${idx}`}
+                  type="button"
+                  onClick={() => {
+                    setActivePhotoIdx(idx);
+                    setStageMode('photo');
+                  }}
+                  title={photo.caption}
+                  className={`relative shrink-0 w-16 h-16 rounded-lg bg-white border overflow-hidden p-1 transition-all cursor-pointer ${
+                    isSelected
+                      ? 'border-[#136EB4] ring-2 ring-[#136EB4]'
+                      : 'border-[#D8E0EA] hover:border-[#2490E3]'
+                  }`}
+                >
+                  <img
+                    src={photo.url}
+                    alt={photo.caption}
+                    className={
+                      photo.kind === 'venue'
+                        ? 'w-full h-full object-cover rounded'
+                        : 'w-full h-full object-contain'
+                    }
+                  />
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
     </div>

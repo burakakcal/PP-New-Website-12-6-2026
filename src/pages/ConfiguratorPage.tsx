@@ -20,6 +20,12 @@ import {
   convertPrice,
   formatMoney,
 } from '../lib/catalog';
+import {
+  BRANDING_STYLE_PHOTOS,
+  getAccessoryPhotoUrl,
+  getPrimaryProductPhoto,
+  getProductRealPhotos,
+} from '../lib/productPhotos';
 import { useApp } from '../lib/store';
 import { Link } from '../components/Link';
 import {
@@ -298,12 +304,6 @@ function mapAccessoryToHotspot(entry: MatrixEntry, index: number): VisualHotspot
   };
 }
 
-function getFallbackSilhouette(material: string): string {
-  if (material === 'wood') return '/images/home/categories/wood.webp';
-  if (material === 'acrylic') return '/images/products/pf-acrylic-1.webp';
-  return '/images/products/prod-vh1.webp';
-}
-
 const STEPS = [
   '1. Product & Specs',
   '2. Panel & Finishes',
@@ -522,7 +522,8 @@ export const ConfiguratorPage: React.FC = () => {
     });
   };
 
-  const baseImgUrl = product.image?.url || getFallbackSilhouette(product.material);
+  const baseImgUrl = getPrimaryProductPhoto(product);
+  const realPhotos = useMemo(() => getProductRealPhotos(product), [product]);
 
   return (
     <div style={{ paddingTop: 'var(--pp-header-h)' }}>
@@ -575,6 +576,7 @@ export const ConfiguratorPage: React.FC = () => {
               sku={product.sku}
               productName={product.name}
               productImageUrl={baseImgUrl}
+              productPhotos={realPhotos}
               materialCategory={
                 product.material === 'wood'
                   ? 'wood'
@@ -704,9 +706,9 @@ export const ConfiguratorPage: React.FC = () => {
                       >
                         <div className="w-14 h-14 rounded-lg bg-[#FDFDFE] flex items-center justify-center p-1 shrink-0 border border-[#D8E0EA]/50">
                           <img
-                            src={m.image?.url || getFallbackSilhouette(m.material)}
+                            src={getPrimaryProductPhoto(m)}
                             alt={m.name}
-                            className="max-h-full w-auto object-contain"
+                            className="max-h-full max-w-full w-auto object-contain"
                           />
                         </div>
                         <div className="min-w-0">
@@ -871,6 +873,7 @@ export const ConfiguratorPage: React.FC = () => {
                   <h3 className="text-sm font-semibold text-[#10112A]">Branding Application Method</h3>
                   {BRANDING_STYLES.map((st) => {
                     const active = brandingStyle === st.id;
+                    const photo = BRANDING_STYLE_PHOTOS[st.id];
                     return (
                       <button
                         key={st.id}
@@ -879,17 +882,28 @@ export const ConfiguratorPage: React.FC = () => {
                           setBrandingStyle(st.id);
                           setView('front');
                         }}
-                        className={`w-full text-left p-3.5 rounded-xl transition-all cursor-pointer flex items-start justify-between gap-3 ${
+                        className={`w-full text-left p-3.5 rounded-xl transition-all cursor-pointer flex items-center justify-between gap-3 ${
                           active
                             ? 'bg-[#F8F9FA] ring-2 ring-[#136EB4]'
                             : 'bg-[#F8F9FA]/80 border border-[#D8E0EA] hover:border-[#2490E3]'
                         }`}
                       >
-                        <div>
-                          <p className="text-sm font-semibold text-[#10112A]">{st.label}</p>
-                          <p className="text-xs text-[#10112A]/70 mt-0.5 leading-snug">{st.desc}</p>
+                        <div className="flex items-center gap-3 min-w-0">
+                          {photo && (
+                            <div className="w-14 h-14 rounded-lg bg-white border border-[#D8E0EA]/70 overflow-hidden shrink-0 flex items-center justify-center p-0.5">
+                              <img
+                                src={photo.url}
+                                alt={photo.alt}
+                                className="w-full h-full object-cover rounded"
+                              />
+                            </div>
+                          )}
+                          <div className="min-w-0">
+                            <p className="text-sm font-semibold text-[#10112A]">{st.label}</p>
+                            <p className="text-xs text-[#10112A]/70 mt-0.5 leading-snug">{st.desc}</p>
+                          </div>
                         </div>
-                        <span className="text-xs font-semibold text-[#136EB4] tabular-nums shrink-0 mt-0.5">
+                        <span className="text-xs font-semibold text-[#136EB4] tabular-nums shrink-0">
                           +{formatMoney(convertPrice(st.priceCad, currency), currency)}
                         </span>
                       </button>
@@ -989,19 +1003,36 @@ export const ConfiguratorPage: React.FC = () => {
                 </div>
 
                 {focusedHotspot && (
-                  <div className="p-4 rounded-xl bg-[#DCE8F3] text-[#10112A]">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-xs font-semibold text-[#136EB4]">
-                        Active Hotspot · {focusedHotspot.view.toUpperCase()} VIEW
-                      </p>
-                      {focusedHotspot.optionSku && (
-                        <span className="text-[11px] font-mono text-[#10112A]/65">
-                          {focusedHotspot.optionSku}
-                        </span>
-                      )}
+                  <div className="p-4 rounded-xl bg-[#DCE8F3] text-[#10112A] flex items-center gap-3.5">
+                    {(() => {
+                      const focusPhoto = getAccessoryPhotoUrl(
+                        focusedHotspot.optionName,
+                        focusedHotspot.optionSku
+                      );
+                      return focusPhoto ? (
+                        <div className="w-14 h-14 rounded-lg bg-white border border-[#D8E0EA] p-1 flex items-center justify-center shrink-0">
+                          <img
+                            src={focusPhoto}
+                            alt={focusedHotspot.optionName}
+                            className="max-h-full max-w-full object-contain"
+                          />
+                        </div>
+                      ) : null;
+                    })()}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-xs font-semibold text-[#136EB4]">
+                          Active Hotspot · {focusedHotspot.view.toUpperCase()} VIEW
+                        </p>
+                        {focusedHotspot.optionSku && (
+                          <span className="text-[11px] font-mono text-[#10112A]/65">
+                            {focusedHotspot.optionSku}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-sm font-semibold mt-0.5">{focusedHotspot.optionName}</p>
+                      <p className="text-xs text-[#10112A]/80 mt-1">{focusedHotspot.detail}</p>
                     </div>
-                    <p className="text-sm font-semibold mt-0.5">{focusedHotspot.optionName}</p>
-                    <p className="text-xs text-[#10112A]/80 mt-1">{focusedHotspot.detail}</p>
                   </div>
                 )}
 
@@ -1014,12 +1045,13 @@ export const ConfiguratorPage: React.FC = () => {
                   <div className="space-y-2 max-h-[380px] overflow-y-auto pr-1">
                     {hotspots.map((hs) => {
                       const active = hs.included || selectedAccIds.includes(hs.id);
+                      const accPhoto = getAccessoryPhotoUrl(hs.optionName, hs.optionSku);
                       return (
                         <button
                           key={hs.id}
                           type="button"
                           onClick={() => toggleHotspot(hs)}
-                          className={`w-full flex items-center justify-between gap-3 p-3.5 rounded-xl text-left transition-all cursor-pointer ${
+                          className={`w-full flex items-center justify-between gap-3 p-3 rounded-xl text-left transition-all cursor-pointer ${
                             active
                               ? 'bg-[#F8F9FA] ring-2 ring-[#136EB4]'
                               : 'bg-[#F8F9FA]/80 border border-[#D8E0EA] hover:border-[#2490E3]'
@@ -1035,6 +1067,15 @@ export const ConfiguratorPage: React.FC = () => {
                             >
                               {active && <Check className="w-3.5 h-3.5" />}
                             </span>
+                            {accPhoto && (
+                              <div className="w-11 h-11 rounded-lg bg-white border border-[#D8E0EA]/80 p-1 flex items-center justify-center shrink-0">
+                                <img
+                                  src={accPhoto}
+                                  alt={hs.shortLabel}
+                                  className="max-h-full max-w-full object-contain"
+                                />
+                              </div>
+                            )}
                             <div className="min-w-0">
                               <p className="text-sm font-medium text-[#10112A] leading-snug">
                                 {hs.shortLabel}
