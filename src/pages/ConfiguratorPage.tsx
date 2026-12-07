@@ -418,7 +418,7 @@ function mapAccessoryToHotspot(entry: MatrixEntry, index: number): VisualHotspot
 
 const STEPS = [
   { short: 'Model', full: 'Choose Your Podium' },
-  { short: 'Finish', full: 'Finish & Panel' },
+  { short: 'Finishes', full: 'Finishes & Panel' },
   { short: 'Logo', full: 'Logo & Branding' },
   { short: 'Accessories', full: 'Accessories' },
   { short: 'Quote', full: 'Review & Quote' },
