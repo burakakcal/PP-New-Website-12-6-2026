@@ -156,7 +156,6 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
 }) => {
   const data = COLLECTIONS[collectionKey];
   const [selectedAccCat, setSelectedAccCat] = useState<string | null>(initialAccessoryTab);
-  const [activeWoodIdx, setActiveWoodIdx] = useState(0);
   const gridRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -303,53 +302,41 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
 
       {collectionKey === 'wood' && !Array.isArray(data.extraSection) && data.extraSection && (
         <section className="pp-inset py-[clamp(44px,5vw,88px)]">
-          <div className="w-full lg:w-3/4 mb-10">
+          <div className="w-full lg:w-[92%] mb-8">
             <h2 className="text-pp-45 font-semibold text-[#10112A] pp-balance">
               {data.extraSection.title}
             </h2>
-            <p className="mt-4 text-pp-20 font-medium text-[#136EB4] leading-relaxed">
+            <p className="mt-4 text-pp-20 font-medium text-[#136EB4] leading-[1.45]">
               {data.extraSection.text}
             </p>
           </div>
 
-          <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-3 sm:gap-4">
-            {WOOD_FINISHES.map((sw, idx) => {
-              const selected = idx === activeWoodIdx;
-              return (
-                <button
-                  key={sw.name}
-                  type="button"
-                  onClick={() => setActiveWoodIdx(idx)}
-                  className={`w-full text-center group cursor-pointer rounded-2xl p-2 transition-all ${
-                    selected ? 'bg-[#DCE8F3]/75 ring-2 ring-[#136EB4]' : 'hover:bg-[#EEF2F6]'
-                  }`}
-                >
-                  <div className="aspect-square rounded-xl overflow-hidden bg-[#EEF2F6]">
-                    <img
-                      src={sw.img}
-                      alt={`${sw.name} ${sw.code}`}
-                      loading="lazy"
-                      className="w-full h-full object-cover object-bottom scale-[1.45] origin-bottom group-hover:scale-[1.52] transition-transform duration-300"
-                    />
-                  </div>
-                  <p className="mt-2.5 text-xs sm:text-sm font-semibold text-[#10112A] leading-tight">
+          <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-2 sm:gap-2.5">
+            {WOOD_FINISHES.map((sw) => (
+              <div
+                key={sw.name}
+                className="group relative aspect-square rounded-[clamp(12px,1vw,18px)] overflow-hidden bg-[#EEF2F6]"
+              >
+                <img
+                  src={sw.img}
+                  alt={sw.code ? `${sw.name} ${sw.code}` : sw.name}
+                  loading="lazy"
+                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent pointer-events-none" />
+                <div className="absolute inset-x-1.5 bottom-[14%] flex flex-col items-center text-center min-h-[2.7em] justify-start pointer-events-none">
+                  <span className="text-[clamp(10.5px,0.76vw,14px)] font-medium text-white leading-[1.3] drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]">
                     {sw.name}
-                  </p>
+                  </span>
                   {sw.code && (
-                    <p className="text-xs font-medium text-[#136EB4] mt-0.5">{sw.code}</p>
+                    <span className="text-[clamp(10.5px,0.76vw,14px)] font-medium text-white/95 leading-[1.3] drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]">
+                      {sw.code}
+                    </span>
                   )}
-                </button>
-              );
-            })}
+                </div>
+              </div>
+            ))}
           </div>
-          <p className="mt-4 text-sm text-[#10112A]/70">
-            Selected stain preview:{' '}
-            <strong className="text-[#136EB4]">
-              {WOOD_FINISHES[activeWoodIdx].name}{' '}
-              {WOOD_FINISHES[activeWoodIdx].code && `(${WOOD_FINISHES[activeWoodIdx].code})`}
-            </strong>{' '}
-            — available across our custom hardwood lectern collection.
-          </p>
         </section>
       )}
 
