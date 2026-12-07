@@ -108,6 +108,7 @@ export interface BuiltPodium3D {
   archetype: PodiumArchetype;
   anchors: AnchorPoints3D;
   height: number;
+  updateLogoTransform: (logoScale: number, logoOffsetY: number) => void;
   dispose: () => void;
 }
 
@@ -640,6 +641,7 @@ export function buildPodium3D(
   const group = new THREE.Group();
   const disposables: Array<{ dispose: () => void }> = [];
   const cancelCallbacks: Array<() => void> = [];
+  const logoTransformUpdaters: Array<(scale: number, offsetY: number) => void> = [];
 
   const archetype = resolveArchetype(input.sku, input.materialCategory);
   const isSilverExt = input.extrusionId === 'silver';
@@ -1740,7 +1742,7 @@ export function buildPodium3D(
       screenPlane.rotation.y = Math.PI;
       lecternRoot.add(screenPlane);
 
-      const cancelDigital = buildDigitalScreenTexture(
+      const digitalCtrl = buildDigitalScreenTexture(
         input.productName,
         input.logoDataUrl,
         input.maxAnisotropy,
@@ -1756,7 +1758,10 @@ export function buildPodium3D(
         input.logoScale ?? 1,
         input.logoOffsetY ?? 0
       );
-      cancelCallbacks.push(cancelDigital);
+      cancelCallbacks.push(digitalCtrl.cancel);
+      logoTransformUpdaters.push((s, oy) => {
+        digitalCtrl.updateTransform(s, oy);
+      });
       brandZ = bezelZ - 0.06;
     }
 
@@ -2337,7 +2342,7 @@ export function buildPodium3D(
       screenPlane.rotation.y = Math.PI;
       lecternRoot.add(screenPlane);
 
-      const cancelDigital = buildDigitalScreenTexture(
+      const digitalCtrl = buildDigitalScreenTexture(
         input.productName,
         input.logoDataUrl,
         input.maxAnisotropy,
@@ -2353,7 +2358,10 @@ export function buildPodium3D(
         input.logoScale ?? 1,
         input.logoOffsetY ?? 0
       );
-      cancelCallbacks.push(cancelDigital);
+      cancelCallbacks.push(digitalCtrl.cancel);
+      logoTransformUpdaters.push((s, oy) => {
+        digitalCtrl.updateTransform(s, oy);
+      });
     }
   }
 
@@ -2571,12 +2579,11 @@ export function buildPodium3D(
   }
 
   // =========================================================================
-  // 5. 3D SIGNAGE / BRANDING SYSTEM
+  // 5. 3D SIGNAGE / BRANDING SYSTEM (In-Place Zero-Flicker Resize & Vertical Shift)
   // =========================================================================
-  const userLogoScale = THREE.MathUtils.clamp(input.logoScale ?? 1, 0.55, 1.45);
-  const userLogoOffsetY = THREE.MathUtils.clamp(input.logoOffsetY ?? 0, -1, 1);
+  let liveLogoScale = THREE.MathUtils.clamp(input.logoScale ?? 1, 0.55, 1.45);
+  let liveLogoOffsetY = THREE.MathUtils.clamp(input.logoOffsetY ?? 0, -1, 1);
   const maxVerticalTravel = Math.min(0.68, fullPanelH * 0.24);
-  const verticalShiftY = userLogoOffsetY * maxVerticalTravel;
 
   const brandingGroup = new THREE.Group();
   brandingGroup.position.set(0, brandY, brandZ);
@@ -2588,9 +2595,12 @@ export function buildPodium3D(
     const plaqueW = Math.min(2.0, brandMaxW + 0.22);
     const plaqueH = Math.min(1.18, brandMaxH);
     const hasBuiltInCsPlaque = archetype === 'cs1' || archetype === 'cs2';
-    const plaqueShiftY = !hasBuiltInCsPlaque && (style === 'vinyl-magnetic' || style === 'vinyl-acrylic')
-      ? verticalShiftY * 0.82
-      : 0;
+    const isMovablePlaque =
+      !hasBuiltInCsPlaque && (style === 'vinyl-magnetic' || style === 'vinyl-acrylic');
+
+    const plaqueMoveGroup = new THREE.Group();
+    plaqueMoveGroup.position.y = isMovablePlaque ? liveLogoOffsetY * maxVerticalTravel * 0.82 : 0;
+    brandingGroup.add(plaqueMoveGroup);
 
     if (style === 'vinyl-magnetic' && !hasBuiltInCsPlaque) {
       const magMat = new THREE.MeshStandardMaterial({
@@ -2600,21 +2610,21 @@ export function buildPodium3D(
       });
       disposables.push(magMat);
       const plate = new THREE.Mesh(new THREE.BoxGeometry(plaqueW, plaqueH, 0.025), magMat);
-      plate.position.set(0, plaqueShiftY, 0.018);
+      plate.position.set(0, 0, 0.018);
       plate.castShadow = true;
       plate.receiveShadow = true;
-      brandingGroup.add(plate);
+      plaqueMoveGroup.add(plate);
     } else if (style === 'vinyl-acrylic' && !hasBuiltInCsPlaque) {
       const plaqueGeo = new THREE.BoxGeometry(plaqueW, plaqueH, 0.036);
       disposables.push(plaqueGeo);
       const plaque = new THREE.Mesh(plaqueGeo, mats.clearAcrylic);
-      plaque.position.set(0, plaqueShiftY, 0.055);
+      plaque.position.set(0, 0, 0.055);
       plaque.renderOrder = 3;
-      brandingGroup.add(plaque);
+      plaqueMoveGroup.add(plaque);
 
       const plaqueEdges = createAcrylicEdgeLines(plaqueGeo, '#ffffff');
       plaqueEdges.position.copy(plaque.position);
-      brandingGroup.add(plaqueEdges);
+      plaqueMoveGroup.add(plaqueEdges);
 
       const standoffGeo = new THREE.CylinderGeometry(0.038, 0.038, 0.09, 18);
       disposables.push(standoffGeo);
@@ -2624,9 +2634,9 @@ export function buildPodium3D(
         for (const oy of [-sy, sy]) {
           const pin = new THREE.Mesh(standoffGeo, mats.chrome);
           pin.rotation.x = Math.PI / 2;
-          pin.position.set(ox, oy + plaqueShiftY, 0.045);
+          pin.position.set(ox, oy, 0.045);
           pin.castShadow = true;
-          brandingGroup.add(pin);
+          plaqueMoveGroup.add(pin);
         }
       }
     } else if (style === 'vinyl-panel' && !hasBuiltInCsPlaque) {
@@ -2643,6 +2653,39 @@ export function buildPodium3D(
       wrapMesh.position.set(0, wheelY + bodyH * 0.5 - brandY, 0.015);
       brandingGroup.add(wrapMesh);
     }
+
+    let logoMeshGroup: THREE.Group | null = null;
+    let baseLw = 0;
+    let baseLh = 0;
+
+    const boundW = isMovablePlaque ? plaqueW * 0.9 : fullPanelW * 0.88;
+    const boundH = isMovablePlaque ? plaqueH * 0.88 : fullPanelH * 0.65;
+
+    const applyPhysicalLogoTransform = (nextScale: number, nextOffsetY: number) => {
+      liveLogoScale = THREE.MathUtils.clamp(nextScale, 0.55, 1.45);
+      liveLogoOffsetY = THREE.MathUtils.clamp(nextOffsetY, -1, 1);
+
+      const shiftY = liveLogoOffsetY * maxVerticalTravel;
+      const plaqueShiftY = isMovablePlaque ? shiftY * 0.82 : 0;
+      plaqueMoveGroup.position.y = plaqueShiftY;
+
+      if (!logoMeshGroup || baseLw <= 0 || baseLh <= 0) return;
+
+      const maxScaleW = boundW / baseLw;
+      const maxScaleH = boundH / baseLh;
+      const effScale = Math.min(liveLogoScale, maxScaleW, maxScaleH);
+      logoMeshGroup.scale.set(effScale, effScale, 1);
+
+      const scaledH = baseLh * effScale;
+      const logoY = hasBuiltInCsPlaque
+        ? liveLogoOffsetY * Math.max(0.06, (plaqueH - scaledH) * 0.42)
+        : isMovablePlaque
+          ? plaqueShiftY
+          : shiftY;
+      logoMeshGroup.position.y = logoY;
+    };
+
+    logoTransformUpdaters.push(applyPhysicalLogoTransform);
 
     if (input.logoDataUrl) {
       const zOffset = hasBuiltInCsPlaque
@@ -2678,44 +2721,18 @@ export function buildPodium3D(
             style === 'vinyl-panel' && !hasBuiltInCsPlaque ? fullPanelW * 0.78 : plaqueW * 0.76;
           const baseMaxH =
             style === 'vinyl-panel' && !hasBuiltInCsPlaque ? fullPanelH * 0.34 : plaqueH * 0.72;
-          let lw = baseMaxW;
-          let lh = lw / aspect;
-          if (lh > baseMaxH) {
-            lh = baseMaxH;
-            lw = lh * aspect;
+          baseLw = baseMaxW;
+          baseLh = baseLw / aspect;
+          if (baseLh > baseMaxH) {
+            baseLh = baseMaxH;
+            baseLw = baseLh * aspect;
           }
 
-          // Apply user resize slider while keeping logo safely inside the lectern front panel bounds
-          const boundW =
-            !hasBuiltInCsPlaque && (style === 'vinyl-magnetic' || style === 'vinyl-acrylic')
-              ? plaqueW * 0.9
-              : fullPanelW * 0.88;
-          const boundH =
-            !hasBuiltInCsPlaque && (style === 'vinyl-magnetic' || style === 'vinyl-acrylic')
-              ? plaqueH * 0.88
-              : fullPanelH * 0.65;
-          lw = lw * userLogoScale;
-          lh = lh * userLogoScale;
-          if (lw > boundW) {
-            const k = boundW / lw;
-            lw *= k;
-            lh *= k;
-          }
-          if (lh > boundH) {
-            const k = boundH / lh;
-            lw *= k;
-            lh *= k;
-          }
-
-          // Vertical placement shift (inside built-in CS plaque or across full front panel)
-          const logoY = hasBuiltInCsPlaque
-            ? userLogoOffsetY * Math.max(0.06, (plaqueH - lh) * 0.42)
-            : style === 'vinyl-magnetic' || style === 'vinyl-acrylic'
-              ? plaqueShiftY
-              : verticalShiftY;
-
-          const planeGeo = new THREE.PlaneGeometry(lw, lh);
+          const planeGeo = new THREE.PlaneGeometry(baseLw, baseLh);
           disposables.push(planeGeo);
+
+          logoMeshGroup = new THREE.Group();
+          brandingGroup.add(logoMeshGroup);
 
           if (style === 'dimensional') {
             const shadowMat = new THREE.MeshBasicMaterial({
@@ -2728,8 +2745,8 @@ export function buildPodium3D(
             });
             disposables.push(shadowMat);
             const shadowPlane = new THREE.Mesh(planeGeo, shadowMat);
-            shadowPlane.position.set(0.025, logoY - 0.028, zOffset - 0.032);
-            brandingGroup.add(shadowPlane);
+            shadowPlane.position.set(0.025, -0.028, zOffset - 0.032);
+            logoMeshGroup.add(shadowPlane);
 
             const extrudeMat = new THREE.MeshStandardMaterial({
               color: '#334155',
@@ -2742,8 +2759,8 @@ export function buildPodium3D(
             disposables.push(extrudeMat);
             for (let step = 1; step <= 3; step++) {
               const layer = new THREE.Mesh(planeGeo, extrudeMat);
-              layer.position.set(0, logoY, zOffset - step * 0.008);
-              brandingGroup.add(layer);
+              layer.position.set(0, 0, zOffset - step * 0.008);
+              logoMeshGroup.add(layer);
             }
           }
 
@@ -2768,10 +2785,12 @@ export function buildPodium3D(
           disposables.push(faceMat);
 
           const logoPlane = new THREE.Mesh(planeGeo, faceMat);
-          logoPlane.position.set(0, logoY, zOffset);
+          logoPlane.position.set(0, 0, zOffset);
           logoPlane.renderOrder = 4;
-          brandingGroup.add(logoPlane);
+          logoMeshGroup.add(logoPlane);
 
+          // Apply latest scale & vertical offset immediately on load
+          applyPhysicalLogoTransform(liveLogoScale, liveLogoOffsetY);
           input.onAsyncTextureReady();
         }
       );
@@ -2796,6 +2815,9 @@ export function buildPodium3D(
     archetype,
     anchors,
     height: topBaseY + 0.3,
+    updateLogoTransform(nextScale: number, nextOffsetY: number) {
+      logoTransformUpdaters.forEach((fn) => fn(nextScale, nextOffsetY));
+    },
     dispose() {
       cancelCallbacks.forEach((fn) => fn());
       disposables.forEach((d) => d.dispose());

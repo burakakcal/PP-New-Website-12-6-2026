@@ -740,6 +740,11 @@ export function buildLogoCanvasTexture(
  * Generates an illuminated 4K vertical digital display canvas for Digital Display podiums
  * (CS2 Digital / H2W Digital), automatically featuring the uploaded client logo if provided.
  */
+export interface DigitalScreenController {
+  cancel: () => void;
+  updateTransform: (logoScale: number, logoOffsetY: number) => void;
+}
+
 export function buildDigitalScreenTexture(
   productName: string,
   logoUrl: string | null,
@@ -747,8 +752,14 @@ export function buildDigitalScreenTexture(
   onReady: (texture: THREE.CanvasTexture) => void,
   logoScale = 1,
   logoOffsetY = 0
-): () => void {
+): DigitalScreenController {
   let cancelled = false;
+  let currentScale = logoScale;
+  let currentOffsetY = logoOffsetY;
+  let loadedLogoImg: HTMLImageElement | undefined;
+  let texture: THREE.CanvasTexture | null = null;
+  let readyFired = false;
+
   const w = 640;
   const h = 1024;
   const canvas = document.createElement('canvas');
@@ -783,8 +794,8 @@ export function buildDigitalScreenTexture(
 
     if (logoImg) {
       // Render white frosted badge & centered logo with live size & vertical height adjustments
-      const clampedScale = Math.max(0.55, Math.min(1.45, logoScale));
-      const clampedOffset = Math.max(-1, Math.min(1, logoOffsetY));
+      const clampedScale = Math.max(0.55, Math.min(1.45, currentScale));
+      const clampedOffset = Math.max(-1, Math.min(1, currentOffsetY));
       const boxW = Math.min(w * 0.88, w * 0.74 * Math.min(1.15, 0.85 + clampedScale * 0.22));
       const boxH = Math.min(h * 0.46, h * 0.34 * Math.min(1.22, 0.8 + clampedScale * 0.26));
       const bx = (w - boxW) / 2;
@@ -830,24 +841,41 @@ export function buildDigitalScreenTexture(
     ctx.font = '500 18px Montserrat, sans-serif';
     ctx.fillText('HDMI / USB-C PLUG & PLAY SIGNAGE', w / 2, h - 92);
 
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.anisotropy = maxAnisotropy;
+    if (!texture) {
+      texture = new THREE.CanvasTexture(canvas);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = maxAnisotropy;
+    }
     texture.needsUpdate = true;
-    onReady(texture);
+    if (!readyFired) {
+      readyFired = true;
+      onReady(texture);
+    }
   };
 
   if (logoUrl) {
     const img = new Image();
     img.crossOrigin = 'anonymous';
-    img.onload = () => drawBase(img);
+    img.onload = () => {
+      loadedLogoImg = img;
+      drawBase(img);
+    };
     img.onerror = () => drawBase();
     img.src = logoUrl;
   } else {
     drawBase();
   }
 
-  return () => {
-    cancelled = true;
+  return {
+    cancel: () => {
+      cancelled = true;
+    },
+    updateTransform: (nextScale: number, nextOffsetY: number) => {
+      currentScale = nextScale;
+      currentOffsetY = nextOffsetY;
+      if (loadedLogoImg && !cancelled) {
+        drawBase(loadedLogoImg);
+      }
+    },
   };
 }

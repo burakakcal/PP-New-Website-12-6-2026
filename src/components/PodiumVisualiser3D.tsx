@@ -243,12 +243,19 @@ export const PodiumVisualiser3D: React.FC<PodiumVisualiser3DProps> = ({
     isSoftwareGl: boolean;
     podiumHolder: THREE.Group;
     currentDispose: (() => void) | null;
+    updateLogoTransform: ((scale: number, offsetY: number) => void) | null;
     anchors: AnchorPoints3D | null;
     podiumHeight: number;
     animatingCamera: boolean;
     requestRender: () => void;
     projectHotspotsNow: () => void;
   } | null>(null);
+
+  // Keep latest logo slider values in refs so geometry rebuilds start with current values
+  const logoScaleRef = useRef(logoScale);
+  logoScaleRef.current = logoScale;
+  const logoOffsetYRef = useRef(logoOffsetY);
+  logoOffsetYRef.current = logoOffsetY;
 
   // Keep latest hotspot list in ref for projection without tearing down WebGL
   const hotspotsRef = useRef(hotspots);
@@ -497,6 +504,7 @@ export const PodiumVisualiser3D: React.FC<PodiumVisualiser3DProps> = ({
       isSoftwareGl,
       podiumHolder,
       currentDispose: null,
+      updateLogoTransform: null,
       anchors: null,
       podiumHeight: 5.0,
       animatingCamera: false,
@@ -551,8 +559,8 @@ export const PodiumVisualiser3D: React.FC<PodiumVisualiser3DProps> = ({
         extrusionId: extrusion.id,
         brandingStyle,
         logoDataUrl,
-        logoScale,
-        logoOffsetY,
+        logoScale: logoScaleRef.current,
+        logoOffsetY: logoOffsetYRef.current,
         accessories: activeAcc,
         maxAnisotropy: rt.renderer.capabilities.getMaxAnisotropy(),
         onAsyncTextureReady: () => rt.requestRender(),
@@ -562,6 +570,7 @@ export const PodiumVisualiser3D: React.FC<PodiumVisualiser3DProps> = ({
 
     rt.podiumHolder.add(built.group);
     rt.currentDispose = built.dispose;
+    rt.updateLogoTransform = built.updateLogoTransform;
     rt.anchors = built.anchors;
     rt.podiumHeight = built.height;
 
@@ -577,11 +586,17 @@ export const PodiumVisualiser3D: React.FC<PodiumVisualiser3DProps> = ({
     extrusion.id,
     brandingStyle,
     logoDataUrl,
-    logoScale,
-    logoOffsetY,
     hotspots,
     selectedAccessoryIds,
   ]);
+
+  // 2b. Fast zero-flicker in-place logo resize & vertical reposition (NO geometry teardown or image reload)
+  useEffect(() => {
+    const rt = runtimeRef.current;
+    if (!rt) return;
+    rt.updateLogoTransform?.(logoScale, logoOffsetY);
+    rt.requestRender();
+  }, [logoScale, logoOffsetY]);
 
   // 3. Smoothly damp camera when switching Front / Top / Back views
   useEffect(() => {
