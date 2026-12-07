@@ -17,6 +17,32 @@ import {
   UspRow,
 } from '../components/Sections';
 
+function getCollectionConfigureHref(key: string): string {
+  if (
+    key === 'aluminum' ||
+    key === 'wood' ||
+    key === 'acrylic' ||
+    key === 'digital' ||
+    key === 'accessible'
+  ) {
+    return `/configure/?category=${key}`;
+  }
+  if (key === 'accessories') {
+    return '/configure/?step=accessories';
+  }
+  if (
+    key === 'cs-line' ||
+    key === 'h2-line' ||
+    key === 'vh-line' ||
+    key === 'height-adjustable' ||
+    key === 'media-ready' ||
+    key === 'water-table'
+  ) {
+    return '/configure/?category=aluminum';
+  }
+  return '/configure/';
+}
+
 /* ================= Products Landing Page (/products/ and /shop-all/) ================= */
 export const ProductsLandingPage: React.FC = () => {
   const landing = COLLECTIONS._landing;
@@ -32,6 +58,7 @@ export const ProductsLandingPage: React.FC = () => {
     configuratorTileImage?: string;
     route?: string;
   };
+  const activeConfigureHref = getCollectionConfigureHref(activeTab);
 
   return (
     <div>
@@ -39,7 +66,7 @@ export const ProductsLandingPage: React.FC = () => {
         title={landing.title}
         image={landing.heroImage}
         buttonLabel="Design Your Own Podium"
-        buttonHref="/configure/"
+        buttonHref={activeConfigureHref}
         titleMaxWidth="max-w-[22ch]"
       />
 
@@ -101,6 +128,7 @@ export const ProductsLandingPage: React.FC = () => {
               colMeta?.configuratorTileImage ||
               '/images/collections/aluminum/configurator-tile.webp'
             }
+            configuratorHref={activeConfigureHref}
           />
         </div>
       </section>
@@ -174,6 +202,8 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
     setSelectedAccCat((curr) => (curr === category ? null : category));
   };
 
+  const collectionConfigureHref = getCollectionConfigureHref(collectionKey);
+
   return (
     <div>
       {/* 1. Hero */}
@@ -181,7 +211,7 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
         title={data.title}
         image={data.heroImage}
         buttonLabel="Design Your Own"
-        buttonHref="/configure/"
+        buttonHref={collectionConfigureHref}
       />
 
       {/* 2. Intro Line */}
@@ -262,6 +292,7 @@ export const CollectionPage: React.FC<CollectionPageProps> = ({
           key={`${collectionKey}-${selectedAccCat || 'all'}`}
           items={gridItems}
           configuratorImage={data.configuratorTileImage}
+          configuratorHref={collectionConfigureHref}
         />
       </section>
 
@@ -531,6 +562,7 @@ export const CuratedCollectionPage: React.FC<{
   heroImage: string;
 }> = ({ filterKey, title, subtitle, heroImage }) => {
   const items = getProductsByCollection(filterKey).map(productToCard);
+  const curatedConfigureHref = getCollectionConfigureHref(filterKey);
 
   return (
     <div>
@@ -539,7 +571,7 @@ export const CuratedCollectionPage: React.FC<{
         eyebrow="Podium Collections"
         image={heroImage}
         buttonLabel="Design Your Own Podium"
-        buttonHref="/configure/"
+        buttonHref={curatedConfigureHref}
       />
       <section className="pp-inset py-[clamp(36px,4vw,72px)]">
         <p className="text-pp-30 font-medium text-[#10112A] max-w-3xl leading-snug mb-10">
@@ -548,6 +580,7 @@ export const CuratedCollectionPage: React.FC<{
         <ProductGrid
           items={items}
           configuratorImage="/images/collections/aluminum/configurator-tile.webp"
+          configuratorHref={curatedConfigureHref}
         />
       </section>
       <TestimonialsSection />

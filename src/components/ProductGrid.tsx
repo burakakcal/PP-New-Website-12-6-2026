@@ -117,11 +117,12 @@ export const ProductCard: React.FC<{ item: GridCardItem }> = ({ item }) => {
 /* ================= ConfiguratorTile (Spans 2 columns after 4th card) ================= */
 export const ConfiguratorTile: React.FC<{
   image: string;
+  href?: string;
   className?: string;
-}> = ({ image, className = '' }) => {
+}> = ({ image, href = '/configure/', className = '' }) => {
   return (
     <Link
-      href="/configure/"
+      href={href}
       className={`group relative pp-radius overflow-hidden bg-[#10112A] text-[#F8F9FA] min-h-[340px] flex flex-col justify-end p-[clamp(24px,2.8vw,48px)] ${className}`}
     >
       <img
@@ -154,11 +155,13 @@ export const ConfiguratorTile: React.FC<{
 export const ProductGrid: React.FC<{
   items: GridCardItem[];
   configuratorImage?: string;
+  configuratorHref?: string;
   showConfiguratorTile?: boolean;
   initialLimit?: number;
 }> = ({
   items,
   configuratorImage = '/images/collections/aluminum/configurator-tile.webp',
+  configuratorHref = '/configure/',
   showConfiguratorTile = true,
   initialLimit = 10,
 }) => {
@@ -181,6 +184,7 @@ export const ProductGrid: React.FC<{
         {showConfiguratorTile && (
           <ConfiguratorTile
             image={configuratorImage}
+            href={configuratorHref}
             className="min-[701px]:col-span-2"
           />
         )}

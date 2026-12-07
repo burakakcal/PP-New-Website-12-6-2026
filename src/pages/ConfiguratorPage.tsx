@@ -424,21 +424,108 @@ const STEPS = [
   { short: 'Quote', full: 'Review & Quote' },
 ] as const;
 
+type CatalogCategoryFilter = 'all' | 'aluminum' | 'wood' | 'acrylic' | 'digital' | 'accessible';
+
+function parseCategoryParam(raw: string | null): CatalogCategoryFilter | null {
+  const val = (raw || '').toLowerCase().trim();
+  if (
+    val === 'aluminum' ||
+    val === 'wood' ||
+    val === 'acrylic' ||
+    val === 'digital' ||
+    val === 'accessible'
+  ) {
+    return val;
+  }
+  return null;
+}
+
+function getDefaultProductForCategory(cat: CatalogCategoryFilter | null) {
+  if (cat === 'aluminum') {
+    return (
+      PRODUCTS.find((p) => p.sku === '1AL-H2-D') ||
+      PRODUCTS.find((p) => p.material === 'aluminum') ||
+      PRODUCTS[0]
+    );
+  }
+  if (cat === 'wood') {
+    return (
+      PRODUCTS.find((p) => p.sku === '1W-EMP') ||
+      PRODUCTS.find((p) => p.material === 'wood') ||
+      PRODUCTS[0]
+    );
+  }
+  if (cat === 'acrylic') {
+    return PRODUCTS.find((p) => p.material === 'acrylic') || PRODUCTS[0];
+  }
+  if (cat === 'digital') {
+    return PRODUCTS.find((p) => p.digital) || PRODUCTS[0];
+  }
+  if (cat === 'accessible') {
+    return PRODUCTS.find((p) => p.accessible) || PRODUCTS[0];
+  }
+  return PRODUCTS.find((p) => p.sku === '1AL-H2-D') || PRODUCTS[0];
+}
+
+function parseStepParam(raw: string | null): number {
+  const val = (raw || '').toLowerCase().trim();
+  if (val === 'finish') return 1;
+  if (val === 'logo' || val === 'branding' || val === 'signage') return 2;
+  if (val === 'accessories') return 3;
+  if (val === 'quote') return 4;
+  return 0;
+}
+
 export const ConfiguratorPage: React.FC = () => {
   const { searchParams, currency, addToCart, addSavedQuote, showToast } = useApp();
   const getCanvasPngRef = useRef<() => string | null>(() => null);
 
   const initialSku = searchParams.get('model');
+  const initialCategory = parseCategoryParam(searchParams.get('category'));
+  const initialStep = parseStepParam(searchParams.get('step'));
   const initialProduct =
-    PRODUCTS.find((p) => p.sku === initialSku) ||
-    PRODUCTS.find((p) => p.sku === '1AL-H2-D') ||
-    PRODUCTS[0];
+    PRODUCTS.find((p) => p.sku === initialSku) || getDefaultProductForCategory(initialCategory);
 
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(initialStep);
   const [selectedSku, setSelectedSku] = useState(initialProduct.sku);
   const [showModelPicker, setShowModelPicker] = useState<boolean>(() => !initialSku);
-  const [catalogFilter, setCatalogFilter] = useState<'all' | 'aluminum' | 'wood' | 'acrylic' | 'digital' | 'accessible'>('all');
+  const [catalogFilter, setCatalogFilter] = useState<CatalogCategoryFilter>(
+    initialCategory || 'all'
+  );
   const [catalogSearch, setCatalogSearch] = useState('');
+
+  // Keep configurator in sync when navigating from mega menu / collection links while already on /configure/
+  const searchKey = searchParams.toString();
+  const prevSearchKeyRef = useRef(searchKey);
+  useEffect(() => {
+    if (prevSearchKeyRef.current === searchKey) return;
+    prevSearchKeyRef.current = searchKey;
+
+    const nextSku = searchParams.get('model');
+    const nextCat = parseCategoryParam(searchParams.get('category'));
+    const nextStep = parseStepParam(searchParams.get('step'));
+
+    if (nextCat) {
+      setCatalogFilter(nextCat);
+      setCatalogSearch('');
+      setShowModelPicker(!nextSku);
+    } else if (!nextSku) {
+      setCatalogFilter('all');
+    }
+
+    if (nextSku) {
+      const matched = PRODUCTS.find((p) => p.sku === nextSku);
+      if (matched) {
+        setSelectedSku(matched.sku);
+        setShowModelPicker(false);
+      }
+    } else if (nextCat) {
+      const catProd = getDefaultProductForCategory(nextCat);
+      setSelectedSku(catProd.sku);
+    }
+
+    setStep(nextStep);
+  }, [searchKey, searchParams]);
 
   // Visualiser state
   const [view, setView] = useState<VisualiserView>('front');

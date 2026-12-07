@@ -623,6 +623,15 @@ export const Header: React.FC<HeaderProps> = ({ hasFullBleedHero }) => {
                         );
                       })}
                     </ul>
+                    <div className="mt-3.5 pt-2.5 border-t border-[#D8E0EA]">
+                      <Link
+                        href="/configure/?category=aluminum"
+                        onNavigate={closeAllMenus}
+                        className="text-sm font-semibold text-[#136EB4] hover:text-[#2490E3]"
+                      >
+                        Design Your {selectedProdCatObj.name} Podium →
+                      </Link>
+                    </div>
                   </>
                 ) : (
                   <div className="space-y-3">
@@ -639,7 +648,21 @@ export const Header: React.FC<HeaderProps> = ({ hasFullBleedHero }) => {
                         Shop {selectedProdCatObj.name} →
                       </Link>
                       <Link
-                        href="/configure/"
+                        href={
+                          selectedProdCatObj.href === '/wood/'
+                            ? '/configure/?category=wood'
+                            : selectedProdCatObj.href === '/acrylic/'
+                              ? '/configure/?category=acrylic'
+                              : selectedProdCatObj.href === '/digital/'
+                                ? '/configure/?category=digital'
+                                : selectedProdCatObj.href === '/accessible/'
+                                  ? '/configure/?category=accessible'
+                                  : selectedProdCatObj.href === '/signage/'
+                                    ? '/configure/?step=logo'
+                                    : selectedProdCatObj.href === '/accessories/'
+                                      ? '/configure/?step=accessories'
+                                      : '/configure/'
+                        }
                         onNavigate={closeAllMenus}
                         className="text-sm font-semibold text-[#136EB4] hover:text-[#2490E3]"
                       >

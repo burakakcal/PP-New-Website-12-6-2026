@@ -818,7 +818,7 @@ export const InfoContentPage: React.FC<{ slug: string }> = ({ slug }) => {
         title={info.title}
         image={info.heroImg}
         buttonLabel="Design Your Own Podium"
-        buttonHref="/configure/"
+        buttonHref={clean === 'signage' ? '/configure/?step=logo' : '/configure/'}
       />
       <section className="pp-inset py-[clamp(44px,5vw,84px)] max-w-4xl">
         <h2 className="text-pp-35 font-medium text-[#10112A] leading-snug pp-balance">
