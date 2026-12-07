@@ -338,10 +338,10 @@ export function ProductCard({ item }: { item: CatalogItem }) {
   const isComparing = compareList.some((p) => p.id === item.id);
 
   return (
-    <article className="group relative bg-[#EEF2F6] pp-radius p-5 sm:p-6 flex flex-col justify-between transition-all duration-200 hover:ring-2 hover:ring-[#2490E3]">
-      {/* Top Row: Clean unboxed collection tag + Compare button */}
+    <article className="group relative bg-[#FFFFFF] border border-[#D8E0EA]/60 pp-radius p-5 sm:p-6 flex flex-col justify-between transition-all duration-200 hover:border-transparent hover:ring-2 hover:ring-[#2490E3]">
+      {/* Top Row: Blue collection marker + Compare button */}
       <div className="flex items-center justify-between gap-2 mb-3">
-        <span className="inline-block bg-[#F8F9FA] text-[#10112A] text-xs font-semibold px-3 py-1 rounded-md">
+        <span className="inline-block bg-[#DCE8F3] text-[#136EB4] text-xs font-semibold px-3 py-1 rounded-md">
           {item.tag}
         </span>
         {item.kind === 'podium' && (
@@ -355,7 +355,7 @@ export function ProductCard({ item }: { item: CatalogItem }) {
             className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-md transition-colors ${
               isComparing
                 ? 'bg-[#136EB4] text-white'
-                : 'text-[#10112A]/65 hover:text-[#136EB4] hover:bg-[#F8F9FA]'
+                : 'bg-[#EEF2F6] text-[#10112A]/75 hover:bg-[#DCE8F3] hover:text-[#136EB4]'
             }`}
           >
             <Scale className="w-3.5 h-3.5" />
@@ -364,7 +364,7 @@ export function ProductCard({ item }: { item: CatalogItem }) {
         )}
       </div>
 
-      {/* Product Image — bottom aligned ~260px tall */}
+      {/* Product Image — bottom aligned ~260px tall on seamless white */}
       <button
         type="button"
         onClick={() => navigate(item.href)}
@@ -377,7 +377,7 @@ export function ProductCard({ item }: { item: CatalogItem }) {
             loading="lazy"
             referrerPolicy="no-referrer"
             onError={() => setImgError(true)}
-            className="max-h-full max-w-[88%] object-contain mix-blend-multiply transition-transform duration-300 group-hover:-translate-y-1"
+            className="max-h-full max-w-[88%] object-contain transition-transform duration-300 group-hover:-translate-y-1"
           />
         ) : (
           <div className="w-full h-full rounded-xl bg-[#F8F9FA] border border-dashed border-[#D8E0EA] flex items-center justify-center text-sm font-medium text-[#136EB4]">
@@ -386,29 +386,19 @@ export function ProductCard({ item }: { item: CatalogItem }) {
         )}
       </button>
 
-      {/* Details & Quick Actions */}
-      <div className="mt-4 pt-3 border-t border-[#D8E0EA]/80 flex items-end justify-between gap-3">
+      {/* Centered Details — no divider line above text */}
+      <div className="mt-4 pt-1 text-center">
         <button
           type="button"
           onClick={() => navigate(item.href)}
-          className="text-left min-w-0 flex-1"
+          className="w-full text-center"
         >
-          <h3 className="text-[19px] sm:text-[22px] font-medium text-[#136EB4] group-hover:text-[#2490E3] leading-snug transition-colors">
+          <h3 className="text-[clamp(16px,1.12vw,20px)] font-semibold text-[#136EB4] group-hover:text-[#2490E3] leading-snug transition-colors">
             {item.name}
           </h3>
-          <div className="mt-1 text-[15px] sm:text-[16px] font-semibold text-[#10112A] tabular-nums">
+          <div className="mt-1.5 text-[14px] sm:text-[15px] font-medium text-[#10112A]/85 tabular-nums">
             {formatStartingPrice(item, currency)}
           </div>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => addToCart({ item, quantity: 1 })}
-          aria-label={`Add ${item.name} to quote cart`}
-          title="Add to Quote & Cart"
-          className="w-10 h-10 rounded-full bg-[#F8F9FA] text-[#136EB4] hover:bg-[#136EB4] hover:text-white flex items-center justify-center shrink-0 transition-colors border border-[#D8E0EA]"
-        >
-          <ShoppingBag className="w-4 h-4" />
         </button>
       </div>
     </article>
@@ -514,9 +504,9 @@ export function FeatureCards({
   const [flipped, setFlipped] = useState<Record<number, boolean>>({});
   const toggle = (i: number) => setFlipped((prev) => ({ ...prev, [i]: !prev[i] }));
 
-  // Staggered heights on desktop: left col = [0 (short), 2 (tall)], right col = [1 (tall), 3 (short)]
+  // Staggered heights on desktop: left col = [0 (rect), 2 (square)], right col = [1 (square), 3 (rect)]
   // On mobile (<700px): single column in strict order 1, 2, 3, 4!
-  const renderCard = (card: { title: string; text: string; photo: string }, idx: number, tall: boolean) => {
+  const renderCard = (card: { title: string; text: string; photo: string }, idx: number, isSquare: boolean) => {
     const isFlipped = !!flipped[idx];
     const isBright = idx % 2 === 0;
     return (
@@ -525,8 +515,10 @@ export function FeatureCards({
         type="button"
         aria-pressed={isFlipped}
         onClick={() => toggle(idx)}
-        className={`relative w-full text-left pp-radius overflow-hidden transition-colors p-7 sm:p-9 flex flex-col justify-between ${
-          tall ? 'min-h-[300px] sm:min-h-[380px]' : 'min-h-[260px] sm:min-h-[300px]'
+        className={`relative w-full text-left pp-radius overflow-hidden transition-colors px-[clamp(28px,3.6vw,56px)] py-[clamp(36px,3.5vw,56px)] flex flex-col justify-center ${
+          isSquare
+            ? 'aspect-[1.05/1] min-h-[320px] min-[701px]:min-h-[340px]'
+            : 'min-h-[250px] min-[701px]:aspect-[16/9] min-[701px]:min-h-[260px]'
         } ${isBright ? 'bg-[#2490E3] text-[#F8F9FA]' : 'bg-[#136EB4] text-[#F8F9FA]'}`}
       >
         {/* Photo overlay when flipped */}
@@ -536,39 +528,32 @@ export function FeatureCards({
           loading="lazy"
           referrerPolicy="no-referrer"
           className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${
-            isFlipped ? 'opacity-100' : 'opacity-0 pointer-events-none'
-          }`}
+            isSquare ? 'object-center' : 'object-[50%_32%]'
+          } ${isFlipped ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
         />
         {isFlipped && (
-          <div className="absolute inset-0 bg-gradient-to-t from-[#10112A]/70 via-transparent to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#10112A]/80 to-transparent flex items-end p-6 pr-20">
+            <span className="text-base font-semibold text-[#F8F9FA]">{card.title}</span>
+          </div>
         )}
 
-        <div className={`relative z-10 transition-opacity duration-200 ${isFlipped ? 'opacity-0' : 'opacity-100'}`}>
+        <div className={`relative z-10 w-full transition-opacity duration-200 ${isFlipped ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
           <h3 className="pp-t30 font-medium text-[#F8F9FA]">{card.title}</h3>
-          <p className="mt-3 text-[16px] sm:text-[18px] text-[#F8F9FA]/92 leading-relaxed">
+          <p className="mt-3 text-[16px] sm:text-[18px] text-[#F8F9FA]/92 leading-relaxed max-w-[28em]">
             {card.text}
           </p>
         </div>
 
-        <div className="relative z-10 flex items-end justify-between mt-6">
-          <span
-            className={`text-sm font-semibold text-[#F8F9FA] transition-opacity ${
-              isFlipped ? 'opacity-100' : 'opacity-0'
+        <span
+          aria-hidden="true"
+          className="absolute bottom-[clamp(20px,1.8vw,32px)] right-[clamp(20px,1.8vw,32px)] z-20 w-11 h-11 rounded-full bg-[#F8F9FA] text-[#136EB4] flex items-center justify-center shrink-0 shadow-md"
+        >
+          <Plus
+            className={`w-5 h-5 transition-transform duration-200 ${
+              isFlipped ? 'rotate-45' : 'rotate-0'
             }`}
-          >
-            {card.title}
-          </span>
-          <span
-            aria-hidden="true"
-            className="w-11 h-11 rounded-full bg-[#F8F9FA] text-[#136EB4] flex items-center justify-center shrink-0 shadow-md"
-          >
-            <Plus
-              className={`w-5 h-5 transition-transform duration-200 ${
-                isFlipped ? 'rotate-45' : 'rotate-0'
-              }`}
-            />
-          </span>
-        </div>
+          />
+        </span>
       </button>
     );
   };
@@ -577,16 +562,16 @@ export function FeatureCards({
     <section className="pp-inset pt-10 lg:pt-14">
       {/* Mobile strict 1, 2, 3, 4 stack */}
       <div className="grid grid-cols-1 gap-4 min-[701px]:hidden">
-        {cards.map((c, i) => renderCard(c, i, false))}
+        {cards.map((c, i) => renderCard(c, i, i === 1 || i === 2))}
       </div>
 
       {/* Desktop / Tablet 2 staggered columns */}
       <div className="hidden min-[701px]:grid grid-cols-2 gap-6 items-start">
-        <div className="space-y-6">
+        <div className="flex flex-col gap-6">
           {cards[0] && renderCard(cards[0], 0, false)}
           {cards[2] && renderCard(cards[2], 2, true)}
         </div>
-        <div className="space-y-6">
+        <div className="flex flex-col gap-6">
           {cards[1] && renderCard(cards[1], 1, true)}
           {cards[3] && renderCard(cards[3], 3, false)}
         </div>

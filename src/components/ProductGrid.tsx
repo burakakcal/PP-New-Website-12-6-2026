@@ -53,10 +53,10 @@ export const ProductCard: React.FC<{ item: GridCardItem }> = ({ item }) => {
     : false;
 
   return (
-    <article className="group relative bg-[#EEF2F6] pp-radius p-5 sm:p-6 flex flex-col justify-between transition-all duration-200 hover:ring-2 hover:ring-[#2490E3]">
-      {/* Top row: subtle white collection label + optional compare toggle */}
+    <article className="group relative bg-[#FFFFFF] border border-[#D8E0EA]/60 pp-radius p-5 sm:p-6 flex flex-col justify-between transition-all duration-200 hover:border-transparent hover:ring-2 hover:ring-[#2490E3]">
+      {/* Top row: blue collection marker + optional compare toggle */}
       <div className="flex items-start justify-between gap-2 mb-3">
-        <span className="inline-block px-3 py-1 rounded-md bg-[#F8F9FA] text-[#10112A] text-xs font-medium">
+        <span className="inline-block px-3 py-1 rounded-md bg-[#DCE8F3] text-[#136EB4] text-xs font-semibold">
           {item.tag}
         </span>
 
@@ -72,7 +72,7 @@ export const ProductCard: React.FC<{ item: GridCardItem }> = ({ item }) => {
             className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
               isCompared
                 ? 'bg-[#136EB4] text-[#F8F9FA]'
-                : 'bg-[#F8F9FA]/80 text-[#10112A]/70 hover:text-[#136EB4] opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100'
+                : 'bg-[#EEF2F6] text-[#10112A]/75 hover:bg-[#DCE8F3] hover:text-[#136EB4] opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100'
             }`}
           >
             {isCompared ? <Check className="w-3.5 h-3.5" /> : <Scale className="w-3.5 h-3.5" />}
@@ -82,7 +82,7 @@ export const ProductCard: React.FC<{ item: GridCardItem }> = ({ item }) => {
       </div>
 
       <Link href={item.href} className="flex flex-col flex-1 justify-between">
-        {/* Bottom-aligned product photo (~280px tall) */}
+        {/* Bottom-aligned product photo (~268px tall) on seamless white */}
         <div className="h-[230px] sm:h-[268px] flex items-end justify-center py-2">
           {item.image?.url && !imgFailed ? (
             <img
@@ -93,19 +93,19 @@ export const ProductCard: React.FC<{ item: GridCardItem }> = ({ item }) => {
               className="max-h-full max-w-full w-auto object-contain transition-transform duration-300 group-hover:-translate-y-1"
             />
           ) : (
-            <div className="w-full h-full rounded-xl bg-[#F8F9FA]/70 border border-dashed border-[#D8E0EA] flex flex-col items-center justify-center p-4 text-center">
+            <div className="w-full h-full rounded-xl bg-[#F8F9FA] border border-dashed border-[#D8E0EA] flex flex-col items-center justify-center p-4 text-center">
               <span className="text-sm font-semibold text-[#136EB4]">{item.name}</span>
               <span className="text-xs text-[#10112A]/55 mt-1">Photo coming soon</span>
             </div>
           )}
         </div>
 
-        {/* Name (blue) + Starting at price */}
-        <div className="mt-4 pt-3 border-t border-[#D8E0EA]/60">
-          <h3 className="text-pp-30 font-medium text-[#136EB4] group-hover:text-[#2490E3] leading-[1.3] transition-colors">
+        {/* Centered name (blue) + Starting at price — no top divider line */}
+        <div className="mt-4 pt-1 text-center">
+          <h3 className="text-[clamp(16px,1.12vw,20px)] font-semibold text-[#136EB4] group-hover:text-[#2490E3] leading-snug transition-colors">
             {item.name}
           </h3>
-          <p className="mt-1.5 text-pp-18 font-medium text-[#10112A] tabular-nums">
+          <p className="mt-1.5 text-[14px] sm:text-[15px] font-medium text-[#10112A]/85 tabular-nums">
             {formatProductPrice(item.priceCad, currency, item.isStartingAt ?? true)}
           </p>
         </div>

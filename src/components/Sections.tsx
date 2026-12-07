@@ -335,7 +335,7 @@ export const FeatureCards: React.FC<{
 
   if (!cards || cards.length < 4) return null;
 
-  const renderCard = (idx: number, tall: boolean, bright: boolean) => {
+  const renderCard = (idx: number, isSquare: boolean, bright: boolean) => {
     const card = cards[idx];
     const isFlipped = !!flipped[idx];
     return (
@@ -345,19 +345,21 @@ export const FeatureCards: React.FC<{
         aria-pressed={isFlipped}
         onClick={() => toggle(idx)}
         className={`group relative w-full text-left pp-radius overflow-hidden transition-all cursor-pointer ${
-          tall ? 'min-h-[340px] sm:min-h-[430px]' : 'min-h-[280px] sm:min-h-[340px]'
-        } ${bright ? 'bg-[#2490E3]' : 'bg-[#136EB4]'} text-[#F8F9FA] p-[clamp(24px,2.6vw,44px)] flex flex-col justify-between`}
+          isSquare
+            ? 'aspect-[1.05/1] min-h-[320px] min-[701px]:min-h-[340px]'
+            : 'min-h-[250px] min-[701px]:aspect-[16/9] min-[701px]:min-h-[260px]'
+        } ${bright ? 'bg-[#2490E3]' : 'bg-[#136EB4]'} text-[#F8F9FA] px-[clamp(28px,3.6vw,56px)] py-[clamp(36px,3.5vw,56px)] flex flex-col justify-center`}
       >
-        {/* Text side */}
+        {/* Text side (vertically centered height-wise) */}
         <div
-          className={`relative z-10 transition-opacity duration-300 ${
+          className={`relative z-10 w-full transition-opacity duration-300 ${
             isFlipped ? 'opacity-0 pointer-events-none' : 'opacity-100'
           }`}
         >
           <h3 className="text-[clamp(22px,1.62vw,31px)] font-medium leading-tight mb-4">
             {card.title}
           </h3>
-          <p className="text-pp-20 text-[#F8F9FA]/92 leading-relaxed max-w-[30em]">
+          <p className="text-pp-20 text-[#F8F9FA]/92 leading-relaxed max-w-[28em]">
             {card.text}
           </p>
         </div>
@@ -372,17 +374,19 @@ export const FeatureCards: React.FC<{
             src={card.photo}
             alt={card.title}
             loading="lazy"
-            className="w-full h-full object-cover"
+            className={`w-full h-full object-cover ${
+              isSquare ? 'object-center' : 'object-[50%_32%]'
+            }`}
           />
-          <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#10112A]/80 to-transparent flex items-end p-6">
+          <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#10112A]/80 to-transparent flex items-end p-6 pr-20">
             <span className="text-base font-semibold text-[#F8F9FA]">{card.title}</span>
           </div>
         </div>
 
-        {/* + / × Corner button */}
+        {/* + / × Corner button anchored independently so copy stays vertically centered */}
         <span
           aria-hidden="true"
-          className="relative z-20 self-end w-11 h-11 rounded-full bg-[#F8F9FA] text-[#136EB4] flex items-center justify-center shadow-md transition-transform duration-250"
+          className="absolute bottom-[clamp(20px,1.8vw,32px)] right-[clamp(20px,1.8vw,32px)] z-20 w-11 h-11 rounded-full bg-[#F8F9FA] text-[#136EB4] flex items-center justify-center shadow-md transition-transform duration-250"
           style={{ transform: isFlipped ? 'rotate(45deg)' : 'rotate(0deg)' }}
         >
           <Plus className="w-5 h-5 stroke-[2.5]" />
@@ -395,10 +399,10 @@ export const FeatureCards: React.FC<{
     <section className="pp-inset pb-[clamp(44px,4.8vw,84px)]">
       {/* Mobile stacks strictly 1, 2, 3, 4 (client commitment) */}
       <div className="flex flex-col gap-5 min-[701px]:hidden">
-        {cards.map((_, idx) => renderCard(idx, false, idx % 2 === 0))}
+        {cards.map((_, idx) => renderCard(idx, idx === 1 || idx === 2, idx % 2 === 0))}
       </div>
 
-      {/* Desktop/Tablet: 2 staggered columns (left: short 0, tall 2; right: tall 1, short 3) */}
+      {/* Desktop/Tablet: 2 staggered columns (left: light rect 0 + dark square 2; right: dark square 1 + light rect 3) */}
       <div className="hidden min-[701px]:grid grid-cols-2 gap-6 items-start">
         <div className="flex flex-col gap-6">
           {renderCard(0, false, true)}
@@ -431,9 +435,9 @@ export const SpotlightCarousel: React.FC<{
   return (
     <section className="py-[clamp(44px,4.8vw,88px)] overflow-hidden">
       <div className="pp-inset flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-[clamp(24px,2.4vw,40px)]">
-        <div className="max-w-3xl">
+        <div className="w-full lg:w-3/4">
           <h2 className="text-pp-45 font-semibold text-[#10112A] pp-balance">{title}</h2>
-          <p className="text-pp-20 text-[#10112A]/80 mt-2 leading-relaxed">{text}</p>
+          <p className="text-pp-20 font-medium text-[#136EB4] mt-3 leading-relaxed">{text}</p>
         </div>
         <div className="flex items-center gap-2.5 shrink-0">
           <button
@@ -455,7 +459,7 @@ export const SpotlightCarousel: React.FC<{
         </div>
       </div>
 
-      {/* Track bleeds past right edge */}
+      {/* Track bleeds past right edge — tall portrait cards showcase full lecterns */}
       <div
         ref={trackRef}
         className="flex gap-5 overflow-x-auto snap-x snap-mandatory pp-no-scrollbar pr-8"
@@ -466,13 +470,13 @@ export const SpotlightCarousel: React.FC<{
           return (
             <div
               key={photo}
-              className="group relative snap-start shrink-0 w-[300px] sm:w-[420px] aspect-[4/3] pp-radius overflow-hidden bg-[#EEF2F6]"
+              className="group relative snap-start shrink-0 w-[270px] sm:w-[330px] lg:w-[370px] aspect-[4/5] pp-radius overflow-hidden bg-[#EEF2F6]"
             >
               <img
                 src={photo}
                 alt={`${title} showcase ${idx + 1}`}
                 loading="lazy"
-                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                className="w-full h-full object-cover object-center scale-[1.03] transition-transform duration-300 group-hover:scale-[1.06]"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#10112A]/70 via-transparent to-transparent" />
 
@@ -523,7 +527,7 @@ export const HeightAdjuster: React.FC<{
           <h2 className="text-pp-45 font-semibold text-[#10112A] leading-tight pp-balance">
             {title}
           </h2>
-          <p className="mt-4 text-pp-20 text-[#10112A]/80 leading-relaxed">{text}</p>
+          <p className="mt-4 text-pp-20 font-medium text-[#136EB4] leading-relaxed">{text}</p>
 
           <div className="mt-8 space-y-5">
             {specs.map((sp) => (
