@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Info, Plus, Star } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, Star } from 'lucide-react';
 import { GLOBAL_CONTENT, HOME_CONTENT } from '../lib/catalog';
+import { GalleryInfoPhoto } from './GalleryInfoPhoto';
 import { Link } from './Link';
 
 /* ================= PageHero (Collections & Industries) ================= */
@@ -8,6 +9,7 @@ interface PageHeroProps {
   title: string;
   eyebrow?: string;
   image: string;
+  imagePosition?: string;
   buttonLabel?: string;
   buttonHref?: string;
   titleMaxWidth?: string;
@@ -17,6 +19,7 @@ export const PageHero: React.FC<PageHeroProps> = ({
   title,
   eyebrow,
   image,
+  imagePosition = 'object-center',
   buttonLabel = 'Design Your Own Podium',
   buttonHref = '/configure/',
   titleMaxWidth = 'max-w-[15.5ch]',
@@ -32,7 +35,7 @@ export const PageHero: React.FC<PageHeroProps> = ({
       <img
         src={image}
         alt={title}
-        className="absolute inset-0 w-full h-full object-cover"
+        className={`absolute inset-0 w-full h-full object-cover ${imagePosition}`}
       />
       <div
         className="absolute inset-0"
@@ -424,12 +427,13 @@ export const SpotlightCarousel: React.FC<{
   photos: string[];
 }> = ({ title, text, photos }) => {
   const trackRef = useRef<HTMLDivElement>(null);
-  const [infoIdx, setInfoIdx] = useState<number | null>(null);
 
   const scrollByCard = (dir: -1 | 1) => {
     const el = trackRef.current;
     if (!el) return;
-    el.scrollBy({ left: dir * 440, behavior: 'smooth' });
+    const firstCard = el.firstElementChild as HTMLElement | null;
+    const step = firstCard ? firstCard.offsetWidth + 20 : 390;
+    el.scrollBy({ left: dir * step, behavior: 'smooth' });
   };
 
   return (
@@ -462,49 +466,25 @@ export const SpotlightCarousel: React.FC<{
       {/* Track bleeds past right edge — tall portrait cards showcase full lecterns */}
       <div
         ref={trackRef}
-        className="flex gap-5 overflow-x-auto snap-x snap-mandatory pp-no-scrollbar pr-8"
-        style={{ paddingLeft: 'var(--pp-inset)' }}
+        className="flex gap-5 overflow-x-auto snap-x snap-mandatory pp-no-scrollbar pp-carousel-track"
       >
-        {photos.map((photo, idx) => {
-          const showingInfo = infoIdx === idx;
-          return (
-            <div
-              key={photo}
-              className="group relative snap-start shrink-0 w-[270px] sm:w-[330px] lg:w-[370px] aspect-[4/5] pp-radius overflow-hidden bg-[#EEF2F6]"
-            >
-              <img
-                src={photo}
-                alt={`${title} showcase ${idx + 1}`}
-                loading="lazy"
-                className="w-full h-full object-cover object-center scale-[1.03] transition-transform duration-300 group-hover:scale-[1.06]"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#10112A]/70 via-transparent to-transparent" />
-
-              {/* Info button on lifestyle photo (hover on desktop, tap on mobile — client commitment) */}
-              <button
-                type="button"
-                onClick={() => setInfoIdx((c) => (c === idx ? null : idx))}
-                aria-label="Photo details"
-                className="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-[#F8F9FA]/90 text-[#10112A] flex items-center justify-center opacity-100 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity cursor-pointer"
-              >
-                <Info className="w-4 h-4" />
-              </button>
-
-              {showingInfo && (
-                <div className="absolute inset-x-4 top-14 bg-[#10112A]/92 text-[#F8F9FA] text-xs p-3 rounded-xl leading-relaxed">
-                  Custom-built in Canada by Podium Pros with custom logo signage, integrated AV
-                  wiring, and matching venue finishes.
-                </div>
-              )}
-
-              <div className="absolute left-5 bottom-5">
-                <Link href="/configure/" className="pp-btn-light text-sm px-5 py-2.5">
-                  Build This Lectern
-                </Link>
-              </div>
+        {photos.map((photo, idx) => (
+          <GalleryInfoPhoto
+            key={photo}
+            src={photo}
+            alt={`${title} showcase ${idx + 1}`}
+            markerPosition="top-left"
+            className="snap-start shrink-0 w-[270px] sm:w-[330px] lg:w-[370px] aspect-[4/5] pp-radius"
+            imgClassName="scale-[1.03] transition-transform duration-300 group-hover:scale-[1.06]"
+          >
+            <div className="absolute inset-0 bg-gradient-to-t from-[#10112A]/70 via-transparent to-transparent pointer-events-none" />
+            <div className="absolute left-5 bottom-5 z-10">
+              <Link href="/configure/" className="pp-btn-light text-sm px-5 py-2.5">
+                Build This Lectern
+              </Link>
             </div>
-          );
-        })}
+          </GalleryInfoPhoto>
+        ))}
       </div>
     </section>
   );

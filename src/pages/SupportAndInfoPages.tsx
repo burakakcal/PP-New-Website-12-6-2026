@@ -22,6 +22,7 @@ import {
 } from '../lib/catalog';
 import { useApp } from '../lib/store';
 import { Link } from '../components/Link';
+import { GalleryInfoPhoto } from '../components/GalleryInfoPhoto';
 import { FAQGrid, PageHero, TrustedGrid, UspRow } from '../components/Sections';
 
 /* ================= CONTACT PAGE (/contact-us/) ================= */
@@ -682,14 +683,13 @@ export const InfoContentPage: React.FC<{ slug: string }> = ({ slug }) => {
 
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             {galleryPhotos.map((p, idx) => (
-              <div key={`${p.src}-${idx}`} className="aspect-square pp-radius overflow-hidden bg-[#EEF2F6]">
-                <img
-                  src={p.src}
-                  alt={p.alt}
-                  loading="lazy"
-                  className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-                />
-              </div>
+              <GalleryInfoPhoto
+                key={`${p.src}-${idx}`}
+                src={p.src}
+                alt={p.alt}
+                className="aspect-square pp-radius"
+                imgClassName="group-hover:scale-105 transition-transform duration-300"
+              />
             ))}
           </div>
         </section>

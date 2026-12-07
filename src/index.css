@@ -104,6 +104,13 @@
   padding-right: var(--pp-inset);
 }
 
+.pp-carousel-track {
+  padding-left: var(--pp-inset);
+  padding-right: var(--pp-inset);
+  scroll-padding-left: var(--pp-inset);
+  scroll-padding-right: var(--pp-inset);
+}
+
 .pp-radius {
   border-radius: var(--pp-radius);
 }

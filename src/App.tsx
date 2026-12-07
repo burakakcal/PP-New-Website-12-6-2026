@@ -11,6 +11,7 @@ import {
   ProductsLandingPage,
 } from './pages/CollectionPage';
 import { IndustriesLandingPage, IndustryDetailPage } from './pages/IndustriesPages';
+import { SignagePage } from './pages/SignagePage';
 import { ProductFinderPage } from './pages/ProductFinderPage';
 import { SearchPage } from './pages/SearchPage';
 import { ConfiguratorPage } from './pages/ConfiguratorPage';
@@ -50,8 +51,8 @@ const AppShell: React.FC = () => {
     if (path === '/accessories/' || path === '/add-ons/') {
       return <CollectionPage collectionKey="accessories" />;
     }
-    if (path === '/signage/') {
-      return <CollectionPage collectionKey="accessories" initialAccessoryTab="Signage" />;
+    if (path === '/signage/' || path === '/signage-branding/') {
+      return <SignagePage />;
     }
 
     // Aluminum Sub-Lines

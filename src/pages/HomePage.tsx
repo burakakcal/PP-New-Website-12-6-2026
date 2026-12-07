@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Info, Pause, Play } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { HOME_CONTENT, NAVIGATION } from '../lib/catalog';
+import { GalleryInfoPhoto } from '../components/GalleryInfoPhoto';
 import { Link } from '../components/Link';
 import { TestimonialsSection, TrustedGrid, UspRow } from '../components/Sections';
 
@@ -18,9 +19,8 @@ export const HomePage: React.FC = () => {
   const [indFading, setIndFading] = useState(false);
   const indRestRef = useRef<number | null>(null);
 
-  // Instagram carousel ref & info tooltip
+  // Instagram carousel ref
   const instaRef = useRef<HTMLDivElement>(null);
-  const [instaInfoIdx, setInstaInfoIdx] = useState<number | null>(null);
 
   const currentSlide = hero.slides[slideIdx];
 
@@ -420,35 +420,16 @@ export const HomePage: React.FC = () => {
 
         <div
           ref={instaRef}
-          className="flex gap-4 overflow-x-auto snap-x snap-mandatory pp-no-scrollbar pr-8"
-          style={{ paddingLeft: 'var(--pp-inset)' }}
+          className="flex gap-4 overflow-x-auto snap-x snap-mandatory pp-no-scrollbar pp-carousel-track"
         >
-          {instagram.photos.map((p, idx) => (
-            <div
+          {instagram.photos.map((p) => (
+            <GalleryInfoPhoto
               key={p.img}
-              className="group relative snap-start shrink-0 w-[260px] sm:w-[320px] aspect-square pp-radius overflow-hidden bg-[#EEF2F6]"
-            >
-              <img
-                src={p.img}
-                alt={p.alt}
-                loading="lazy"
-                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
-              />
-              {/* Info button on lifestyle photos */}
-              <button
-                type="button"
-                onClick={() => setInstaInfoIdx((c) => (c === idx ? null : idx))}
-                aria-label="Photo caption"
-                className="absolute top-3 right-3 w-8 h-8 rounded-full bg-[#F8F9FA]/90 text-[#10112A] flex items-center justify-center opacity-100 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity cursor-pointer"
-              >
-                <Info className="w-4 h-4" />
-              </button>
-              {instaInfoIdx === idx && (
-                <div className="absolute inset-x-3 bottom-3 bg-[#10112A]/90 text-[#F8F9FA] text-xs p-3 rounded-xl leading-relaxed">
-                  {p.alt}
-                </div>
-              )}
-            </div>
+              src={p.img}
+              alt={p.alt}
+              className="snap-start shrink-0 w-[260px] sm:w-[320px] aspect-square pp-radius"
+              imgClassName="transition-transform duration-300 group-hover:scale-[1.04]"
+            />
           ))}
         </div>
       </section>

@@ -7,14 +7,67 @@ import {
   findProductByName,
 } from '../lib/catalog';
 import { Link } from '../components/Link';
+import { GalleryInfoPhoto } from '../components/GalleryInfoPhoto';
 import { ProductGrid, productToCard } from '../components/ProductGrid';
 import { FAQGrid, PageHero, TrustedGrid, UspRow } from '../components/Sections';
+
+/* Per-photo focal positioning so people's heads are never clipped inside wide or tall frames */
+const INDUSTRY_IMAGE_POSITION: Record<string, string> = {
+  // Main Industries landing page
+  '/images/industries/landing/hero.webp': 'object-[50%_8%]',
+  '/images/industries/landing/card-audio-visual.webp': 'object-top',
+  '/images/industries/landing/card-banquet-halls-event-centers.webp': 'object-center',
+  '/images/industries/landing/card-conference-convention-centers.webp': 'object-[50%_20%]',
+  '/images/industries/landing/card-hotels.webp': 'object-[50%_25%]',
+  '/images/industries/landing/card-municipalities-government.webp': 'object-top',
+  '/images/industries/landing/card-healthcare-emergency-services.webp': 'object-[50%_25%]',
+  '/images/industries/landing/card-sports-teams.webp': 'object-[50%_28%]',
+  '/images/industries/landing/card-schools.webp': 'object-[50%_25%]',
+  '/images/industries/landing/slide-1.webp': 'object-[50%_35%]',
+  '/images/industries/landing/slide-2.webp': 'object-[50%_25%]',
+  '/images/industries/landing/slide-3.webp': 'object-[50%_18%]',
+  '/images/industries/landing/case-3.webp': 'object-top',
+  '/images/industries/landing/cta.webp': 'object-[60%_20%]',
+
+  // Shared Digital / Accessible cards
+  '/images/industries/_shared/digital-card.webp': 'object-[50%_20%]',
+  '/images/industries/_shared/accessible-card.webp': 'object-[50%_20%]',
+
+  // Individual industry heroes & banners
+  '/images/industries/audio-visual/hero.webp': 'object-top',
+  '/images/industries/banquet-halls-event-centers/banner.webp': 'object-[50%_40%]',
+  '/images/industries/conference-convention-centers/hero.webp': 'object-[50%_25%]',
+  '/images/industries/conference-convention-centers/banner.webp': 'object-[50%_15%]',
+  '/images/industries/hotels/hero.webp': 'object-[50%_32%]',
+  '/images/industries/hotels/banner.webp': 'object-[50%_55%]',
+  '/images/industries/municipalities-government/hero.webp': 'object-[50%_12%]',
+  '/images/industries/municipalities-government/banner.webp': 'object-[50%_20%]',
+  '/images/industries/healthcare-emergency-services/hero.webp': 'object-[50%_22%]',
+  '/images/industries/healthcare-emergency-services/banner.webp': 'object-[50%_35%]',
+  '/images/industries/sports-teams/hero.webp': 'object-[50%_28%]',
+  '/images/industries/sports-teams/banner.webp': 'object-[50%_8%]',
+  '/images/industries/schools/hero.webp': 'object-[50%_38%]',
+  '/images/industries/schools/banner.webp': 'object-[50%_35%]',
+};
+
+const getIndustryImagePos = (src: string): string =>
+  INDUSTRY_IMAGE_POSITION[src] ?? 'object-center';
 
 /* ================= INDUSTRIES LANDING PAGE (/industries/) — Kasia Dec 4 ================= */
 export const IndustriesLandingPage: React.FC = () => {
   const data = INDUSTRIES_LANDING;
   const detailsRef = useRef<HTMLDivElement>(null);
-  const casesRef = useRef<HTMLDivElement>(null);
+
+  const scrollCarousel = (
+    ref: React.RefObject<HTMLDivElement | null>,
+    direction: -1 | 1
+  ) => {
+    const el = ref.current;
+    if (!el) return;
+    const firstCard = el.firstElementChild as HTMLElement | null;
+    const step = firstCard ? firstCard.offsetWidth + 24 : 560;
+    el.scrollBy({ left: direction * step, behavior: 'smooth' });
+  };
 
   const items = data.industryList.items;
 
@@ -25,6 +78,7 @@ export const IndustriesLandingPage: React.FC = () => {
         eyebrow={data.hero.eyebrow}
         title={data.hero.title}
         image={data.hero.image}
+        imagePosition={getIndustryImagePos(data.hero.image)}
         buttonLabel={data.hero.button.label}
         buttonHref={data.hero.button.href}
         titleMaxWidth="max-w-none"
@@ -71,7 +125,7 @@ export const IndustriesLandingPage: React.FC = () => {
                   src={items[0].image}
                   alt={items[0].name}
                   loading="lazy"
-                  className="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-300"
+                  className={`w-full h-full object-cover ${getIndustryImagePos(items[0].image)} hover:scale-[1.02] transition-transform duration-300`}
                 />
               </Link>
             </div>
@@ -88,7 +142,7 @@ export const IndustriesLandingPage: React.FC = () => {
                   src={items[1].image}
                   alt={items[1].name}
                   loading="lazy"
-                  className="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-300"
+                  className={`w-full h-full object-cover ${getIndustryImagePos(items[1].image)} hover:scale-[1.02] transition-transform duration-300`}
                 />
               </Link>
               <div className="mt-6 max-w-3xl">
@@ -120,7 +174,7 @@ export const IndustriesLandingPage: React.FC = () => {
                       src={item.image}
                       alt={item.name}
                       loading="lazy"
-                      className="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-300"
+                      className={`w-full h-full object-cover ${getIndustryImagePos(item.image)} hover:scale-[1.02] transition-transform duration-300`}
                     />
                   </Link>
                   <h3 className="mt-5 text-pp-35 font-semibold text-[#10112A] leading-tight">
@@ -150,7 +204,7 @@ export const IndustriesLandingPage: React.FC = () => {
                   src={items[4].image}
                   alt={items[4].name}
                   loading="lazy"
-                  className="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-300"
+                  className={`w-full h-full object-cover ${getIndustryImagePos(items[4].image)} hover:scale-[1.02] transition-transform duration-300`}
                 />
               </Link>
               <div>
@@ -193,7 +247,7 @@ export const IndustriesLandingPage: React.FC = () => {
                   src={items[5].image}
                   alt={items[5].name}
                   loading="lazy"
-                  className="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-300"
+                  className={`w-full h-full object-cover ${getIndustryImagePos(items[5].image)} hover:scale-[1.02] transition-transform duration-300`}
                 />
               </Link>
             </div>
@@ -210,7 +264,7 @@ export const IndustriesLandingPage: React.FC = () => {
                   src={items[6].image}
                   alt={items[6].name}
                   loading="lazy"
-                  className="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-300"
+                  className={`w-full h-full object-cover ${getIndustryImagePos(items[6].image)} hover:scale-[1.02] transition-transform duration-300`}
                 />
               </Link>
               <div className="mt-6 max-w-3xl">
@@ -240,7 +294,7 @@ export const IndustriesLandingPage: React.FC = () => {
                   src={items[7].image}
                   alt={items[7].name}
                   loading="lazy"
-                  className="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-300"
+                  className={`w-full h-full object-cover ${getIndustryImagePos(items[7].image)} hover:scale-[1.02] transition-transform duration-300`}
                 />
               </Link>
               <div>
@@ -278,7 +332,7 @@ export const IndustriesLandingPage: React.FC = () => {
           <div className="flex items-center gap-2.5 shrink-0">
             <button
               type="button"
-              onClick={() => detailsRef.current?.scrollBy({ left: -620, behavior: 'smooth' })}
+              onClick={() => scrollCarousel(detailsRef, -1)}
               aria-label="Previous slide"
               className="w-11 h-11 rounded-full border border-[#D8E0EA] bg-[#F8F9FA] hover:border-[#2490E3] hover:text-[#136EB4] flex items-center justify-center cursor-pointer"
             >
@@ -286,7 +340,7 @@ export const IndustriesLandingPage: React.FC = () => {
             </button>
             <button
               type="button"
-              onClick={() => detailsRef.current?.scrollBy({ left: 620, behavior: 'smooth' })}
+              onClick={() => scrollCarousel(detailsRef, 1)}
               aria-label="Next slide"
               className="w-11 h-11 rounded-full border border-[#D8E0EA] bg-[#F8F9FA] hover:border-[#2490E3] hover:text-[#136EB4] flex items-center justify-center cursor-pointer"
             >
@@ -297,8 +351,7 @@ export const IndustriesLandingPage: React.FC = () => {
 
         <div
           ref={detailsRef}
-          className="flex gap-6 overflow-x-auto snap-x snap-mandatory pp-no-scrollbar pr-8"
-          style={{ paddingLeft: 'var(--pp-inset)' }}
+          className="flex gap-6 overflow-x-auto snap-x snap-mandatory pp-no-scrollbar pp-carousel-track"
         >
           {data.detailsCarousel.slides.map((slide) => (
             <div
@@ -309,7 +362,7 @@ export const IndustriesLandingPage: React.FC = () => {
                 src={slide.image}
                 alt={slide.title}
                 loading="lazy"
-                className="absolute inset-0 w-full h-full object-cover"
+                className={`absolute inset-0 w-full h-full object-cover ${getIndustryImagePos(slide.image)}`}
               />
               <div
                 className="absolute inset-0"
@@ -334,9 +387,9 @@ export const IndustriesLandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 6. Featured Projects & Case Studies (3 swipeable cards) */}
-      <section className="py-[clamp(44px,5vw,88px)] overflow-hidden">
-        <div className="pp-inset flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+      {/* 6. Featured Projects & Case Studies (3-column grid + View More) */}
+      <section className="pp-inset py-[clamp(44px,5vw,88px)]">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div className="max-w-3xl">
             <h2 className="text-pp-45 font-semibold text-[#10112A]">
               {data.caseStudies.title}
@@ -345,44 +398,24 @@ export const IndustriesLandingPage: React.FC = () => {
               {data.caseStudies.subtitle}
             </p>
           </div>
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="shrink-0">
             <Link href={data.caseStudies.button.href} className="pp-btn-outline text-sm">
               {data.caseStudies.button.label}
             </Link>
-            <button
-              type="button"
-              onClick={() => casesRef.current?.scrollBy({ left: -460, behavior: 'smooth' })}
-              aria-label="Previous case study"
-              className="w-11 h-11 rounded-full border border-[#D8E0EA] bg-[#F8F9FA] hover:border-[#2490E3] hover:text-[#136EB4] flex items-center justify-center cursor-pointer"
-            >
-              <ChevronLeft className="w-5 h-5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => casesRef.current?.scrollBy({ left: 460, behavior: 'smooth' })}
-              aria-label="Next case study"
-              className="w-11 h-11 rounded-full border border-[#D8E0EA] bg-[#F8F9FA] hover:border-[#2490E3] hover:text-[#136EB4] flex items-center justify-center cursor-pointer"
-            >
-              <ChevronRight className="w-5 h-5" />
-            </button>
           </div>
         </div>
 
-        <div
-          ref={casesRef}
-          className="flex gap-6 overflow-x-auto snap-x snap-mandatory pp-no-scrollbar pr-8"
-          style={{ paddingLeft: 'var(--pp-inset)' }}
-        >
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {data.caseStudies.cards.map((card) => (
             <div
               key={card.title}
-              className="relative snap-start shrink-0 w-[84vw] sm:w-[460px] lg:w-[540px] aspect-[4/3] pp-radius overflow-hidden bg-[#10112A] text-[#F8F9FA] flex items-end p-[clamp(22px,2.4vw,40px)]"
+              className="group relative aspect-[4/3] pp-radius overflow-hidden bg-[#10112A] text-[#F8F9FA] flex items-end p-[clamp(22px,2.2vw,36px)]"
             >
               <img
                 src={card.image}
                 alt={card.title}
                 loading="lazy"
-                className="absolute inset-0 w-full h-full object-cover"
+                className={`absolute inset-0 w-full h-full object-cover ${getIndustryImagePos(card.image)} group-hover:scale-[1.02] transition-transform duration-300`}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#10112A]/85 via-[#10112A]/30 to-transparent" />
               <div className="relative z-10">
@@ -407,7 +440,7 @@ export const IndustriesLandingPage: React.FC = () => {
             src={data.cta.image}
             alt={data.cta.title}
             loading="lazy"
-            className="absolute inset-0 w-full h-full object-cover"
+            className={`absolute inset-0 w-full h-full object-cover ${getIndustryImagePos(data.cta.image)}`}
           />
           <div
             className="absolute inset-0"
@@ -470,6 +503,7 @@ export const IndustryDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
         eyebrow={industry.hero.eyebrow}
         title={industry.hero.title}
         image={industry.hero.image}
+        imagePosition={getIndustryImagePos(industry.hero.image)}
         buttonLabel={industry.hero.button.label}
         buttonHref={industry.hero.button.href}
         titleMaxWidth="max-w-[17ch]"
@@ -487,7 +521,7 @@ export const IndustryDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
 
       {/* 3. Blue FeaturePanel (2 columns: story left, 4 white-icon features right) */}
       <section className="pp-inset pb-[clamp(44px,5vw,88px)]">
-        <div className="bg-[#136EB4] text-[#F8F9FA] pp-radius p-[clamp(26px,3.6vw,64px)] grid grid-cols-1 min-[1101px]:grid-cols-2 gap-10 lg:gap-14 items-start">
+        <div className="bg-[#136EB4] text-[#F8F9FA] pp-radius p-[clamp(26px,3.6vw,64px)] grid grid-cols-1 min-[1101px]:grid-cols-2 gap-10 lg:gap-14 items-center">
           <div>
             <h2 className="text-pp-45 font-semibold leading-tight pp-balance">
               {industry.featurePanel.title}
@@ -525,7 +559,7 @@ export const IndustryDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
             src={industry.banner.image}
             alt={industry.banner.title}
             loading="lazy"
-            className="absolute inset-0 w-full h-full object-cover"
+            className={`absolute inset-0 w-full h-full object-cover ${getIndustryImagePos(industry.banner.image)}`}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#10112A]/80 via-[#10112A]/20 to-transparent" />
           <h2 className="relative z-10 text-pp-45 font-semibold leading-tight max-w-2xl pp-balance">
@@ -572,7 +606,7 @@ export const IndustryDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
                   src={card.image}
                   alt={card.title}
                   loading="lazy"
-                  className="w-full h-full object-cover"
+                  className={`w-full h-full object-cover ${getIndustryImagePos(card.image)}`}
                 />
               </div>
               <h3 className="mt-5 text-pp-35 font-semibold text-[#10112A] leading-tight pp-balance">
@@ -659,54 +693,40 @@ export const IndustryDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
           <div className="hidden md:flex flex-col gap-3.5">
             {/* Row 1 */}
             <div className="grid grid-cols-2 gap-3.5 h-[clamp(360px,35vw,640px)]">
-              <div className="pp-radius overflow-hidden bg-[#EEF2F6]">
-                <img
-                  src={photos[0].image}
-                  alt={`${industry.name} gallery 1`}
-                  loading="lazy"
-                  className="w-full h-full object-cover"
-                />
-              </div>
+              <GalleryInfoPhoto
+                src={photos[0].image}
+                alt={`${industry.name} gallery 1`}
+                className="pp-radius"
+              />
               <div className="grid grid-rows-[1.12fr_1fr] gap-3.5">
                 <div className="grid grid-cols-2 gap-3.5">
-                  <div className="pp-radius overflow-hidden bg-[#EEF2F6]">
-                    <img
-                      src={photos[1].image}
-                      alt={`${industry.name} gallery 2`}
-                      loading="lazy"
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <div className="pp-radius overflow-hidden bg-[#EEF2F6]">
-                    <img
-                      src={photos[2].image}
-                      alt={`${industry.name} gallery 3`}
-                      loading="lazy"
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                </div>
-                <div className="pp-radius overflow-hidden bg-[#EEF2F6]">
-                  <img
-                    src={photos[3].image}
-                    alt={`${industry.name} gallery 4`}
-                    loading="lazy"
-                    className="w-full h-full object-cover"
+                  <GalleryInfoPhoto
+                    src={photos[1].image}
+                    alt={`${industry.name} gallery 2`}
+                    className="pp-radius"
+                  />
+                  <GalleryInfoPhoto
+                    src={photos[2].image}
+                    alt={`${industry.name} gallery 3`}
+                    className="pp-radius"
                   />
                 </div>
+                <GalleryInfoPhoto
+                  src={photos[3].image}
+                  alt={`${industry.name} gallery 4`}
+                  className="pp-radius"
+                />
               </div>
             </div>
             {/* Row 2 */}
             <div className="grid grid-cols-[1.25fr_2.3fr_1fr] gap-3.5 h-[clamp(220px,22vw,410px)]">
               {[photos[4], photos[5], photos[6]].map((p, idx) => (
-                <div key={p.image} className="pp-radius overflow-hidden bg-[#EEF2F6]">
-                  <img
-                    src={p.image}
-                    alt={`${industry.name} gallery ${idx + 5}`}
-                    loading="lazy"
-                    className="w-full h-full object-cover"
-                  />
-                </div>
+                <GalleryInfoPhoto
+                  key={p.image}
+                  src={p.image}
+                  alt={`${industry.name} gallery ${idx + 5}`}
+                  className="pp-radius"
+                />
               ))}
             </div>
           </div>
@@ -714,19 +734,14 @@ export const IndustryDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
           {/* Mobile Simplified Grid */}
           <div className="grid grid-cols-2 gap-3 md:hidden">
             {photos.map((p, idx) => (
-              <div
+              <GalleryInfoPhoto
                 key={p.image}
-                className={`pp-radius overflow-hidden bg-[#EEF2F6] ${
+                src={p.image}
+                alt={`${industry.name} gallery ${idx + 1}`}
+                className={`pp-radius ${
                   idx === 0 ? 'col-span-2 aspect-[16/10]' : 'aspect-square'
                 }`}
-              >
-                <img
-                  src={p.image}
-                  alt={`${industry.name} gallery ${idx + 1}`}
-                  loading="lazy"
-                  className="w-full h-full object-cover"
-                />
-              </div>
+              />
             ))}
           </div>
         </section>

@@ -243,8 +243,8 @@ export const Header: React.FC<HeaderProps> = ({ hasFullBleedHero }) => {
   }, [selectedLineObj]);
 
   const navItems: Array<{ label: string; key: MegaKey; href?: string }> = [
-    { label: 'Products', key: 'products' },
-    { label: 'Industries', key: 'industries' },
+    { label: 'Products', key: 'products', href: '/products/' },
+    { label: 'Industries', key: 'industries', href: '/industries/' },
     { label: 'Resources', key: 'resources' },
     { label: 'Why Podium Pros', key: 'why' },
     { label: 'Contact', key: null, href: '/contact-us/' },
@@ -354,7 +354,24 @@ export const Header: React.FC<HeaderProps> = ({ hasFullBleedHero }) => {
             className="hidden min-[1101px]:flex items-center gap-[clamp(16px,2.3vw,46px)] min-w-0"
           >
             {navItems.map((item) =>
-              item.key ? (
+              item.key && item.href ? (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  aria-expanded={openMenu === item.key}
+                  aria-controls={`mega-${item.key}`}
+                  onMouseEnter={() => scheduleOpenMenu(item.key)}
+                  onFocus={() => scheduleOpenMenu(item.key)}
+                  onNavigate={closeAllMenus}
+                  className={`flex items-center h-[var(--pp-header-h)] text-[clamp(16px,1.04vw,20px)] font-semibold whitespace-nowrap shrink-0 border-b-[3px] transition-colors ${
+                    openMenu === item.key || path === item.href
+                      ? 'text-[#2490E3] border-[#2490E3]'
+                      : 'border-transparent hover:text-[#2490E3]'
+                  } ${!isSolid ? 'drop-shadow-[0_1px_6px_rgba(16,17,42,0.55)]' : ''}`}
+                >
+                  {item.label}
+                </Link>
+              ) : item.key ? (
                 <button
                   key={item.label}
                   type="button"
