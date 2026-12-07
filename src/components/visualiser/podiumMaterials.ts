@@ -172,11 +172,11 @@ export function createPodiumMaterialLibrary(ctx: MaterialFactoryContext): Podium
     return t;
   };
 
-  const brushedPanelTex = createBrushedMetalTextures('#cfd7e1', 0.14, ctx.maxAnisotropy);
+  const brushedPanelTex = createBrushedMetalTextures('#dfe6f0', 0.12, ctx.maxAnisotropy);
   trackTex(brushedPanelTex.map);
   trackTex(brushedPanelTex.roughnessMap);
 
-  const silverExtTex = createBrushedMetalTextures('#dce4ee', 0.11, ctx.maxAnisotropy);
+  const silverExtTex = createBrushedMetalTextures('#e8eff7', 0.09, ctx.maxAnisotropy);
   trackTex(silverExtTex.map);
   trackTex(silverExtTex.roughnessMap);
 
@@ -186,58 +186,63 @@ export function createPodiumMaterialLibrary(ctx: MaterialFactoryContext): Podium
 
   const matteBlack = trackMat(
     new THREE.MeshStandardMaterial({
-      color: '#171920',
-      roughness: 0.72,
-      metalness: 0.22,
+      color: '#1b1e26',
+      roughness: 0.54,
+      metalness: 0.26,
+      envMapIntensity: 1.05,
     })
   );
 
   const matteBlackExtrusion = trackMat(
     new THREE.MeshStandardMaterial({
-      color: '#1b1e27',
-      roughness: 0.56,
-      metalness: 0.36,
+      color: '#1f232d',
+      roughness: 0.42,
+      metalness: 0.44,
+      envMapIntensity: 1.15,
     })
   );
 
-  // Distinct, crisp anodized brushed silver extrusion (addresses client feedback)
+  // Crisp bright satin anodized brushed silver extrusion matching real studio photos
   const brushedSilverExtrusion = trackMat(
     new THREE.MeshPhysicalMaterial({
-      color: '#e2e9f2',
+      color: '#eef3f9',
       map: silverExtTex.map,
       roughnessMap: silverExtTex.roughnessMap,
-      roughness: 0.25,
-      metalness: 0.88,
-      clearcoat: 0.35,
-      clearcoatRoughness: 0.2,
+      roughness: 0.27,
+      metalness: 0.68,
+      clearcoat: 0.28,
+      clearcoatRoughness: 0.22,
+      envMapIntensity: 1.18,
     })
   );
 
   const silverGrooveDark = trackMat(
     new THREE.MeshStandardMaterial({
-      color: '#5b6778',
-      roughness: 0.45,
-      metalness: 0.72,
+      color: '#525e6f',
+      roughness: 0.46,
+      metalness: 0.62,
     })
   );
 
   const brushedAluminumPanel = trackMat(
     new THREE.MeshPhysicalMaterial({
-      color: '#d8e0ea',
+      color: '#e4ebf4',
       map: brushedPanelTex.map,
       roughnessMap: brushedPanelTex.roughnessMap,
-      roughness: 0.28,
-      metalness: 0.86,
-      clearcoat: 0.2,
+      roughness: 0.3,
+      metalness: 0.64,
+      clearcoat: 0.18,
       clearcoatRoughness: 0.28,
+      envMapIntensity: 1.12,
     })
   );
 
   const matteBlackPanel = trackMat(
     new THREE.MeshStandardMaterial({
-      color: '#16181f',
-      roughness: 0.76,
-      metalness: 0.22,
+      color: '#181b23',
+      roughness: 0.62,
+      metalness: 0.24,
+      envMapIntensity: 0.95,
     })
   );
 
@@ -247,51 +252,54 @@ export function createPodiumMaterialLibrary(ctx: MaterialFactoryContext): Podium
       map: komoBlackTex,
       bumpMap: komoBlackTex,
       bumpScale: 0.008,
-      roughness: 0.88,
+      roughness: 0.86,
       metalness: 0.08,
     })
   );
 
   const komotexGreyPanel = trackMat(
     new THREE.MeshStandardMaterial({
-      color: '#89929f',
+      color: '#8e97a4',
       map: komoGreyTex,
       bumpMap: komoGreyTex,
       bumpScale: 0.008,
-      roughness: 0.85,
+      roughness: 0.84,
       metalness: 0.08,
     })
   );
 
   const frostedAcrylic = trackMat(
     new THREE.MeshPhysicalMaterial({
-      color: '#eaf1f8',
-      transmission: ctx.isSoftwareGl ? 0 : 0.72,
+      color: '#f2f6fb',
+      transmission: ctx.isSoftwareGl ? 0 : 0.48,
       transparent: true,
-      opacity: ctx.isSoftwareGl ? 0.68 : 0.96,
-      roughness: 0.36,
-      metalness: 0.04,
+      opacity: ctx.isSoftwareGl ? 0.78 : 0.94,
+      roughness: 0.42,
+      metalness: 0.02,
       ior: 1.49,
-      thickness: 0.18,
-      clearcoat: 0.35,
-      clearcoatRoughness: 0.3,
+      thickness: 0.16,
+      clearcoat: 0.26,
+      clearcoatRoughness: 0.32,
+      envMapIntensity: 1.1,
     })
   );
 
   const clearAcrylic = trackMat(
     new THREE.MeshPhysicalMaterial({
-      color: '#f2f8ff',
-      transmission: ctx.isSoftwareGl ? 0 : 0.92,
+      color: '#eef6ff',
+      transmission: ctx.isSoftwareGl ? 0 : 0.9,
       transparent: true,
-      opacity: ctx.isSoftwareGl ? 0.32 : 1,
-      roughness: 0.06,
-      metalness: 0.04,
-      ior: 1.5,
-      thickness: 0.24,
-      attenuationColor: new THREE.Color('#dceeff'),
-      attenuationDistance: 4.0,
+      opacity: ctx.isSoftwareGl ? 0.34 : 1,
+      roughness: 0.05,
+      metalness: 0.02,
+      ior: 1.49,
+      reflectivity: 0.9,
+      thickness: 0.22,
+      attenuationColor: new THREE.Color('#d8ecff'),
+      attenuationDistance: 4.5,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.05,
+      clearcoatRoughness: 0.04,
+      envMapIntensity: 1.35,
       depthWrite: false,
     })
   );

@@ -19,6 +19,7 @@ export type PanelKind =
   | 'brushed'
   | 'matte-black'
   | 'frosted'
+  | 'clear'
   | 'komotex-black'
   | 'komotex-grey'
   | 'wood';
@@ -61,8 +62,8 @@ export type PodiumArchetype =
   | 'water-table-acrylic';
 
 export interface ActiveAccessories3D {
-  gooseneckCount: number; // 0, 1, or 2
-  xlrMountCount: number; // 0, 1, or 2
+  gooseneckCount: number;
+  xlrMountCount: number;
   wirelessMic: boolean;
   ledLight: boolean;
   powerModule: boolean;
@@ -152,14 +153,384 @@ export function resolveArchetype(
   return 'h2';
 }
 
-function createCurvedPanelShape(width: number, curveDepth: number, thickness: number): THREE.Shape {
-  const shape = new THREE.Shape();
-  shape.moveTo(-width / 2, 0);
-  shape.quadraticCurveTo(0, curveDepth, width / 2, 0);
-  shape.lineTo(width / 2, thickness);
-  shape.quadraticCurveTo(0, curveDepth + thickness, -width / 2, thickness);
-  shape.lineTo(-width / 2, 0);
-  return shape;
+// =============================================================================
+// PRECISION ARCHITECTURAL GEOMETRY HELPERS (ZERO GAPS, EXACT SLOPED MITERS)
+// =============================================================================
+
+type Pt2 = [number, number]; // [x, z] in world horizontal plane (-Z = Audience Front, +Z = Presenter Rear)
+
+/**
+ * Builds a watertight, outward-normal-verified lofted solid between a bottom 2D (x, z)
+ * contour at `bottomY` and a top 2D (x, z) contour whose Y coordinate follows `topYAtZ(z)`.
+ * Supports arbitrary tapering (VH1/VH3/Executive/Empire/Speaker's) and exact sloped reading-top miters!
+ */
+function createLoftedSolidGeometry(
+  botPts: Pt2[],
+  topPts: Pt2[],
+  bottomY: number,
+  topYAtZ: (z: number) => number,
+  options?: { capTop?: boolean; capBottom?: boolean; openBack?: boolean }
+): THREE.BufferGeometry {
+  const n = botPts.length;
+  const capTop = options?.capTop ?? true;
+  const capBottom = options?.capBottom ?? true;
+  const openBack = options?.openBack ?? false;
+
+  // Compute signed area in (x, z) so winding is guaranteed outward-facing (+Y up, right-handed Three.js)
+  let area2 = 0;
+  for (let i = 0; i < n; i++) {
+    const [x0, z0] = botPts[i];
+    const [x1, z1] = botPts[(i + 1) % n];
+    area2 += x0 * z1 - x1 * z0;
+  }
+  const bPts = area2 < 0 ? [...botPts].reverse() : botPts;
+  const tPts = area2 < 0 ? [...topPts].reverse() : topPts;
+
+  // Perimeter arc-length for clean planar/box UV mapping (prevents woodgrain stretching)
+  const uCoords: number[] = [0];
+  let totalPerim = 0;
+  for (let i = 0; i < n; i++) {
+    const [x0, z0] = bPts[i];
+    const [x1, z1] = bPts[(i + 1) % n];
+    totalPerim += Math.hypot(x1 - x0, z1 - z0);
+    uCoords.push(totalPerim);
+  }
+  const uvScale = 1 / Math.max(2.5, totalPerim * 0.35);
+
+  const positions: number[] = [];
+  const uvs: number[] = [];
+
+  const pushTri = (
+    a: [number, number, number],
+    b: [number, number, number],
+    c: [number, number, number],
+    ua: [number, number],
+    ub: [number, number],
+    uc: [number, number]
+  ) => {
+    positions.push(...a, ...b, ...c);
+    uvs.push(...ua, ...ub, ...uc);
+  };
+
+  const segLimit = openBack ? n - 1 : n;
+  for (let i = 0; i < segLimit; i++) {
+    const j = (i + 1) % n;
+    const [bx0, bz0] = bPts[i];
+    const [bx1, bz1] = bPts[j];
+    const [tx0, tz0] = tPts[i];
+    const [tx1, tz1] = tPts[j];
+    const ty0 = topYAtZ(tz0);
+    const ty1 = topYAtZ(tz1);
+
+    const v0: [number, number, number] = [bx0, bottomY, bz0];
+    const v1: [number, number, number] = [bx1, bottomY, bz1];
+    const v2: [number, number, number] = [tx1, ty1, tz1];
+    const v3: [number, number, number] = [tx0, ty0, tz0];
+
+    const u0 = uCoords[i] * uvScale;
+    const u1 = uCoords[i + 1] * uvScale;
+    const vh0 = (ty0 - bottomY) * 0.25;
+    const vh1 = (ty1 - bottomY) * 0.25;
+
+    // Outward winding for CW polygon in (x, z) when looking down from +Y
+    pushTri(v0, v3, v2, [u0, 0], [u0, vh0], [u1, vh1]);
+    pushTri(v0, v2, v1, [u0, 0], [u1, vh1], [u1, 0]);
+  }
+
+  // Fan caps (centroid works cleanly for all convex & arched-front cabinet shapes)
+  if (capTop && !openBack) {
+    let cx = 0;
+    let cz = 0;
+    for (const [x, z] of tPts) {
+      cx += x;
+      cz += z;
+    }
+    cx /= n;
+    cz /= n;
+    const cy = topYAtZ(cz);
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      const [x0, z0] = tPts[i];
+      const [x1, z1] = tPts[j];
+      pushTri(
+        [cx, cy, cz],
+        [x1, topYAtZ(z1), z1],
+        [x0, topYAtZ(z0), z0],
+        [0.5, 0.5],
+        [0.5 + (x1 - cx) * 0.25, 0.5 + (z1 - cz) * 0.25],
+        [0.5 + (x0 - cx) * 0.25, 0.5 + (z0 - cz) * 0.25]
+      );
+    }
+  }
+
+  if (capBottom && !openBack) {
+    let cx = 0;
+    let cz = 0;
+    for (const [x, z] of bPts) {
+      cx += x;
+      cz += z;
+    }
+    cx /= n;
+    cz /= n;
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      const [x0, z0] = bPts[i];
+      const [x1, z1] = bPts[j];
+      pushTri(
+        [cx, bottomY, cz],
+        [x0, bottomY, z0],
+        [x1, bottomY, z1],
+        [0.5, 0.5],
+        [0.5 + (x0 - cx) * 0.25, 0.5 + (z0 - cz) * 0.25],
+        [0.5 + (x1 - cx) * 0.25, 0.5 + (z1 - cz) * 0.25]
+      );
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/**
+ * Miters ANY vertical BufferGeometry (centered on Y or starting at bottomY) so its top edge
+ * terminates flush along the exact sloped reading-top plane `topYAtZ(z)`.
+ */
+function miterGeometryToReadingPlane(
+  geo: THREE.BufferGeometry,
+  bottomY: number,
+  flatTopY: number,
+  topYAtZ: (z: number) => number,
+  worldOffset: [number, number, number] = [0, 0, 0]
+): void {
+  const pos = geo.attributes.position as THREE.BufferAttribute;
+  const span = Math.max(0.001, flatTopY - bottomY);
+  const [ox, oy, oz] = worldOffset;
+
+  for (let i = 0; i < pos.count; i++) {
+    const wy = pos.getY(i) + oy;
+    const wz = pos.getZ(i) + oz;
+    const t = Math.max(0, Math.min(1, (wy - bottomY) / span));
+    const targetTop = topYAtZ(wz);
+    const newWy = bottomY + t * (targetTop - bottomY);
+    pos.setY(i, newWy - oy);
+  }
+  pos.needsUpdate = true;
+  geo.computeVertexNormals();
+}
+
+/**
+ * Generates a D-curved side extrusion horizontal cross-section [x, z] for Podium Pros
+ * VH1, H2, VH3, and H2W columns. `outerX` is the outermost edge (+ for right, - for left).
+ */
+function makeCurvedExtrusionContour(
+  innerX: number,
+  outerX: number,
+  frontZ: number,
+  backZ: number,
+  side: -1 | 1,
+  arcSegs = 12
+): Pt2[] {
+  const pts: Pt2[] = [];
+  const midZ = (frontZ + backZ) / 2;
+  const halfD = (backZ - frontZ) / 2;
+  const colW = Math.abs(outerX - innerX);
+  // Inner flat rail face (against front panel & interior shelf)
+  pts.push([innerX, backZ]);
+  pts.push([innerX, frontZ]);
+  // Crisp outer curved arc sweeping from front edge through exact outerX peak to rear edge
+  const edgeX = innerX + side * (colW * 0.42);
+  // Quadratic Bezier peak at t=0.5 is 0.5*edgeX + 0.5*cx => cx = 2*outerX - edgeX hits outerX exactly!
+  const cx = 2 * outerX - edgeX;
+  for (let i = 0; i <= arcSegs; i++) {
+    const t = i / arcSegs;
+    const u = 1 - t;
+    const x = u * u * edgeX + 2 * u * t * cx + t * t * edgeX;
+    const z = u * u * frontZ + 2 * u * t * midZ + t * t * backZ;
+    pts.push([x, Math.max(frontZ, Math.min(backZ, z))]);
+  }
+  void halfD;
+  return pts;
+}
+
+/**
+ * Generates a unified curved-front barrel / D-cabinet contour [x, z] (exact footprint
+ * for Motorized Adjustable, Motorized Accessible shroud, and Curved-Front Wood Executive).
+ */
+function makeCurvedFrontCabinetContour(
+  width: number,
+  frontZ: number,
+  backZ: number,
+  frontBow: number, // positive number = curves forward toward -Z
+  frontSegs = 20,
+  sideCurve = 0
+): Pt2[] {
+  const hw = width / 2;
+  const pts: Pt2[] = [];
+  // Back edge (right -> left)
+  pts.push([hw, backZ]);
+  pts.push([-hw, backZ]);
+  // Left side (back -> front, with optional subtle outward bow)
+  if (sideCurve > 0.005) {
+    const midZ = (frontZ + backZ) / 2;
+    for (let i = 1; i < 6; i++) {
+      const t = i / 6;
+      const u = 1 - t;
+      const x = -hw - 2 * u * t * sideCurve;
+      const z = u * backZ + t * frontZ;
+      pts.push([x, z]);
+    }
+    void midZ;
+  }
+  // Curved audience front (-hw, frontZ) -> (0, frontZ - frontBow) -> (+hw, frontZ)
+  for (let i = 0; i <= frontSegs; i++) {
+    const t = i / frontSegs;
+    const u = 1 - t;
+    const x = -hw + width * t;
+    const z = frontZ - 2 * u * t * (frontBow * 2); // quadratic peak at frontZ - frontBow
+    pts.push([x, z]);
+  }
+  // Right side (front -> back)
+  if (sideCurve > 0.005) {
+    for (let i = 1; i < 6; i++) {
+      const t = i / 6;
+      const u = 1 - t;
+      const x = hw + 2 * u * t * sideCurve;
+      const z = u * frontZ + t * backZ;
+      pts.push([x, z]);
+    }
+  }
+  return pts;
+}
+
+/**
+ * Builds a vertical thin curved panel (front face) that can also taper in width from bottom to top
+ * and miter cleanly to `topYAtZ(z)`.
+ */
+function createCurvedTaperedPanelGeometry(
+  botW: number,
+  topW: number,
+  frontZ: number,
+  frontBow: number,
+  thickness: number,
+  bottomY: number,
+  topYAtZ: (z: number) => number,
+  segs = 24
+): THREE.BufferGeometry {
+  const makeRibbon = (w: number): Pt2[] => {
+    const hw = w / 2;
+    const pts: Pt2[] = [];
+    // Front face left -> right
+    for (let i = 0; i <= segs; i++) {
+      const t = i / segs;
+      const u = 1 - t;
+      const x = -hw + w * t;
+      const z = frontZ - 4 * u * t * frontBow;
+      pts.push([x, z]);
+    }
+    // Back face right -> left
+    for (let i = segs; i >= 0; i--) {
+      const t = i / segs;
+      const u = 1 - t;
+      const x = -hw + w * t;
+      const z = frontZ - 4 * u * t * frontBow + thickness;
+      pts.push([x, z]);
+    }
+    return pts;
+  };
+  return createLoftedSolidGeometry(makeRibbon(botW), makeRibbon(topW), bottomY, topYAtZ);
+}
+
+/**
+ * Builds the iconic vertical curved crescent valance/apron tucked directly under the front
+ * reading-surface lip on VH1, H2, VH3, Motorized Adjustable, and Motorized Accessible.
+ */
+function createVerticalCrescentValance(
+  width: number,
+  zFront: number,
+  topEdgeY: number,
+  sideDrop: number,
+  centerDrop: number,
+  frontBow: number,
+  thickness: number,
+  mat: THREE.Material,
+  disposables: Array<{ dispose: () => void }>
+): THREE.Mesh {
+  const segs = 28;
+  const hw = width / 2;
+  const positions: number[] = [];
+  const uvs: number[] = [];
+
+  const pushQuad = (
+    a: [number, number, number],
+    b: [number, number, number],
+    c: [number, number, number],
+    d: [number, number, number]
+  ) => {
+    positions.push(...a, ...b, ...c, ...a, ...c, ...d);
+    uvs.push(0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1);
+  };
+
+  const sample = (t: number) => {
+    const u = 1 - t;
+    const x = -hw + width * t;
+    const z = zFront - 4 * u * t * frontBow;
+    // Smooth crescent arc: sideDrop at ends, centerDrop at middle
+    const drop = sideDrop + (centerDrop - sideDrop) * Math.sin(t * Math.PI);
+    return { x, z, yTop: topEdgeY, yBot: topEdgeY - drop };
+  };
+
+  for (let i = 0; i < segs; i++) {
+    const p0 = sample(i / segs);
+    const p1 = sample((i + 1) / segs);
+    const f0t: [number, number, number] = [p0.x, p0.yTop, p0.z];
+    const f1t: [number, number, number] = [p1.x, p1.yTop, p1.z];
+    const f1b: [number, number, number] = [p1.x, p1.yBot, p1.z];
+    const f0b: [number, number, number] = [p0.x, p0.yBot, p0.z];
+
+    const b0t: [number, number, number] = [p0.x, p0.yTop, p0.z + thickness];
+    const b1t: [number, number, number] = [p1.x, p1.yTop, p1.z + thickness];
+    const b1b: [number, number, number] = [p1.x, p1.yBot, p1.z + thickness];
+    const b0b: [number, number, number] = [p0.x, p0.yBot, p0.z + thickness];
+
+    // Front face (-Z)
+    pushQuad(f0b, f0t, f1t, f1b);
+    // Back face (+Z)
+    pushQuad(b1b, b1t, b0t, b0b);
+    // Bottom rim
+    pushQuad(b0b, f0b, f1b, b1b);
+    // Top rim
+    pushQuad(f0t, b0t, b1t, f1t);
+  }
+
+  // Left & Right end caps
+  const left = sample(0);
+  pushQuad(
+    [left.x, left.yBot, left.z + thickness],
+    [left.x, left.yTop, left.z + thickness],
+    [left.x, left.yTop, left.z],
+    [left.x, left.yBot, left.z]
+  );
+  const right = sample(1);
+  pushQuad(
+    [right.x, right.yBot, right.z],
+    [right.x, right.yTop, right.z],
+    [right.x, right.yTop, right.z + thickness],
+    [right.x, right.yBot, right.z + thickness]
+  );
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.computeVertexNormals();
+  disposables.push(geo);
+
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return mesh;
 }
 
 function createRoundedRectShape(width: number, depth: number, radius: number): THREE.Shape {
@@ -183,11 +554,11 @@ function createArchedFrontBaseShape(
   width: number,
   depth: number,
   frontBow = 0.24,
-  backCutout = 0.08
+  backCutout = 0.04
 ): THREE.Shape {
   const hw = width / 2;
   const hd = depth / 2;
-  const r = 0.12;
+  const r = 0.11;
   const shape = new THREE.Shape();
   shape.moveTo(-hw + r, -hd);
   shape.quadraticCurveTo(0, -hd - frontBow, hw - r, -hd);
@@ -205,120 +576,35 @@ function createArchedFrontBaseShape(
   return shape;
 }
 
-function createTrapezoidTopShape(
+function createReadingTopShape(
   audienceW: number,
   presenterW: number,
   depth: number,
   frontCurve: number
 ): THREE.Shape {
+  const r = 0.09;
+  const aw = audienceW / 2;
+  const pw = presenterW / 2;
+  const hd = depth / 2;
   const shape = new THREE.Shape();
-  shape.moveTo(-presenterW / 2, depth / 2);
-  shape.lineTo(presenterW / 2, depth / 2);
-  shape.lineTo(audienceW / 2, -depth / 2);
-  shape.quadraticCurveTo(0, -depth / 2 - frontCurve, -audienceW / 2, -depth / 2);
-  shape.lineTo(-presenterW / 2, depth / 2);
+  shape.moveTo(-pw + r, hd);
+  shape.lineTo(pw - r, hd);
+  shape.quadraticCurveTo(pw, hd, pw, hd - r);
+  shape.lineTo(aw, -hd + r);
+  shape.quadraticCurveTo(aw, -hd, aw - r, -hd);
+  shape.quadraticCurveTo(0, -hd - frontCurve, -aw + r, -hd);
+  shape.quadraticCurveTo(-aw, -hd, -aw, -hd + r);
+  shape.lineTo(-pw, hd - r);
+  shape.quadraticCurveTo(-pw, hd, -pw + r, hd);
   return shape;
 }
 
-/**
- * Creates a smooth curved-outward Podium Pros aluminum extrusion profile (D-arc outer flank),
- * matching real VH1, H2, VH3, H2W studio photographs (not blocky square boxes).
- */
-function createCurvedSideExtrusion(
-  w: number,
-  h: number,
-  d: number,
-  side: -1 | 1,
-  extMat: THREE.Material,
-  seamMat: THREE.Material,
-  hasCenterSeam: boolean,
-  disposables: Array<{ dispose: () => void }>
-): THREE.Group {
-  const grp = new THREE.Group();
-  const s = new THREE.Shape();
-  // Cross-section in X-Y (will rotate X by PI/2 so Y -> +Z depth, extrude down by h)
-  // Inner face sits flush against the front/rear panel; outer flank curves smoothly outward.
-  if (side === 1) {
-    s.moveTo(-w * 0.45, -d / 2);
-    s.lineTo(w * 0.18, -d / 2);
-    s.quadraticCurveTo(w * 0.65, 0, w * 0.18, d / 2);
-    s.lineTo(-w * 0.45, d / 2);
-    s.closePath();
-  } else {
-    s.moveTo(w * 0.45, -d / 2);
-    s.lineTo(-w * 0.18, -d / 2);
-    s.quadraticCurveTo(-w * 0.65, 0, -w * 0.18, d / 2);
-    s.lineTo(w * 0.45, d / 2);
-    s.closePath();
-  }
-
-  const geo = new THREE.ExtrudeGeometry(s, {
-    depth: h,
-    bevelEnabled: false,
-    curveSegments: 24,
-  });
-  geo.translate(0, 0, -h / 2);
-  disposables.push(geo);
-
-  const mesh = new THREE.Mesh(geo, extMat);
-  mesh.rotation.x = Math.PI / 2;
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
-  grp.add(mesh);
-
-  // Authentic vertical mid-column architectural seam line visible on H2, VH3, H2W
-  if (hasCenterSeam) {
-    const seamGeo = new THREE.BoxGeometry(0.016, h * 0.996, 0.022);
-    disposables.push(seamGeo);
-    const seam = new THREE.Mesh(seamGeo, seamMat);
-    seam.position.set(side * (w * 0.42), 0, 0);
-    grp.add(seam);
-  }
-
-  return grp;
-}
-
-/**
- * Creates a tapered trapezoidal vertical panel (narrower at bottom, wider at top)
- * matching VH1 & VH3's real V-tapered aluminum front silhouette.
- */
-function createTaperedFrontPanel(
-  topW: number,
-  botW: number,
-  h: number,
-  thickness: number,
-  mat: THREE.Material,
-  disposables: Array<{ dispose: () => void }>
-): THREE.Mesh {
-  const s = new THREE.Shape();
-  s.moveTo(-botW / 2, -h / 2);
-  s.lineTo(botW / 2, -h / 2);
-  s.lineTo(topW / 2, h / 2);
-  s.lineTo(-topW / 2, h / 2);
-  s.closePath();
-
-  const geo = new THREE.ExtrudeGeometry(s, {
-    depth: thickness,
-    bevelEnabled: false,
-  });
-  geo.translate(0, 0, -thickness / 2);
-  disposables.push(geo);
-
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
-  return mesh;
-}
-
 function createAcrylicEdgeLines(geometry: THREE.BufferGeometry, color = '#cde5ff'): THREE.LineSegments {
-  const edges = new THREE.EdgesGeometry(geometry, 26);
-  const lineMat = new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.52 });
+  const edges = new THREE.EdgesGeometry(geometry, 28);
+  const lineMat = new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.48 });
   return new THREE.LineSegments(edges, lineMat);
 }
 
-/**
- * Adds 4 machined chrome corner feet used on all Podium Pros Acrylic lecterns.
- */
 function addAcrylicCornerFeet(
   parent: THREE.Group,
   baseW: number,
@@ -327,18 +613,18 @@ function addAcrylicCornerFeet(
   rubberMat: THREE.Material,
   disposables: Array<{ dispose: () => void }>
 ): void {
-  const capGeo = new THREE.CylinderGeometry(0.048, 0.048, 0.035, 16);
-  const padGeo = new THREE.CylinderGeometry(0.055, 0.055, 0.04, 16);
+  const capGeo = new THREE.CylinderGeometry(0.044, 0.044, 0.032, 16);
+  const padGeo = new THREE.CylinderGeometry(0.052, 0.052, 0.04, 16);
   disposables.push(capGeo, padGeo);
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
-      const fx = sx * (baseW * 0.41);
-      const fz = sz * (baseD * 0.4);
+      const fx = sx * (baseW * 0.42);
+      const fz = sz * (baseD * 0.41);
       const pad = new THREE.Mesh(padGeo, rubberMat);
       pad.position.set(fx, 0.02, fz);
       parent.add(pad);
       const cap = new THREE.Mesh(capGeo, chromeMat);
-      cap.position.set(fx, 0.175, fz);
+      cap.position.set(fx, 0.165, fz);
       parent.add(cap);
     }
   }
@@ -355,17 +641,15 @@ export function buildPodium3D(
   const archetype = resolveArchetype(input.sku, input.materialCategory);
   const isSilverExt = input.extrusionId === 'silver';
   const isMahoganyExt = input.extrusionId === 'thermo-mahogany';
-  const isWoodExt =
-    input.extrusionId === 'thermo-walnut' ||
-    isMahoganyExt ||
-    input.materialCategory === 'wood';
+  const isThermoWood =
+    input.extrusionId === 'thermo-walnut' || isMahoganyExt;
 
   const woodExtMat = mats.createWoodMaterial(
     input.materialCategory === 'wood'
       ? input.panelSwatchColor
       : isMahoganyExt
         ? '#4E1F1B'
-        : '#5A3A24',
+        : '#6B482D',
     input.materialCategory === 'wood'
       ? input.panelTextureUrl
       : isMahoganyExt
@@ -374,28 +658,28 @@ export function buildPodium3D(
     input.onAsyncTextureReady
   );
 
-  // Resolve primary frame/column & top/base materials
+  // Authentic Podium Pros Material Pairing:
+  // On VH1 Custom / H2 Custom (Thermo Woodgrain), top/valance/base are Walnut/Mahogany while side extrusions remain Brushed Silver!
   const frameMat: THREE.Material =
-    input.materialCategory === 'acrylic'
-      ? mats.clearAcrylic
-      : isSilverExt
-        ? mats.brushedSilverExtrusion
-        : isWoodExt
-          ? woodExtMat
-          : mats.matteBlackExtrusion;
-
-  const seamMat: THREE.Material = isSilverExt ? mats.silverGrooveDark : mats.darkRubber;
-
-  const topBaseMat: THREE.Material =
     input.materialCategory === 'acrylic'
       ? mats.clearAcrylic
       : input.materialCategory === 'wood'
         ? woodExtMat
-        : isWoodExt
-          ? woodExtMat
-          : mats.matteBlack;
+        : isSilverExt || isThermoWood
+          ? mats.brushedSilverExtrusion
+          : mats.matteBlackExtrusion;
 
-  // Resolve customizable front panel material
+  const seamMat: THREE.Material =
+    isSilverExt || isThermoWood ? mats.silverGrooveDark : mats.darkRubber;
+
+  const topBaseMat: THREE.Material =
+    input.materialCategory === 'acrylic'
+      ? mats.clearAcrylic
+      : input.materialCategory === 'wood' || isThermoWood
+        ? woodExtMat
+        : mats.matteBlack;
+
+  // Customizable front panel material
   let panelMat: THREE.Material = mats.brushedAluminumPanel;
   switch (input.panelKind) {
     case 'brushed':
@@ -403,6 +687,9 @@ export function buildPodium3D(
       break;
     case 'matte-black':
       panelMat = mats.matteBlackPanel;
+      break;
+    case 'clear':
+      panelMat = mats.clearAcrylic;
       break;
     case 'frosted':
       panelMat = mats.frostedAcrylic;
@@ -422,7 +709,7 @@ export function buildPodium3D(
       break;
   }
 
-  // Real-world proportions per archetype (1 unit ≈ 10 inches)
+  // Real-world proportions per archetype (1 unit ≈ 10 inches; standard lectern ~46-48" tall)
   const isWide =
     archetype === 'h2w' ||
     archetype === 'h2w-media' ||
@@ -438,91 +725,122 @@ export function buildPodium3D(
     archetype === 'water-table-aluminum' || archetype === 'water-table-acrylic';
 
   const bodyW = isWaterTable
-    ? 2.0
+    ? 1.95
     : archetype === 'ada-accessible'
-      ? 3.75
-      : isWide
-        ? 3.25
-        : archetype === 'vh1' || archetype === 'acrylic-column' || archetype === 'acrylic-fs'
-          ? 2.15
-          : archetype === 'cs1' || archetype === 'octopod'
-            ? 2.35
-            : archetype === 'vh3' || archetype === 'wood-concierge'
+      ? 3.55
+      : archetype === 'h2w' || archetype === 'h2w-media' || archetype === 'digital-h2w'
+        ? 2.88
+        : archetype === 'cs2' || archetype === 'digital-cs2'
+          ? 2.85
+          : archetype === 'wood-executive' || archetype === 'wood-executive-ada'
+            ? 2.85
+            : archetype === 'wood-empire'
               ? 2.55
-              : 2.45;
+              : archetype === 'vh1'
+                ? 2.18
+                : archetype === 'vh3'
+                  ? 2.48
+                  : archetype === 'cs1'
+                    ? 2.02
+                    : archetype === 'octopod'
+                      ? 1.08
+                      : archetype === 'acrylic-column' || archetype === 'acrylic-fs'
+                        ? 1.48
+                        : archetype === 'acrylic-flare'
+                          ? 1.38
+                          : archetype === 'acrylic-gala'
+                            ? 1.85
+                            : archetype === 'acrylic-z'
+                              ? 2.2
+                              : 2.38;
 
-  const bodyH = isWaterTable ? 3.2 : archetype === 'ada-accessible' ? 4.45 : 4.82;
+  const bodyH = isWaterTable ? 3.2 : archetype === 'ada-accessible' ? 4.4 : 4.78;
   const bodyD = isWaterTable
-    ? 1.45
+    ? 1.4
     : archetype === 'ada-accessible'
-      ? 1.85
+      ? 1.72
       : archetype === 'cs1' || archetype === 'cs2' || archetype === 'digital-cs2'
-        ? 1.35
-        : isWide
-          ? 1.65
-          : 1.48;
+        ? 1.32
+        : archetype === 'acrylic-column' || archetype === 'acrylic-flare' || archetype === 'acrylic-fs'
+          ? 1.05
+          : isWide
+            ? 1.56
+            : 1.42;
 
   const topW = isWaterTable
-    ? 2.25
+    ? 2.2
     : archetype === 'ada-accessible'
-      ? 4.3
+      ? 4.15
       : archetype === 'octopod'
-        ? 3.05
-        : bodyW + 0.72;
-  const topD = isWaterTable ? 1.6 : isWide ? 2.25 : 2.05;
-  const topSlope = isWaterTable ? 0 : 0.21;
+        ? 2.95
+        : archetype === 'acrylic-column' || archetype === 'acrylic-fs'
+          ? 2.45
+          : archetype === 'acrylic-flare' || archetype === 'acrylic-gala'
+            ? 2.65
+            : bodyW + 0.68;
 
-  // Front branding surface position (audience side is -Z)
-  let brandZ = -0.68;
-  let brandY = isWaterTable ? 1.75 : bodyH * 0.56;
-  let brandMaxW = Math.min(2.15, bodyW * 0.68);
-  let brandMaxH = isWaterTable ? 1.2 : 1.35;
-  let fullPanelW = bodyW - 0.35;
-  let fullPanelH = bodyH - 0.35;
+  const topD = isWaterTable ? 1.55 : isWide ? 2.15 : 1.95;
+  const topSlope = isWaterTable ? 0 : 0.2; // ~11.5 deg real ergonomic reading desk tilt
+
+  // Exact Reading-Top Center & Plane Equation (so every column/wall miters flush into underside!)
+  const hasFourCasters = input.accessories.lockingCasters || archetype === 'ada-accessible';
+  const wheelY = hasFourCasters ? 0.16 : 0.08;
+  const topCenterZ = archetype === 'ada-accessible' ? 0.12 : 0.05;
+  const topCenterY = wheelY + bodyH;
+  const topUndersideYAtZ = (z: number) => topCenterY - (z - topCenterZ) * Math.tan(topSlope) + 0.015;
+
+  // Front branding anchor defaults
+  let brandZ = -bodyD * 0.45;
+  let brandY = isWaterTable ? 1.75 : wheelY + bodyH * 0.57;
+  let brandMaxW = Math.min(2.05, bodyW * 0.68);
+  let brandMaxH = isWaterTable ? 1.15 : 1.32;
+  let fullPanelW = bodyW - 0.32;
+  let fullPanelH = bodyH - 0.42;
   const hasDigitalScreen = archetype === 'digital-cs2' || archetype === 'digital-h2w';
 
-  // Root sits flush on y = 0 (ground plane)
   const lecternRoot = new THREE.Group();
   group.add(lecternRoot);
 
   // =========================================================================
-  // 1. WHEELS / CASTERS & LEVELING FEET
+  // 1. WHEELS / CASTERS & LEVELING GLIDES
   // =========================================================================
-  const hasFourCasters = input.accessories.lockingCasters || archetype === 'ada-accessible';
-  const wheelY = hasFourCasters ? 0.16 : 0.08;
-
   if (input.materialCategory !== 'acrylic' && !isWaterTable) {
+    const wheelSpanX =
+      archetype === 'octopod' ? 1.05 : Math.max(0.85, bodyW * 0.44);
+    const wheelZ = bodyD * 0.46;
+
     if (hasFourCasters) {
       for (const sx of [-1, 1]) {
         for (const sz of [-1, 1]) {
-          const casterBracket = new THREE.Mesh(
-            new THREE.BoxGeometry(0.08, 0.07, 0.08),
-            mats.chrome
-          );
-          casterBracket.position.set(sx * (bodyW * 0.43), 0.13, sz * (bodyD * 0.38));
-          lecternRoot.add(casterBracket);
+          const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.07, 0.08), mats.chrome);
+          bracket.position.set(sx * wheelSpanX, 0.13, sz * (bodyD * 0.38));
+          lecternRoot.add(bracket);
 
           const wheel = new THREE.Mesh(
             new THREE.CylinderGeometry(0.095, 0.095, 0.065, 18),
             mats.darkRubber
           );
           wheel.rotation.z = Math.PI / 2;
-          wheel.position.set(sx * (bodyW * 0.43), 0.095, sz * (bodyD * 0.38));
+          wheel.position.set(sx * wheelSpanX, 0.095, sz * (bodyD * 0.38));
           wheel.castShadow = true;
           lecternRoot.add(wheel);
         }
       }
     } else {
-      // Real Podium Pros tilt-back grey-rubber rear wheels (+Z) + front leveling feet (-Z)
-      const wheelMat = new THREE.MeshStandardMaterial({ color: '#6b7280', roughness: 0.72, metalness: 0.1 });
+      const wheelMat = new THREE.MeshStandardMaterial({
+        color: '#6b7280',
+        roughness: 0.7,
+        metalness: 0.12,
+      });
       disposables.push(wheelMat);
+
       for (const sx of [-1, 1]) {
         const wheel = new THREE.Mesh(
           new THREE.CylinderGeometry(0.11, 0.11, 0.085, 20),
           wheelMat
         );
         wheel.rotation.z = Math.PI / 2;
-        wheel.position.set(sx * (bodyW * 0.44), 0.11, bodyD * 0.44);
+        wheel.position.set(sx * wheelSpanX, 0.11, wheelZ);
         wheel.castShadow = true;
         lecternRoot.add(wheel);
 
@@ -535,55 +853,103 @@ export function buildPodium3D(
         lecternRoot.add(hub);
 
         const foot = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.055, 0.055, 0.07, 14),
+          new THREE.CylinderGeometry(0.055, 0.055, 0.075, 14),
           mats.darkRubber
         );
-        foot.position.set(sx * (bodyW * 0.44), 0.035, -bodyD * 0.4);
+        foot.position.set(sx * wheelSpanX, 0.038, -bodyD * 0.42);
         lecternRoot.add(foot);
       }
-      // Front center leveling glide (visible in VH1/H2/Octopod photos)
+
       const centerFoot = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.055, 0.055, 0.07, 14),
+        new THREE.CylinderGeometry(0.055, 0.055, 0.075, 14),
         mats.darkRubber
       );
-      centerFoot.position.set(0, 0.035, -bodyD * 0.54);
+      centerFoot.position.set(0, 0.038, -bodyD * 0.56);
       lecternRoot.add(centerFoot);
+    }
+  } else if (archetype === 'water-table-aluminum') {
+    const glideGeo = new THREE.CylinderGeometry(0.05, 0.05, 0.08, 14);
+    disposables.push(glideGeo);
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) {
+        const glide = new THREE.Mesh(glideGeo, mats.darkRubber);
+        glide.position.set(sx * (bodyW * 0.44), 0.04, sz * (bodyD * 0.4));
+        lecternRoot.add(glide);
+      }
     }
   }
 
   // =========================================================================
-  // 2. ARCHETYPE-SPECIFIC BODY GEOMETRY (MATCHED TO REAL STUDIO PHOTOS)
+  // 2. ARCHETYPE-SPECIFIC BODY GEOMETRY (100% REAL-PHOTO FAITHFUL)
   // =========================================================================
 
   // --- A. ACRYLIC Z-SHAPE (cat-e1a95fd78c85.jpg) ---
   if (archetype === 'acrylic-z') {
-    const t = 0.095;
-    const zBaseW = bodyW + 0.25;
-    const zBaseD = 1.85;
+    const t = 0.085;
+    const zW = 2.35;
+    const zBaseD = 1.78;
+    const y0 = 0.045; // sits on chrome feet pads
 
-    // Continuous single-sheet bent clear acrylic Z-profile (base -> slanted front -> reading top)
+    // Build clean non-intersecting offset ribbon of a smooth heat-bent Z polyline in (X = -Z world, Y = Y world)
+    // Centerline points in (x = -worldZ, y = worldY):
+    // P0: audience front edge of flat base (+0.85, y0 + t/2)
+    // P1: presenter rear bend (-0.72, y0 + t/2)
+    // P2: audience front top bend (+0.72, bodyH + 0.06)
+    // P3: presenter rear edge of tilted reading top (-0.88, bodyH - 0.34)
+    const centerPts: Array<[number, number]> = [];
+    // Flat base front -> rear (stopping before curve)
+    centerPts.push([0.86, y0 + t / 2]);
+    centerPts.push([-0.54, y0 + t / 2]);
+    // Smooth heat-bent bottom-rear corner arc
+    for (let i = 1; i <= 7; i++) {
+      const s = i / 8;
+      const u = 1 - s;
+      const x = u * u * -0.54 + 2 * u * s * -0.78 + s * s * -0.62;
+      const y = u * u * (y0 + t / 2) + 2 * u * s * (y0 + t / 2) + s * s * (y0 + 0.38);
+      centerPts.push([x, y]);
+    }
+    // Straight diagonal upward-forward slanted front sheet
+    centerPts.push([0.52, bodyH - 0.22]);
+    // Smooth heat-bent top-front corner arc
+    for (let i = 1; i <= 7; i++) {
+      const s = i / 8;
+      const u = 1 - s;
+      const x = u * u * 0.52 + 2 * u * s * 0.78 + s * s * 0.52;
+      const y = u * u * (bodyH - 0.22) + 2 * u * s * (bodyH + 0.18) + s * s * (bodyH + 0.06);
+      centerPts.push([x, y]);
+    }
+    // Sloped top reading desk toward presenter + small upturned book stop lip
+    centerPts.push([-0.86, bodyH - 0.31]);
+
+    // Offset centerline by ±t/2 along smooth miter normals to form closed Shape (zero self-intersection!)
+    const upperPts: Array<[number, number]> = [];
+    const lowerPts: Array<[number, number]> = [];
+    for (let i = 0; i < centerPts.length; i++) {
+      const prev = centerPts[Math.max(0, i - 1)];
+      const next = centerPts[Math.min(centerPts.length - 1, i + 1)];
+      const dx = next[0] - prev[0];
+      const dy = next[1] - prev[1];
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len;
+      const ny = dx / len;
+      upperPts.push([centerPts[i][0] + nx * (t / 2), centerPts[i][1] + ny * (t / 2)]);
+      lowerPts.push([centerPts[i][0] - nx * (t / 2), centerPts[i][1] - ny * (t / 2)]);
+    }
+
     const zShape = new THREE.Shape();
-    zShape.moveTo(-0.88, 0.04);
-    zShape.lineTo(0.88, 0.04);
-    zShape.lineTo(0.88, 0.04 + t);
-    zShape.lineTo(-0.56, 0.04 + t);
-    // Diagonal slanted front sheet leaning gracefully back-to-front
-    zShape.lineTo(0.68, bodyH - 0.14);
-    // Top angled reading surface extending back toward presenter
-    zShape.lineTo(-0.92, bodyH - 0.52);
-    zShape.lineTo(-0.92, bodyH - 0.52 - t);
-    zShape.lineTo(0.5, bodyH - 0.14 - t);
-    zShape.lineTo(-0.88, 0.04 + t * 1.15);
+    zShape.moveTo(upperPts[0][0], upperPts[0][1]);
+    for (let i = 1; i < upperPts.length; i++) zShape.lineTo(upperPts[i][0], upperPts[i][1]);
+    for (let i = lowerPts.length - 1; i >= 0; i--) zShape.lineTo(lowerPts[i][0], lowerPts[i][1]);
     zShape.closePath();
 
     const zGeo = new THREE.ExtrudeGeometry(zShape, {
-      depth: zBaseW,
+      depth: zW,
       bevelEnabled: true,
-      bevelSegments: 3,
-      bevelSize: 0.012,
-      bevelThickness: 0.012,
+      bevelSegments: 2,
+      bevelSize: 0.008,
+      bevelThickness: 0.008,
     });
-    zGeo.translate(0, 0, -zBaseW / 2);
+    zGeo.translate(0, 0, -zW / 2);
     disposables.push(zGeo);
 
     const zMesh = new THREE.Mesh(zGeo, mats.clearAcrylic);
@@ -592,18 +958,18 @@ export function buildPodium3D(
     zMesh.renderOrder = 2;
     lecternRoot.add(zMesh);
 
-    const edgeLines = createAcrylicEdgeLines(zGeo);
-    edgeLines.rotation.y = Math.PI / 2;
-    lecternRoot.add(edgeLines);
+    const zLines = createAcrylicEdgeLines(zGeo);
+    zLines.rotation.y = Math.PI / 2;
+    lecternRoot.add(zLines);
 
-    // Real Z-Shape triangular vertical center support spine underneath the slanted sheet
+    // Real Z-Shape vertical center triangular acrylic brace fin tucked cleanly under the slanted sheet
     const spineShape = new THREE.Shape();
-    spineShape.moveTo(-0.52, 0.04 + t);
-    spineShape.lineTo(0.45, 0.04 + t);
-    spineShape.lineTo(0.35, bodyH - 0.42);
+    spineShape.moveTo(0.45, y0 + t);
+    spineShape.lineTo(-0.56, y0 + t);
+    spineShape.lineTo(0.28, bodyH - 0.68);
     spineShape.closePath();
-    const spineGeo = new THREE.ExtrudeGeometry(spineShape, { depth: 0.08, bevelEnabled: false });
-    spineGeo.translate(0, 0, -0.04);
+    const spineGeo = new THREE.ExtrudeGeometry(spineShape, { depth: 0.075, bevelEnabled: false });
+    spineGeo.translate(0, 0, -0.0375);
     disposables.push(spineGeo);
     const spine = new THREE.Mesh(spineGeo, mats.clearAcrylic);
     spine.rotation.y = Math.PI / 2;
@@ -613,11 +979,11 @@ export function buildPodium3D(
     spineLines.rotation.y = Math.PI / 2;
     lecternRoot.add(spineLines);
 
-    // Curved triangular side gusset fins under top reading overhang (exact photo detail)
+    // Curved triangular side wing gussets under upper reading surface (exact detail in cat-e1a95fd78c85.jpg)
     const gussetShape = new THREE.Shape();
-    gussetShape.moveTo(-0.82, bodyH - 0.56);
-    gussetShape.lineTo(0.38, bodyH - 0.25);
-    gussetShape.quadraticCurveTo(0.05, bodyH - 1.25, -0.42, bodyH - 1.55);
+    gussetShape.moveTo(0.46, bodyH - 0.05);
+    gussetShape.lineTo(-0.78, bodyH - 0.34);
+    gussetShape.quadraticCurveTo(-0.48, bodyH - 1.25, 0.16, bodyH - 1.48);
     gussetShape.closePath();
     const gussetGeo = new THREE.ExtrudeGeometry(gussetShape, { depth: 0.07, bevelEnabled: false });
     gussetGeo.translate(0, 0, -0.035);
@@ -625,7 +991,7 @@ export function buildPodium3D(
     for (const side of [-1, 1]) {
       const g = new THREE.Mesh(gussetGeo, mats.clearAcrylic);
       g.rotation.y = Math.PI / 2;
-      g.position.x = side * (zBaseW * 0.44);
+      g.position.x = side * (zW * 0.42);
       g.renderOrder = 2;
       lecternRoot.add(g);
       const gl = createAcrylicEdgeLines(gussetGeo);
@@ -634,20 +1000,29 @@ export function buildPodium3D(
       lecternRoot.add(gl);
     }
 
-    addAcrylicCornerFeet(lecternRoot, zBaseW, zBaseD, mats.chrome, mats.darkRubber, disposables);
+    // Clear acrylic paper stop lip along rear edge of Z reading surface
+    const zLipGeo = new THREE.BoxGeometry(zW - 0.12, 0.09, 0.06);
+    disposables.push(zLipGeo);
+    const zLip = new THREE.Mesh(zLipGeo, mats.clearAcrylic);
+    zLip.position.set(0, bodyH - 0.27, 0.84);
+    zLip.rotation.x = 0.24;
+    zLip.renderOrder = 2;
+    lecternRoot.add(zLip);
 
-    // Optional tinted/frosted front panel insert when user switches away from clear/frosted
-    if (input.panelKind !== 'frosted') {
-      const accentGeo = new THREE.BoxGeometry(zBaseW * 0.72, 2.35, 0.035);
+    addAcrylicCornerFeet(lecternRoot, zW, zBaseD, mats.chrome, mats.darkRubber, disposables);
+
+    // Optional tinted/frosted front accent panel if user selects non-clear panel
+    if (input.panelKind !== 'clear' && input.panelKind !== 'frosted') {
+      const accentGeo = new THREE.BoxGeometry(zW * 0.74, 2.35, 0.032);
       disposables.push(accentGeo);
       const accent = new THREE.Mesh(accentGeo, panelMat);
-      accent.position.set(0, bodyH * 0.54, -0.08);
+      accent.position.set(0, bodyH * 0.56, -0.02);
       accent.rotation.x = -0.27;
       lecternRoot.add(accent);
     }
 
     brandZ = -0.24;
-    brandY = bodyH * 0.56;
+    brandY = bodyH * 0.58;
   }
 
   // --- B. ACRYLIC COLLECTION: COLUMN, COLUMN FS, COLUMN FLARE, EVENING GALA, WATER TABLE ---
@@ -658,20 +1033,20 @@ export function buildPodium3D(
     archetype === 'acrylic-gala' ||
     archetype === 'water-table-acrylic'
   ) {
-    const baseW = bodyW + 0.45;
-    const baseD = bodyD + 0.35;
-    const baseShape = createRoundedRectShape(baseW, baseD, 0.12);
+    const baseW = archetype === 'acrylic-gala' ? 2.25 : 2.15;
+    const baseD = 1.65;
+    const baseShape = createRoundedRectShape(baseW, baseD, 0.1);
     const baseGeo = new THREE.ExtrudeGeometry(baseShape, {
-      depth: 0.11,
+      depth: 0.105,
       bevelEnabled: true,
       bevelSegments: 2,
-      bevelSize: 0.01,
-      bevelThickness: 0.01,
+      bevelSize: 0.009,
+      bevelThickness: 0.009,
     });
     disposables.push(baseGeo);
     const base = new THREE.Mesh(baseGeo, mats.clearAcrylic);
     base.rotation.x = Math.PI / 2;
-    base.position.set(0, 0.15, 0);
+    base.position.set(0, 0.145, 0);
     base.renderOrder = 2;
     lecternRoot.add(base);
     const baseLines = createAcrylicEdgeLines(baseGeo);
@@ -681,135 +1056,143 @@ export function buildPodium3D(
 
     addAcrylicCornerFeet(lecternRoot, baseW, baseD, mats.chrome, mats.darkRubber, disposables);
 
-    const colStartY = 0.15;
-    const colH = bodyH - 0.12;
-    const coreW = bodyW * 0.66;
-    const coreD = bodyD * 0.54;
+    const colStartY = 0.145;
+    const coreW = bodyW;
+    const coreD = bodyD;
+    const acrylicFrontMat =
+      input.panelKind === 'clear' ? mats.clearAcrylic : panelMat;
 
     if (archetype === 'acrylic-gala') {
-      // Real Evening Gala (cat-aa97ddf0b9c7.jpg): Sculptural triangular V-wedge clear acrylic prism
-      // Narrow vertical spine at the front (-Z) fanning out into wide angled side walls toward the rear (+Z)
-      const frontEdgeZ = -bodyD * 0.46;
-      const rearEdgeZ = bodyD * 0.42;
-      const wedgeH = colH;
-      const wedgeWallLen = Math.hypot(bodyW * 0.46, rearEdgeZ - frontEdgeZ);
-      const wedgeAngle = Math.atan2(bodyW * 0.46, rearEdgeZ - frontEdgeZ);
+      // Real Evening Gala (cat-aa97ddf0b9c7.jpg): Sleek triangular V-prism clear acrylic pedestal
+      // Narrow mitered vertical spine at audience front (-Z) fanning smoothly out to wide rear edges (+Z)
+      const fZ = -0.56;
+      const rZ = 0.44;
+      const halfRearW = 0.88;
+      const t = 0.085;
 
-      const wallGeo = new THREE.BoxGeometry(0.09, wedgeH, wedgeWallLen);
-      disposables.push(wallGeo);
-      for (const side of [-1, 1]) {
-        const wall = new THREE.Mesh(wallGeo, mats.clearAcrylic);
-        wall.position.set(
-          side * (bodyW * 0.24),
-          colStartY + wedgeH / 2,
-          (frontEdgeZ + rearEdgeZ) / 2
-        );
-        wall.rotation.y = side * wedgeAngle;
-        wall.renderOrder = 2;
-        lecternRoot.add(wall);
-        const wl = createAcrylicEdgeLines(wallGeo);
-        wl.position.copy(wall.position);
-        wl.rotation.copy(wall.rotation);
-        lecternRoot.add(wl);
+      // Left & Right mitered V-walls built cleanly as exact lofted slabs (ZERO crossing/overlap!)
+      for (const side of [-1, 1] as const) {
+        const pts: Pt2[] = [
+          [0, fZ],
+          [side * halfRearW, rZ],
+          [side * (halfRearW - t), rZ + t * 0.5],
+          [0, fZ + t * 1.35],
+        ];
+        const wGeo = createLoftedSolidGeometry(pts, pts, colStartY, topUndersideYAtZ);
+        disposables.push(wGeo);
+        const wMesh = new THREE.Mesh(wGeo, mats.clearAcrylic);
+        wMesh.renderOrder = 2;
+        lecternRoot.add(wMesh);
+        lecternRoot.add(createAcrylicEdgeLines(wGeo));
       }
 
-      // Narrow translucent front spine strip connecting the two V walls
-      const spineGeo = new THREE.BoxGeometry(0.16, wedgeH, 0.08);
-      disposables.push(spineGeo);
-      const spine = new THREE.Mesh(spineGeo, mats.clearAcrylic);
-      spine.position.set(0, colStartY + wedgeH / 2, frontEdgeZ);
-      spine.renderOrder = 2;
-      lecternRoot.add(spine);
-
-      // Top black AV interface housing cap seen in real photo
-      const avCap = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.14, 0.36), mats.matteBlack);
-      avCap.position.set(0, bodyH + 0.18, -0.35);
+      // Black top AV channel cap seen on Evening Gala photo
+      const avCap = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.13, 0.32), mats.matteBlack);
+      avCap.position.set(0, topUndersideYAtZ(-0.28) + 0.18, -0.28);
+      avCap.rotation.x = topSlope;
       lecternRoot.add(avCap);
 
-      brandZ = frontEdgeZ - 0.08;
+      brandZ = fZ - 0.05;
     } else if (archetype === 'acrylic-flare') {
-      // Real Column Flare (cat-dd6668645767.jpg): Center clear rectangular U-column + curved flared left & right wings
-      const wallGeo = new THREE.BoxGeometry(0.085, colH, coreD);
-      disposables.push(wallGeo);
-      for (const side of [-1, 1]) {
-        const wall = new THREE.Mesh(wallGeo, mats.clearAcrylic);
-        wall.position.set(side * (coreW / 2), colStartY + colH / 2, 0);
+      // Real Column Flare (cat-dd6668645767.jpg): Center clear U-column + curved flared left & right clear acrylic wings
+      const wallT = 0.08;
+      const fZ = -coreD / 2;
+      const rZ = coreD / 2;
+
+      for (const side of [-1, 1] as const) {
+        const x0 = side * (coreW / 2 - wallT);
+        const x1 = side * (coreW / 2);
+        const sidePts: Pt2[] = [
+          [x0, fZ],
+          [x1, fZ],
+          [x1, rZ],
+          [x0, rZ],
+        ];
+        const wGeo = createLoftedSolidGeometry(sidePts, sidePts, colStartY, topUndersideYAtZ);
+        disposables.push(wGeo);
+        const wall = new THREE.Mesh(wGeo, mats.clearAcrylic);
         wall.renderOrder = 2;
         lecternRoot.add(wall);
-        const wl = createAcrylicEdgeLines(wallGeo);
-        wl.position.copy(wall.position);
-        lecternRoot.add(wl);
+        lecternRoot.add(createAcrylicEdgeLines(wGeo));
 
-        // Iconic outward-sweeping curved flare wing attached to each flank
+        // Outward-flaring curved acrylic side wing (sweeping gracefully from base to wide top)
+        const wingTopY = topUndersideYAtZ(fZ + 0.14);
+        const wingH = wingTopY - colStartY;
         const wingShape = new THREE.Shape();
         wingShape.moveTo(0, 0);
-        wingShape.lineTo(0.06, 0);
-        wingShape.quadraticCurveTo(0.18, colH * 0.48, 0.56, colH * 0.78);
-        wingShape.lineTo(0.56, colH);
-        wingShape.lineTo(0, colH);
+        wingShape.lineTo(0.05, 0);
+        wingShape.quadraticCurveTo(0.16, wingH * 0.46, 0.54, wingH * 0.78);
+        wingShape.lineTo(0.54, wingH);
+        wingShape.lineTo(0, wingH);
         wingShape.closePath();
 
         const wingGeo = new THREE.ExtrudeGeometry(wingShape, {
-          depth: 0.085,
+          depth: wallT,
           bevelEnabled: false,
           curveSegments: 28,
         });
-        wingGeo.translate(0, 0, -0.0425);
+        wingGeo.translate(0, 0, -wallT / 2);
         disposables.push(wingGeo);
 
         const wing = new THREE.Mesh(wingGeo, mats.clearAcrylic);
-        wing.position.set(side * (coreW / 2), colStartY, -coreD * 0.38);
+        wing.position.set(side * (coreW / 2), colStartY, fZ + 0.14);
         if (side === -1) wing.scale.x = -1;
         wing.renderOrder = 2;
         lecternRoot.add(wing);
-        const wingLines = createAcrylicEdgeLines(wingGeo);
-        wingLines.position.copy(wing.position);
-        wingLines.scale.copy(wing.scale);
-        lecternRoot.add(wingLines);
+        const wl = createAcrylicEdgeLines(wingGeo);
+        wl.position.copy(wing.position);
+        wl.scale.copy(wing.scale);
+        lecternRoot.add(wl);
       }
 
-      // Front clear/customizable acrylic face
-      const frontGeo = new THREE.BoxGeometry(coreW + 0.08, colH, 0.085);
-      disposables.push(frontGeo);
-      const front = new THREE.Mesh(
-        frontGeo,
-        input.panelKind === 'frosted' ? mats.clearAcrylic : panelMat
-      );
-      front.position.set(0, colStartY + colH / 2, -coreD / 2);
+      // Front clear/frosted acrylic wall mitered flush into top
+      const fPts: Pt2[] = [
+        [-coreW / 2, fZ - wallT],
+        [coreW / 2, fZ - wallT],
+        [coreW / 2, fZ],
+        [-coreW / 2, fZ],
+      ];
+      const fGeo = createLoftedSolidGeometry(fPts, fPts, colStartY, topUndersideYAtZ);
+      disposables.push(fGeo);
+      const front = new THREE.Mesh(fGeo, acrylicFrontMat);
       front.renderOrder = 2;
       lecternRoot.add(front);
-      const fl = createAcrylicEdgeLines(frontGeo);
-      fl.position.copy(front.position);
-      lecternRoot.add(fl);
+      lecternRoot.add(createAcrylicEdgeLines(fGeo));
 
-      // Top black AV bar cap seen in real photo
-      const avCap = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.14, 0.34), mats.matteBlack);
-      avCap.position.set(0, bodyH + 0.18, -0.32);
+      const avCap = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.13, 0.32), mats.matteBlack);
+      avCap.position.set(0, topUndersideYAtZ(-0.22) + 0.18, -0.22);
+      avCap.rotation.x = topSlope;
       lecternRoot.add(avCap);
 
-      brandZ = -coreD / 2 - 0.06;
+      brandZ = fZ - wallT - 0.03;
     } else if (archetype === 'acrylic-fs') {
-      // Real Column FS (cat-a14ba5a8de03.jpg): Straight front clear column + gracefully curved rear-sweeping side walls
+      // Real Column FS (cat-a14ba5a8de03.jpg): Straight clear front + curved rear-sweeping side walls widening backward toward top
+      const wallT = 0.08;
+      const fZ = -coreD / 2;
+      const wingTopFrontY = topUndersideYAtZ(fZ);
+      const wingTopBackY = topUndersideYAtZ(coreD * 0.95);
+
       const fsSideShape = new THREE.Shape();
-      fsSideShape.moveTo(-coreD * 0.5, 0);
-      fsSideShape.lineTo(coreD * 0.35, 0);
-      fsSideShape.quadraticCurveTo(coreD * 0.65, colH * 0.55, coreD * 1.15, colH * 0.86);
-      fsSideShape.lineTo(coreD * 1.15, colH);
-      fsSideShape.lineTo(-coreD * 0.5, colH);
+      // Shape X maps to world +Z after rotation.y = -PI/2
+      fsSideShape.moveTo(fZ, colStartY);
+      fsSideShape.lineTo(coreD * 0.38, colStartY);
+      fsSideShape.quadraticCurveTo(coreD * 0.62, colStartY + bodyH * 0.56, coreD * 0.95, wingTopBackY - 0.32);
+      fsSideShape.lineTo(coreD * 0.95, wingTopBackY);
+      fsSideShape.lineTo(fZ, wingTopFrontY);
       fsSideShape.closePath();
 
       const fsGeo = new THREE.ExtrudeGeometry(fsSideShape, {
-        depth: 0.085,
+        depth: wallT,
         bevelEnabled: false,
         curveSegments: 28,
       });
-      fsGeo.translate(0, 0, -0.0425);
+      fsGeo.translate(0, 0, -wallT / 2);
       disposables.push(fsGeo);
 
-      for (const side of [-1, 1]) {
+      for (const side of [-1, 1] as const) {
         const wall = new THREE.Mesh(fsGeo, mats.clearAcrylic);
         wall.rotation.y = -Math.PI / 2;
-        wall.position.set(side * (coreW / 2), colStartY, 0);
+        wall.position.x = side * (coreW / 2 - wallT / 2);
         wall.renderOrder = 2;
         lecternRoot.add(wall);
         const wl = createAcrylicEdgeLines(fsGeo);
@@ -818,74 +1201,83 @@ export function buildPodium3D(
         lecternRoot.add(wl);
       }
 
-      const frontGeo = new THREE.BoxGeometry(coreW + 0.08, colH, 0.085);
-      disposables.push(frontGeo);
-      const front = new THREE.Mesh(
-        frontGeo,
-        input.panelKind === 'frosted' ? mats.clearAcrylic : panelMat
-      );
-      front.position.set(0, colStartY + colH / 2, -coreD * 0.5);
+      const fPts: Pt2[] = [
+        [-coreW / 2, fZ - wallT],
+        [coreW / 2, fZ - wallT],
+        [coreW / 2, fZ],
+        [-coreW / 2, fZ],
+      ];
+      const fGeo = createLoftedSolidGeometry(fPts, fPts, colStartY, topUndersideYAtZ);
+      disposables.push(fGeo);
+      const front = new THREE.Mesh(fGeo, acrylicFrontMat);
       front.renderOrder = 2;
       lecternRoot.add(front);
-      const fl = createAcrylicEdgeLines(frontGeo);
-      fl.position.copy(front.position);
-      lecternRoot.add(fl);
+      lecternRoot.add(createAcrylicEdgeLines(fGeo));
 
-      const avCap = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.14, 0.34), mats.matteBlack);
-      avCap.position.set(0, bodyH + 0.18, -0.32);
+      const avCap = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.13, 0.32), mats.matteBlack);
+      avCap.position.set(0, topUndersideYAtZ(-0.22) + 0.18, -0.22);
+      avCap.rotation.x = topSlope;
       lecternRoot.add(avCap);
 
-      brandZ = -coreD * 0.5 - 0.06;
+      brandZ = fZ - wallT - 0.03;
     } else {
-      // Real Column Acrylic (cat-6495232722a5.jpg) & Acrylic Water Table: Clean 3-sided U-channel clear acrylic column
-      const sidePanelGeo = new THREE.BoxGeometry(0.085, colH, coreD);
-      disposables.push(sidePanelGeo);
-      for (const side of [-1, 1]) {
-        const wall = new THREE.Mesh(sidePanelGeo, mats.clearAcrylic);
-        wall.position.set(side * (coreW / 2), colStartY + colH / 2, 0);
+      // Real Column Acrylic (cat-6495232722a5.jpg) & Acrylic Water Table: Sleek 3-sided U-channel clear acrylic column
+      const wallT = 0.08;
+      const fZ = -coreD / 2;
+      const rZ = coreD / 2;
+
+      for (const side of [-1, 1] as const) {
+        const x0 = side * (coreW / 2 - wallT);
+        const x1 = side * (coreW / 2);
+        const sidePts: Pt2[] = [
+          [x0, fZ],
+          [x1, fZ],
+          [x1, rZ],
+          [x0, rZ],
+        ];
+        const wGeo = createLoftedSolidGeometry(sidePts, sidePts, colStartY, topUndersideYAtZ);
+        disposables.push(wGeo);
+        const wall = new THREE.Mesh(wGeo, mats.clearAcrylic);
         wall.renderOrder = 2;
         lecternRoot.add(wall);
-        const lines = createAcrylicEdgeLines(sidePanelGeo);
-        lines.position.copy(wall.position);
-        lecternRoot.add(lines);
+        lecternRoot.add(createAcrylicEdgeLines(wGeo));
       }
 
-      const frontGeo = new THREE.BoxGeometry(coreW + 0.08, colH, 0.085);
-      disposables.push(frontGeo);
-      const front = new THREE.Mesh(
-        frontGeo,
-        input.panelKind === 'frosted' ? mats.clearAcrylic : panelMat
-      );
-      front.position.set(0, colStartY + colH / 2, -coreD / 2);
+      const fPts: Pt2[] = [
+        [-coreW / 2, fZ - wallT],
+        [coreW / 2, fZ - wallT],
+        [coreW / 2, fZ],
+        [-coreW / 2, fZ],
+      ];
+      const fGeo = createLoftedSolidGeometry(fPts, fPts, colStartY, topUndersideYAtZ);
+      disposables.push(fGeo);
+      const front = new THREE.Mesh(fGeo, acrylicFrontMat);
       front.renderOrder = 2;
       lecternRoot.add(front);
-      const fLines = createAcrylicEdgeLines(frontGeo);
-      fLines.position.copy(front.position);
-      lecternRoot.add(fLines);
+      lecternRoot.add(createAcrylicEdgeLines(fGeo));
 
       if (!isWaterTable) {
-        const shelfGeo = new THREE.BoxGeometry(coreW - 0.05, 0.06, coreD * 0.85);
+        const shelfGeo = new THREE.BoxGeometry(coreW - wallT * 2.1, 0.055, coreD * 0.85);
         disposables.push(shelfGeo);
         const shelf = new THREE.Mesh(shelfGeo, mats.clearAcrylic);
-        shelf.position.set(0, bodyH * 0.6, 0.04);
+        shelf.position.set(0, bodyH * 0.58, 0.02);
         shelf.renderOrder = 2;
         lecternRoot.add(shelf);
       }
 
-      brandZ = -coreD / 2 - 0.06;
+      brandZ = fZ - wallT - 0.03;
     }
   }
 
   // --- C. ALUMINUM MOTORIZED ACCESSIBLE (cat-8591299c92bf.jpg) ---
   else if (archetype === 'ada-accessible') {
-    // Extra-wide architectural ADA curved-front cabinet on 4 casters with telescoping mid-shroud
-    const baseShape = createArchedFrontBaseShape(bodyW + 0.3, bodyD + 0.2, 0.22, 0.36);
+    const baseShape = createArchedFrontBaseShape(bodyW + 0.28, bodyD + 0.24, 0.24, 0.34);
     const baseGeo = new THREE.ExtrudeGeometry(baseShape, {
       depth: 0.11,
       bevelEnabled: true,
       bevelSegments: 3,
-      bevelSize: 0.015,
-      bevelThickness: 0.015,
+      bevelSize: 0.014,
+      bevelThickness: 0.014,
     });
     disposables.push(baseGeo);
     const baseMesh = new THREE.Mesh(baseGeo, topBaseMat);
@@ -895,100 +1287,94 @@ export function buildPodium3D(
     baseMesh.receiveShadow = true;
     lecternRoot.add(baseMesh);
 
-    // Lower twin curved structural side columns rising from base into upper shroud
-    const lowerColH = bodyH * 0.48;
-    const colW = 0.42;
-    const colD = bodyD * 0.72;
+    const chassisBotY = wheelY + 0.1;
+    const shroudBotY = wheelY + bodyH * 0.42;
+    const shroudTopY = wheelY + bodyH * 0.8;
+
+    // Lower twin wide curved fluted columns rising from base into shroud
     for (const side of [-1, 1] as const) {
-      const col = createCurvedSideExtrusion(
-        colW,
-        lowerColH,
-        colD,
-        side,
-        frameMat,
-        seamMat,
-        true,
-        disposables
-      );
-      col.position.set(side * (bodyW * 0.42), wheelY + 0.08 + lowerColH / 2, -0.08);
+      const innerX = side * (bodyW * 0.32);
+      const outerX = side * (bodyW * 0.48);
+      const colPts = makeCurvedExtrusionContour(innerX, outerX, -bodyD * 0.36, bodyD * 0.34, side);
+      const colGeo = createLoftedSolidGeometry(colPts, colPts, chassisBotY, () => shroudBotY + 0.05);
+      disposables.push(colGeo);
+      const col = new THREE.Mesh(colGeo, frameMat);
+      col.castShadow = true;
+      col.receiveShadow = true;
       lecternRoot.add(col);
     }
 
-    // Lower recessed modesty back plate between the twin columns
-    const lowPanelGeo = new THREE.BoxGeometry(bodyW * 0.74, lowerColH, 0.06);
-    disposables.push(lowPanelGeo);
-    const lowPanel = new THREE.Mesh(lowPanelGeo, frameMat);
-    lowPanel.position.set(0, wheelY + 0.08 + lowerColH / 2, -0.18);
-    lowPanel.castShadow = true;
-    lowPanel.receiveShadow = true;
-    lecternRoot.add(lowPanel);
+    // Recessed lower aluminum back plate between the twin lower columns
+    const lowBack = new THREE.Mesh(
+      new THREE.BoxGeometry(bodyW * 0.66, shroudBotY - chassisBotY + 0.04, 0.06),
+      frameMat
+    );
+    lowBack.position.set(0, (chassisBotY + shroudBotY) / 2, -bodyD * 0.16);
+    lowBack.castShadow = true;
+    lowBack.receiveShadow = true;
+    lecternRoot.add(lowBack);
 
-    // Iconic wide wrap-around curved mid-height telescoping shroud (exact cat-8591299c92bf.jpg signature!)
-    const shroudH = bodyH * 0.38;
-    const shroudBotY = wheelY + bodyH * 0.42;
+    // Unified curved wrap-around mid-height telescoping shroud (EXACT cat-8591299c92bf.jpg silhouette!)
     const shroudW = bodyW + 0.18;
-    const shroudShape = createCurvedPanelShape(shroudW, -0.26, 0.06);
-    const shroudGeo = new THREE.ExtrudeGeometry(shroudShape, {
-      depth: shroudH,
-      bevelEnabled: false,
-      curveSegments: 48,
-    });
+    const shroudFrontZ = -bodyD * 0.36;
+    const shroudBackZ = bodyD * 0.36;
+    const shroudBow = 0.24;
+    const shroudPts = makeCurvedFrontCabinetContour(shroudW, shroudFrontZ, shroudBackZ, shroudBow, 24, 0.08);
+    const shroudGeo = createLoftedSolidGeometry(shroudPts, shroudPts, shroudBotY, () => shroudTopY);
     disposables.push(shroudGeo);
-    const shroud = new THREE.Mesh(shroudGeo, panelMat);
-    shroud.rotation.x = Math.PI / 2;
-    shroud.position.set(0, shroudBotY + shroudH, -bodyD * 0.34);
-    shroud.castShadow = true;
-    shroud.receiveShadow = true;
-    lecternRoot.add(shroud);
+    const shroudMesh = new THREE.Mesh(shroudGeo, frameMat);
+    shroudMesh.castShadow = true;
+    shroudMesh.receiveShadow = true;
+    lecternRoot.add(shroudMesh);
 
-    // Fluted curved left & right outer cheek wraps of the telescoping shroud
-    for (const side of [-1, 1] as const) {
-      const sideShroud = createCurvedSideExtrusion(
-        0.48,
-        shroudH,
-        bodyD * 0.84,
-        side,
-        frameMat,
-        seamMat,
-        true,
-        disposables
-      );
-      sideShroud.position.set(side * (shroudW * 0.45), shroudBotY + shroudH / 2, -0.02);
-      lecternRoot.add(sideShroud);
-    }
+    // Customizable center front panel flush-mounted on the curved shroud face
+    const centerPanelGeo = createCurvedTaperedPanelGeometry(
+      bodyW * 0.64,
+      bodyW * 0.64,
+      shroudFrontZ - 0.025,
+      shroudBow * 0.72,
+      0.035,
+      shroudBotY + 0.06,
+      () => shroudTopY - 0.06
+    );
+    disposables.push(centerPanelGeo);
+    const centerPanel = new THREE.Mesh(centerPanelGeo, panelMat);
+    centerPanel.castShadow = true;
+    centerPanel.receiveShadow = true;
+    lecternRoot.add(centerPanel);
 
-    // Crisp horizontal top & bottom brushed aluminum trim bands framing the wrap-around shroud
-    const rimShape = createCurvedPanelShape(shroudW + 0.1, -0.29, bodyD * 0.9);
-    const rimGeo = new THREE.ExtrudeGeometry(rimShape, {
-      depth: 0.075,
-      bevelEnabled: true,
-      bevelSegments: 2,
-      bevelSize: 0.01,
-      bevelThickness: 0.01,
-      curveSegments: 42,
-    });
-    disposables.push(rimGeo);
-    for (const ry of [shroudBotY + 0.05, shroudBotY + shroudH + 0.03]) {
+    // Matching top & bottom overhanging curved aluminum trim rings framing the wrap-around shroud
+    const rimPts = makeCurvedFrontCabinetContour(
+      shroudW + 0.14,
+      shroudFrontZ - 0.04,
+      shroudBackZ + 0.04,
+      shroudBow + 0.04,
+      24,
+      0.09
+    );
+    for (const ry of [shroudBotY - 0.03, shroudTopY - 0.03]) {
+      const rimGeo = createLoftedSolidGeometry(rimPts, rimPts, ry, () => ry + 0.08);
+      disposables.push(rimGeo);
       const rim = new THREE.Mesh(rimGeo, frameMat);
-      rim.rotation.x = Math.PI / 2;
-      rim.position.set(0, ry, -bodyD * 0.36);
       rim.castShadow = true;
+      rim.receiveShadow = true;
       lecternRoot.add(rim);
     }
 
-    // Telescoping upper throat columns rising from shroud into the reading top
-    const throatH = bodyH * 0.24;
-    const throatShape = createCurvedPanelShape(bodyW * 0.84, -0.18, bodyD * 0.68);
-    const throatGeo = new THREE.ExtrudeGeometry(throatShape, {
-      depth: throatH,
-      bevelEnabled: false,
-      curveSegments: 36,
-    });
+    // Telescoping upper throat rising smoothly from shroud into the exact sloped reading desk!
+    const throatPts = makeCurvedFrontCabinetContour(
+      bodyW * 0.82,
+      shroudFrontZ + 0.08,
+      shroudBackZ - 0.08,
+      shroudBow * 0.78,
+      20,
+      0.04
+    );
+    const throatGeo = createLoftedSolidGeometry(throatPts, throatPts, shroudTopY, topUndersideYAtZ);
     disposables.push(throatGeo);
     const throat = new THREE.Mesh(throatGeo, frameMat);
-    throat.rotation.x = Math.PI / 2;
-    throat.position.set(0, wheelY + bodyH + 0.04, -bodyD * 0.26);
     throat.castShadow = true;
+    throat.receiveShadow = true;
     lecternRoot.add(throat);
 
     // Side Motorized Up/Down Memory Control Keypad
@@ -1006,21 +1392,20 @@ export function buildPodium3D(
     );
     dnBtn.position.set(0, -0.06, 0.032);
     keypadGroup.add(dnBtn);
-    keypadGroup.position.set(bodyW * 0.4, bodyH - 0.38, 0.58);
+    keypadGroup.position.set(bodyW * 0.38, bodyH - 0.42, 0.48);
     lecternRoot.add(keypadGroup);
 
-    brandZ = -bodyD * 0.34 - 0.28;
-    brandY = shroudBotY + shroudH * 0.5;
-    brandMaxW = bodyW * 0.62;
-    brandMaxH = shroudH * 0.72;
-    fullPanelW = bodyW * 0.78;
-    fullPanelH = shroudH * 0.88;
+    brandZ = shroudFrontZ - shroudBow - 0.03;
+    brandY = (shroudBotY + shroudTopY) / 2;
+    brandMaxW = bodyW * 0.56;
+    brandMaxH = (shroudTopY - shroudBotY) * 0.72;
+    fullPanelW = bodyW * 0.64;
+    fullPanelH = (shroudTopY - shroudBotY) * 0.88;
   }
 
-  // --- D. ALUMINUM MOTORIZED ADJUSTABLE (cat-8b6cddba71ca.jpg) ---
+  // --- D. ALUMINUM MOTORIZED ADJUSTABLE (cat-8b6cddba71ca.jpg & cat-1c25a1772278.png) ---
   else if (archetype === 'motorized-adjustable') {
-    // Arched-front black base plate with rear tilt wheels
-    const baseShape = createArchedFrontBaseShape(bodyW + 0.35, bodyD + 0.2, 0.26, 0.08);
+    const baseShape = createArchedFrontBaseShape(bodyW + 0.32, bodyD + 0.22, 0.28, 0.05);
     const baseGeo = new THREE.ExtrudeGeometry(baseShape, {
       depth: 0.09,
       bevelEnabled: true,
@@ -1036,88 +1421,89 @@ export function buildPodium3D(
     baseMesh.receiveShadow = true;
     lecternRoot.add(baseMesh);
 
-    // Lower curved-front rounded barrel body (~68% height) matching cat-8b6cddba71ca.jpg
-    const lowerH = bodyH * 0.67;
-    const lowerColW = 0.34;
-    const lowerD = bodyD * 0.76;
-    for (const side of [-1, 1] as const) {
-      const col = createCurvedSideExtrusion(
-        lowerColW,
-        lowerH,
-        lowerD,
-        side,
-        frameMat,
-        seamMat,
-        true,
-        disposables
+    const botY = wheelY + 0.08;
+    const collarY = wheelY + bodyH * 0.68;
+    const frontZ = -bodyD * 0.34;
+    const backZ = bodyD * 0.36;
+    const bow = 0.34;
+
+    // Unified smooth D-curved lower barrel (EXACT single-piece curved-front silhouette from cat-8b6cddba71ca.jpg!)
+    const lowerPts = makeCurvedFrontCabinetContour(bodyW, frontZ, backZ, bow, 28, 0.05);
+    const lowerGeo = createLoftedSolidGeometry(lowerPts, lowerPts, botY, () => collarY);
+    disposables.push(lowerGeo);
+    const lowerBarrel = new THREE.Mesh(lowerGeo, frameMat);
+    lowerBarrel.castShadow = true;
+    lowerBarrel.receiveShadow = true;
+    lecternRoot.add(lowerBarrel);
+
+    // Customizable flush curved front panel overlay on lower barrel
+    const frontFaceGeo = createCurvedTaperedPanelGeometry(
+      bodyW * 0.86,
+      bodyW * 0.86,
+      frontZ - 0.012,
+      bow * 0.96,
+      0.025,
+      botY + 0.02,
+      () => collarY - 0.01
+    );
+    disposables.push(frontFaceGeo);
+    const frontFace = new THREE.Mesh(frontFaceGeo, panelMat);
+    frontFace.castShadow = true;
+    frontFace.receiveShadow = true;
+    lecternRoot.add(frontFace);
+
+    // Subtle crisp vertical architectural side-seam grooves on the lower barrel
+    for (const side of [-1, 1]) {
+      const seam = new THREE.Mesh(
+        new THREE.BoxGeometry(0.016, collarY - botY, 0.022),
+        seamMat
       );
-      col.position.set(side * (bodyW * 0.44), wheelY + 0.08 + lowerH / 2, 0);
-      lecternRoot.add(col);
+      seam.position.set(side * (bodyW / 2 + 0.025), (botY + collarY) / 2, 0.02);
+      lecternRoot.add(seam);
     }
 
-    const lowerPanelW = bodyW * 0.84;
-    const lowerFrontShape = createCurvedPanelShape(lowerPanelW, -0.34, 0.055);
-    const lowerFrontGeo = new THREE.ExtrudeGeometry(lowerFrontShape, {
-      depth: lowerH,
-      bevelEnabled: false,
-      curveSegments: 48,
-    });
-    disposables.push(lowerFrontGeo);
-    const lowerFront = new THREE.Mesh(lowerFrontGeo, panelMat);
-    lowerFront.rotation.x = Math.PI / 2;
-    lowerFront.position.set(0, wheelY + 0.08 + lowerH, -lowerD * 0.44);
-    lowerFront.castShadow = true;
-    lowerFront.receiveShadow = true;
-    lecternRoot.add(lowerFront);
-
-    // Signature Matte Black Curved Collar Flange Ring at top of lower barrel
-    const collarShape = createArchedFrontBaseShape(bodyW + 0.24, lowerD + 0.26, 0.38, 0.06);
-    const collarGeo = new THREE.ExtrudeGeometry(collarShape, {
-      depth: 0.1,
-      bevelEnabled: true,
-      bevelSegments: 2,
-      bevelSize: 0.012,
-      bevelThickness: 0.012,
-    });
+    // Iconic Matte Black Horizontal Collar Flange Ring with exact matching D-curved footprint!
+    const collarPts = makeCurvedFrontCabinetContour(
+      bodyW + 0.24,
+      frontZ - 0.05,
+      backZ + 0.06,
+      bow + 0.05,
+      28,
+      0.07
+    );
+    const collarGeo = createLoftedSolidGeometry(collarPts, collarPts, collarY - 0.01, () => collarY + 0.095);
     disposables.push(collarGeo);
     const collar = new THREE.Mesh(collarGeo, topBaseMat);
-    collar.rotation.x = Math.PI / 2;
-    collar.position.set(0, wheelY + 0.08 + lowerH + 0.09, -0.04);
     collar.castShadow = true;
     collar.receiveShadow = true;
     lecternRoot.add(collar);
 
-    // Upper narrower telescoping curved aluminum column rising smoothly out of the black collar
-    const upperH = bodyH * 0.35;
+    // Narrower D-curved telescoping upper column rising straight out of collar & mitered flush to sloped reading top!
     const upperW = bodyW * 0.72;
-    const upperD = lowerD * 0.76;
-    const upperBotY = wheelY + 0.08 + lowerH + 0.06;
-    for (const side of [-1, 1] as const) {
-      const uCol = createCurvedSideExtrusion(
-        0.26,
-        upperH,
-        upperD,
-        side,
-        frameMat,
-        seamMat,
-        true,
-        disposables
+    const upperPts = makeCurvedFrontCabinetContour(
+      upperW,
+      frontZ + 0.04,
+      backZ - 0.08,
+      bow * 0.68,
+      24,
+      0.03
+    );
+    const upperGeo = createLoftedSolidGeometry(upperPts, upperPts, collarY + 0.06, topUndersideYAtZ);
+    disposables.push(upperGeo);
+    const upperCol = new THREE.Mesh(upperGeo, frameMat);
+    upperCol.castShadow = true;
+    upperCol.receiveShadow = true;
+    lecternRoot.add(upperCol);
+
+    // Side seam lines on upper telescoping column (visible in cat-1c25a1772278.png!)
+    for (const side of [-1, 1]) {
+      const uSeam = new THREE.Mesh(
+        new THREE.BoxGeometry(0.015, topCenterY - collarY - 0.1, 0.02),
+        seamMat
       );
-      uCol.position.set(side * (upperW * 0.44), upperBotY + upperH / 2, 0.02);
-      lecternRoot.add(uCol);
+      uSeam.position.set(side * (upperW / 2 + 0.015), (collarY + topCenterY) / 2, 0.02);
+      lecternRoot.add(uSeam);
     }
-    const upperFrontShape = createCurvedPanelShape(upperW * 0.84, -0.22, 0.05);
-    const upperFrontGeo = new THREE.ExtrudeGeometry(upperFrontShape, {
-      depth: upperH,
-      bevelEnabled: false,
-      curveSegments: 36,
-    });
-    disposables.push(upperFrontGeo);
-    const upperFront = new THREE.Mesh(upperFrontGeo, frameMat);
-    upperFront.rotation.x = Math.PI / 2;
-    upperFront.position.set(0, upperBotY + upperH, -upperD * 0.42);
-    upperFront.castShadow = true;
-    lecternRoot.add(upperFront);
 
     // Rear-side Motorized Height Control Keypad
     const keypadGroup = new THREE.Group();
@@ -1134,26 +1520,26 @@ export function buildPodium3D(
     );
     dnBtn.position.set(0, -0.05, 0.028);
     keypadGroup.add(dnBtn);
-    keypadGroup.position.set(upperW * 0.34, bodyH - 0.38, upperD * 0.5);
+    keypadGroup.position.set(upperW * 0.34, bodyH - 0.42, backZ);
     lecternRoot.add(keypadGroup);
 
-    brandZ = -lowerD * 0.44 - 0.36;
-    brandY = wheelY + lowerH * 0.56;
-    brandMaxW = lowerPanelW * 0.72;
-    fullPanelW = lowerPanelW * 0.9;
-    fullPanelH = lowerH * 0.9;
+    brandZ = frontZ - bow - 0.025;
+    brandY = wheelY + bodyH * 0.45;
+    brandMaxW = bodyW * 0.68;
+    fullPanelW = bodyW * 0.84;
+    fullPanelH = (collarY - botY) * 0.9;
   }
 
   // --- E. OCTOPOD LECTERN (cat-ecad77c063a4.jpg) ---
   else if (archetype === 'octopod') {
-    // Exact real Octopod photo: Wide curved-front black base + SINGLE sleek split-oval/cylindrical central aluminum column!
-    const baseShape = createArchedFrontBaseShape(2.65, 1.75, 0.32, 0.05);
+    // Wide arched-front matte black base plate
+    const baseShape = createArchedFrontBaseShape(2.55, 1.65, 0.32, 0.04);
     const baseGeo = new THREE.ExtrudeGeometry(baseShape, {
       depth: 0.1,
       bevelEnabled: true,
       bevelSegments: 3,
-      bevelSize: 0.015,
-      bevelThickness: 0.015,
+      bevelSize: 0.014,
+      bevelThickness: 0.014,
     });
     disposables.push(baseGeo);
     const baseMesh = new THREE.Mesh(baseGeo, topBaseMat);
@@ -1163,28 +1549,34 @@ export function buildPodium3D(
     baseMesh.receiveShadow = true;
     lecternRoot.add(baseMesh);
 
-    // Iconic central oval-cylindrical column formed by two joined brushed aluminum half-shells
-    const colH = bodyH + 0.04;
-    const colGeo = new THREE.CylinderGeometry(0.56, 0.56, colH, 40);
+    // Single sleek vertical oval-cylindrical split aluminum column mitered FLUSH to sloped reading top!
+    const colStartY = wheelY + 0.08;
+    const rx = 0.54;
+    const rz = 0.41;
+    const ovalPts: Pt2[] = [];
+    for (let i = 0; i < 36; i++) {
+      const a = (i / 36) * Math.PI * 2;
+      ovalPts.push([Math.cos(a) * rx, Math.sin(a) * rz]);
+    }
+    const colGeo = createLoftedSolidGeometry(ovalPts, ovalPts, colStartY, topUndersideYAtZ);
     disposables.push(colGeo);
     const centerCol = new THREE.Mesh(colGeo, frameMat);
-    centerCol.scale.set(1.0, 1.0, 0.78);
-    centerCol.position.set(0, wheelY + 0.08 + colH / 2, 0);
     centerCol.castShadow = true;
     centerCol.receiveShadow = true;
     lecternRoot.add(centerCol);
 
-    // Signature vertical center seam groove running top-to-bottom down the front & rear of the Octopod column
-    const seamGeo = new THREE.BoxGeometry(0.022, colH * 0.996, 0.9);
+    // Iconic crisp vertical center split-seam running straight down the front & rear of Octopod column
+    const seamTopY = topUndersideYAtZ(-rz);
+    const seamGeo = new THREE.BoxGeometry(0.02, seamTopY - colStartY, rz * 2 + 0.018);
     disposables.push(seamGeo);
     const centerSeam = new THREE.Mesh(seamGeo, seamMat);
-    centerSeam.position.set(0, wheelY + 0.08 + colH / 2, 0);
+    centerSeam.position.set(0, (colStartY + seamTopY) / 2, 0);
     lecternRoot.add(centerSeam);
 
-    brandZ = -0.455;
+    brandZ = -rz - 0.025;
     brandY = wheelY + bodyH * 0.58;
-    brandMaxW = 1.05;
-    fullPanelW = 1.1;
+    brandMaxW = 0.96;
+    fullPanelW = 1.02;
     fullPanelH = bodyH * 0.85;
   }
 
@@ -1192,14 +1584,14 @@ export function buildPodium3D(
   else if (archetype === 'cs1' || archetype === 'cs2' || archetype === 'digital-cs2') {
     const isCs1 = archetype === 'cs1';
     const baseShape = isCs1
-      ? createArchedFrontBaseShape(bodyW + 0.5, bodyD + 0.35, 0.26, 0.05)
-      : createRoundedRectShape(bodyW + 0.55, bodyD + 0.42, 0.14);
+      ? createArchedFrontBaseShape(bodyW + 0.52, bodyD + 0.34, 0.25, 0.04)
+      : createRoundedRectShape(bodyW + 0.48, bodyD + 0.36, 0.13);
     const baseGeo = new THREE.ExtrudeGeometry(baseShape, {
       depth: 0.1,
       bevelEnabled: true,
       bevelSegments: 3,
-      bevelSize: 0.015,
-      bevelThickness: 0.015,
+      bevelSize: 0.014,
+      bevelThickness: 0.014,
     });
     disposables.push(baseGeo);
     const baseMesh = new THREE.Mesh(baseGeo, topBaseMat);
@@ -1209,57 +1601,64 @@ export function buildPodium3D(
     baseMesh.receiveShadow = true;
     lecternRoot.add(baseMesh);
 
-    // Signature CS-Line TWIN CYLINDRICAL ALUMINUM COLUMNS with crisp vertical extrusion grooves
-    const cylRadius = isCs1 ? 0.28 : 0.32;
-    const colH = bodyH + 0.02;
-    const colSpan = bodyW / 2 - cylRadius * 0.85;
-    const cylGeo = new THREE.CylinderGeometry(cylRadius, cylRadius, colH, 32);
-    const grooveGeo = new THREE.BoxGeometry(0.022, colH * 0.996, 0.024);
-    disposables.push(cylGeo, grooveGeo);
+    const colStartY = wheelY + 0.08;
+    const cylRadius = isCs1 ? 0.25 : 0.285;
+    const colSpan = bodyW / 2 - cylRadius * 0.8;
 
-    for (const side of [-1, 1]) {
+    // Signature CS-Line TWIN CYLINDRICAL ALUMINUM COLUMNS — mitered FLUSH to sloped reading top (ZERO gap!)
+    const flatH = bodyH + 0.2;
+    for (const side of [-1, 1] as const) {
       const cx = side * colSpan;
+      const cylGeo = new THREE.CylinderGeometry(cylRadius, cylRadius, flatH, 36);
+      miterGeometryToReadingPlane(cylGeo, colStartY, colStartY + flatH, topUndersideYAtZ, [
+        cx,
+        colStartY + flatH / 2,
+        0,
+      ]);
+      disposables.push(cylGeo);
       const cyl = new THREE.Mesh(cylGeo, frameMat);
-      cyl.position.set(cx, wheelY + 0.08 + colH / 2, 0);
+      cyl.position.set(cx, colStartY + flatH / 2, 0);
       cyl.castShadow = true;
       cyl.receiveShadow = true;
       lecternRoot.add(cyl);
 
-      // Vertical architectural groove lines visible on front & side of CS cylindrical columns
-      for (const ang of [0.35, Math.PI - 0.35]) {
-        const g = new THREE.Mesh(grooveGeo, seamMat);
-        g.position.set(
-          cx + Math.cos(ang) * (cylRadius - 0.004) * side,
-          wheelY + 0.08 + colH / 2,
-          -Math.sin(ang) * (cylRadius - 0.004)
-        );
+      // Authentic vertical machined extrusion grooves along the cylindrical columns
+      for (const ang of [0.42, Math.PI - 0.42]) {
+        const gz = -Math.sin(ang) * (cylRadius - 0.004);
+        const gx = cx + Math.cos(ang) * (cylRadius - 0.004) * side;
+        const gTopY = topUndersideYAtZ(gz);
+        const gGeo = new THREE.BoxGeometry(0.02, gTopY - colStartY, 0.02);
+        disposables.push(gGeo);
+        const g = new THREE.Mesh(gGeo, seamMat);
+        g.position.set(gx, (colStartY + gTopY) / 2, gz);
         lecternRoot.add(g);
       }
     }
 
-    // Recessed FLAT center panel framed cleanly between the two cylindrical columns + top/bottom horizontal rails
-    const innerW = colSpan * 2 - cylRadius * 1.1;
-    const panelH = colH - 0.24;
-    const panelGeo = new THREE.BoxGeometry(innerW, panelH, 0.07);
+    // Recessed FLAT center panel framed cleanly between the two cylindrical columns + horizontal tie rails
+    const innerW = colSpan * 2 - cylRadius * 1.15;
+    const railTopY = topUndersideYAtZ(0) - 0.06;
+    const panelH = railTopY - (colStartY + 0.14);
+
+    const panelGeo = new THREE.BoxGeometry(innerW, panelH, 0.065);
     disposables.push(panelGeo);
     const centerPanel = new THREE.Mesh(panelGeo, panelMat);
-    centerPanel.position.set(0, wheelY + 0.2 + panelH / 2, 0);
+    centerPanel.position.set(0, colStartY + 0.14 + panelH / 2, 0);
     centerPanel.castShadow = true;
     centerPanel.receiveShadow = true;
     lecternRoot.add(centerPanel);
 
-    // Top & bottom aluminum tie rails framing the recessed center panel
-    const railGeo = new THREE.BoxGeometry(innerW + 0.08, 0.14, 0.14);
+    const railGeo = new THREE.BoxGeometry(innerW + 0.12, 0.13, 0.12);
     disposables.push(railGeo);
-    for (const ry of [wheelY + 0.17, wheelY + colH - 0.02]) {
+    for (const ry of [colStartY + 0.1, railTopY]) {
       const rail = new THREE.Mesh(railGeo, frameMat);
       rail.position.set(0, ry, 0);
       rail.castShadow = true;
       lecternRoot.add(rail);
     }
 
-    // Open black presenter shelf protruding behind the cylindrical columns (+Z), visible in CS1/CS2 studio photos
-    const rearShelfGeo = new THREE.BoxGeometry(innerW + 0.25, 0.08, 0.92);
+    // Open black presenter shelf protruding behind the cylindrical columns (+Z)
+    const rearShelfGeo = new THREE.BoxGeometry(innerW + 0.22, 0.075, 0.88);
     disposables.push(rearShelfGeo);
     const rearShelf = new THREE.Mesh(rearShelfGeo, mats.matteBlack);
     rearShelf.position.set(0, wheelY + bodyH * 0.56, 0.42);
@@ -1267,14 +1666,15 @@ export function buildPodium3D(
     rearShelf.receiveShadow = true;
     lecternRoot.add(rearShelf);
 
-    // Iconic CS1 / CS2 Floating Clear Acrylic Front Sign Plaque on 4 Chrome Standoffs bolted into the columns!
     if (!hasDigitalScreen) {
-      const plaqueW = colSpan * 2 + cylRadius * 1.1;
+      // Iconic CS1 / CS2 Floating Clear Acrylic Front Sign Plaque on 4 Round Standoffs
+      // Matching standoff finish: polished chrome on Silver, matte black on Black Deluxe (cat-1741492e5c09.jpg)!
+      const plaqueW = colSpan * 2 + cylRadius * 1.05;
       const plaqueH = bodyH * 0.34;
       const plaqueY = wheelY + bodyH * 0.72;
-      const plaqueZ = -cylRadius - 0.09;
+      const plaqueZ = -cylRadius - 0.075;
 
-      const csPlaqueGeo = new THREE.BoxGeometry(plaqueW, plaqueH, 0.04);
+      const csPlaqueGeo = new THREE.BoxGeometry(plaqueW, plaqueH, 0.036);
       disposables.push(csPlaqueGeo);
       const csPlaque = new THREE.Mesh(csPlaqueGeo, mats.clearAcrylic);
       csPlaque.position.set(0, plaqueY, plaqueZ);
@@ -1284,32 +1684,33 @@ export function buildPodium3D(
       csLines.position.copy(csPlaque.position);
       lecternRoot.add(csLines);
 
-      const pinGeo = new THREE.CylinderGeometry(0.055, 0.055, 0.14, 20);
+      const standoffMat = isSilverExt || isThermoWood ? mats.chrome : mats.matteBlack;
+      const pinGeo = new THREE.CylinderGeometry(0.058, 0.058, 0.13, 20);
       disposables.push(pinGeo);
       for (const sx of [-colSpan, colSpan]) {
         for (const sy of [plaqueY - plaqueH * 0.36, plaqueY + plaqueH * 0.36]) {
-          const pin = new THREE.Mesh(pinGeo, mats.chrome);
+          const pin = new THREE.Mesh(pinGeo, standoffMat);
           pin.rotation.x = Math.PI / 2;
-          pin.position.set(sx, sy, plaqueZ + 0.04);
+          pin.position.set(sx, sy, plaqueZ + 0.035);
           pin.castShadow = true;
           lecternRoot.add(pin);
         }
       }
 
-      brandZ = plaqueZ - 0.03;
+      brandZ = plaqueZ - 0.025;
       brandY = plaqueY;
-      brandMaxW = plaqueW * 0.74;
-      brandMaxH = plaqueH * 0.78;
+      brandMaxW = plaqueW * 0.72;
+      brandMaxH = plaqueH * 0.76;
     } else {
-      // CS2 Digital Display (cat-531c1510cf52.jpg): Tall slim-bezel portrait monitor spanning across the front of both columns
-      // Leaves bottom ~12% of the cylindrical columns & silver lower tie-bar exposed above the black base!
-      const screenW = colSpan * 2 + cylRadius * 0.55;
-      const screenH = bodyH * 0.84;
+      // CS2 Digital Display (cat-531c1510cf52.jpg): Tall slim-bezel 43" portrait monitor mounted across front of columns
+      // Leaves bottom ~12% of cylindrical columns & lower tie-bar cleanly visible above the black base!
+      const screenW = colSpan * 2 + cylRadius * 0.45;
+      const screenH = bodyH * 0.82;
       const screenY = wheelY + bodyH * 0.56;
-      const bezelZ = -cylRadius - 0.08;
+      const bezelZ = -cylRadius - 0.07;
 
       const bezel = new THREE.Mesh(
-        new THREE.BoxGeometry(screenW + 0.12, screenH + 0.12, 0.12),
+        new THREE.BoxGeometry(screenW + 0.11, screenH + 0.11, 0.11),
         mats.matteBlack
       );
       bezel.position.set(0, screenY, bezelZ);
@@ -1326,7 +1727,7 @@ export function buildPodium3D(
       disposables.push(screenMat);
 
       const screenPlane = new THREE.Mesh(new THREE.PlaneGeometry(screenW, screenH), screenMat);
-      screenPlane.position.set(0, screenY, bezelZ - 0.062);
+      screenPlane.position.set(0, screenY, bezelZ - 0.058);
       screenPlane.rotation.y = Math.PI;
       lecternRoot.add(screenPlane);
 
@@ -1352,7 +1753,7 @@ export function buildPodium3D(
     fullPanelH = panelH * 0.94;
   }
 
-  // --- G. WOOD CABINETRY COLLECTION (ALL 6 REAL WOOD MODELS) ---
+  // --- G. WOOD CABINETRY COLLECTION (ALL 6 REAL WOOD MODELS — EXACT LOFTED CABINETRY) ---
   else if (
     archetype === 'wood-executive' ||
     archetype === 'wood-executive-ada' ||
@@ -1367,155 +1768,119 @@ export function buildPodium3D(
         ? mats.matteBlack
         : bodyWoodMat;
 
-    const makeSlopedSideWall = (
-      thickness: number,
-      bottomY: number,
-      frontTopY: number,
-      backTopY: number,
-      frontZ: number,
-      backZ: number,
-      mat: THREE.Material,
-      xPos: number
-    ) => {
-      const s = new THREE.Shape();
-      s.moveTo(frontZ, bottomY);
-      s.lineTo(backZ, bottomY);
-      s.lineTo(backZ, backTopY);
-      s.lineTo(frontZ, frontTopY);
-      s.closePath();
-      const geo = new THREE.ExtrudeGeometry(s, {
-        depth: thickness,
-        bevelEnabled: true,
-        bevelSegments: 2,
-        bevelSize: 0.008,
-        bevelThickness: 0.008,
-      });
-      geo.translate(0, 0, -thickness / 2);
-      disposables.push(geo);
-      const mesh = new THREE.Mesh(geo, mat);
-      mesh.rotation.y = -Math.PI / 2;
-      mesh.position.x = xPos;
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      return mesh;
-    };
-
     const frontTopY = wheelY + bodyH;
-    const backTopY = wheelY + bodyH - 0.42;
+    const backTopY = wheelY + bodyH - 0.44;
     const frontZ = -bodyD * 0.46;
     const backZ = bodyD * 0.46;
+    const woodTopYAtZ = (z: number) => {
+      const t = Math.max(0, Math.min(1, (z - frontZ) / (backZ - frontZ)));
+      return frontTopY + t * (backTopY - frontTopY);
+    };
 
     if (archetype === 'wood-executive' || archetype === 'wood-executive-ada') {
-      // Real Executive (cat-cd5af09b6e27.jpg) & Executive Adjustable (cat-55ff7005aeda.jpg)
+      // Real Executive (cat-cd5af09b6e27.jpg) & Executive Adjustable (cat-55ff7005aeda.jpg):
+      // True V-tapered curved-front cabinet + matching curved overhanging mid-band + curved overhanging top cap!
       const isAda = archetype === 'wood-executive-ada';
-      const curveDepth = -0.22;
+      const topBow = 0.24;
+      const botBow = 0.2;
+      const botW = bodyW * 0.85;
+      const topCabW = bodyW;
 
-      const makeCurvedCabinetFootprint = (w: number, d: number, bow: number) => {
-        const sh = new THREE.Shape();
-        sh.moveTo(-w / 2, d / 2);
-        sh.lineTo(w / 2, d / 2);
-        sh.lineTo(w / 2, -d / 2);
-        sh.quadraticCurveTo(0, -d / 2 + bow, -w / 2, -d / 2);
-        sh.closePath();
-        return sh;
-      };
-
-      // Curved Solid Plinth Base (slightly narrower than top for graceful Executive taper)
-      const plinthGeo = new THREE.ExtrudeGeometry(
-        makeCurvedCabinetFootprint(bodyW + 0.06, bodyD + 0.1, curveDepth),
-        { depth: 0.24, bevelEnabled: true, bevelSegments: 2, bevelSize: 0.012, bevelThickness: 0.012 }
-      );
+      // Curved Solid Plinth Base
+      const plinthPts = makeCurvedFrontCabinetContour(botW + 0.16, frontZ - 0.05, backZ + 0.06, botBow + 0.03, 24);
+      const plinthGeo = createLoftedSolidGeometry(plinthPts, plinthPts, wheelY, () => wheelY + 0.24);
       disposables.push(plinthGeo);
       const plinth = new THREE.Mesh(plinthGeo, accentTrimMat);
-      plinth.rotation.x = Math.PI / 2;
-      plinth.position.set(0, wheelY + 0.24, 0);
       plinth.castShadow = true;
       plinth.receiveShadow = true;
       lecternRoot.add(plinth);
 
-      const upperStartY = isAda ? wheelY + 1.05 : wheelY + 0.2;
+      // Executive Adjustable (1WEXAD): Recessed solid-wood telescoping lower pedestal
+      const upperStartY = isAda ? wheelY + 1.02 : wheelY + 0.22;
       if (isAda) {
-        const pedGeo = new THREE.ExtrudeGeometry(
-          makeCurvedCabinetFootprint(bodyW * 0.76, bodyD * 0.76, curveDepth * 0.75),
-          { depth: 0.92, bevelEnabled: false, curveSegments: 36 }
-        );
+        const pedPts = makeCurvedFrontCabinetContour(botW * 0.84, frontZ + 0.06, backZ - 0.06, botBow * 0.8, 22);
+        const pedGeo = createLoftedSolidGeometry(pedPts, pedPts, wheelY + 0.22, () => wheelY + 1.06);
         disposables.push(pedGeo);
         const ped = new THREE.Mesh(pedGeo, bodyWoodMat);
-        ped.rotation.x = Math.PI / 2;
-        ped.position.set(0, wheelY + 1.12, 0.04);
         ped.castShadow = true;
         ped.receiveShadow = true;
         lecternRoot.add(ped);
 
         const keypad = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.28, 0.05), mats.matteBlack);
-        keypad.position.set(bodyW * 0.36, frontTopY - 0.85, backZ - 0.02);
+        keypad.position.set(topCabW * 0.34, frontTopY - 0.88, backZ - 0.02);
         lecternRoot.add(keypad);
       }
 
-      // Main Curved Executive Front Shell
-      const shellH = frontTopY - upperStartY;
-      const shellShape = createCurvedPanelShape(bodyW, curveDepth, 0.12);
-      const shellGeo = new THREE.ExtrudeGeometry(shellShape, {
-        depth: shellH,
-        bevelEnabled: false,
-        curveSegments: 48,
-      });
-      disposables.push(shellGeo);
-      const frontShell = new THREE.Mesh(shellGeo, bodyWoodMat);
-      frontShell.rotation.x = Math.PI / 2;
-      frontShell.position.set(0, frontTopY, frontZ);
-      frontShell.castShadow = true;
-      frontShell.receiveShadow = true;
-      lecternRoot.add(frontShell);
+      // Main Tapered Curved-Front Solid Hardwood Cabinet (lofted cleanly from botW -> topCabW, mitered to top slope!)
+      const cabBotPts = makeCurvedFrontCabinetContour(botW, frontZ, backZ, botBow, 24);
+      const cabTopPts = makeCurvedFrontCabinetContour(topCabW, frontZ, backZ, topBow, 24);
+      const cabGeo = createLoftedSolidGeometry(cabBotPts, cabTopPts, upperStartY, woodTopYAtZ);
+      disposables.push(cabGeo);
+      const cab = new THREE.Mesh(cabGeo, bodyWoodMat);
+      cab.castShadow = true;
+      cab.receiveShadow = true;
+      lecternRoot.add(cab);
 
-      // Solid Mitered Sloped Side Walls
-      for (const side of [-1, 1]) {
-        lecternRoot.add(
-          makeSlopedSideWall(
-            0.14,
-            upperStartY,
-            frontTopY,
-            backTopY,
-            frontZ,
-            backZ,
-            bodyWoodMat,
-            side * (bodyW / 2 - 0.07)
-          )
-        );
-      }
-
-      // Signature Curved Horizontal Accent Ledge (~78% height) wrapping front & sides
-      const ledgeY = wheelY + bodyH * 0.78;
-      const ledgeGeo = new THREE.ExtrudeGeometry(
-        makeCurvedCabinetFootprint(bodyW + 0.18, bodyD + 0.14, curveDepth * 1.08),
-        { depth: 0.09, bevelEnabled: true, bevelSegments: 2, bevelSize: 0.01, bevelThickness: 0.01 }
-      );
+      // Signature Curved Overhanging Horizontal Mid-Band Ledge (~78% height)
+      const ledgeFrac = 0.78;
+      const ledgeY = wheelY + bodyH * ledgeFrac;
+      const ledgeW = botW + (topCabW - botW) * ledgeFrac + 0.2;
+      const ledgeBow = botBow + (topBow - botBow) * ledgeFrac + 0.04;
+      const ledgePts = makeCurvedFrontCabinetContour(ledgeW, frontZ - 0.05, backZ + 0.04, ledgeBow, 24);
+      const ledgeGeo = createLoftedSolidGeometry(ledgePts, ledgePts, ledgeY - 0.045, () => ledgeY + 0.045);
       disposables.push(ledgeGeo);
       const ledge = new THREE.Mesh(ledgeGeo, accentTrimMat);
-      ledge.rotation.x = Math.PI / 2;
-      ledge.position.set(0, ledgeY, 0);
       ledge.castShadow = true;
+      ledge.receiveShadow = true;
       lecternRoot.add(ledge);
 
-      for (const sy of [wheelY + bodyH * 0.56, wheelY + bodyH * 0.3]) {
-        if (sy > upperStartY + 0.2) {
-          const sh = new THREE.Mesh(
-            new THREE.BoxGeometry(bodyW - 0.24, 0.07, bodyD * 0.76),
-            bodyWoodMat
-          );
-          sh.position.set(0, sy, 0.06);
-          lecternRoot.add(sh);
-        }
+      // EXACT Curved-Front Overhanging Top Crown Cap (follows the curved front bow + slopes cleanly down to rear!)
+      // Fixes the old rectangular-box overhang bug — zero front-wall protrusion!
+      const capPts = makeCurvedFrontCabinetContour(topCabW + 0.22, frontZ - 0.07, backZ + 0.09, topBow + 0.05, 24);
+      const capGeo = createLoftedSolidGeometry(
+        capPts,
+        capPts,
+        0,
+        () => 0.1
+      );
+      // Shear cap vertices cleanly to follow woodTopYAtZ(z) so front crown is crisp horizontal-curved & rear slopes!
+      const cPos = capGeo.attributes.position as THREE.BufferAttribute;
+      for (let i = 0; i < cPos.count; i++) {
+        const ly = cPos.getY(i);
+        const lz = cPos.getZ(i);
+        const baseY = woodTopYAtZ(lz);
+        cPos.setY(i, baseY + ly - 0.02);
       }
+      cPos.needsUpdate = true;
+      capGeo.computeVertexNormals();
+      disposables.push(capGeo);
+      const capMesh = new THREE.Mesh(capGeo, accentTrimMat);
+      capMesh.castShadow = true;
+      capMesh.receiveShadow = true;
+      lecternRoot.add(capMesh);
 
-      brandZ = frontZ + curveDepth - 0.025;
+      // Book stop along rear edge of Executive cap
+      const woodStop = new THREE.Mesh(new THREE.BoxGeometry(topCabW - 0.1, 0.07, 0.05), accentTrimMat);
+      woodStop.position.set(0, backTopY + 0.08, backZ + 0.04);
+      woodStop.castShadow = true;
+      lecternRoot.add(woodStop);
+
+      brandZ = frontZ - topBow * 0.9 - 0.02;
       brandY = wheelY + bodyH * 0.48;
-      fullPanelW = bodyW * 0.84;
-      fullPanelH = shellH * 0.62;
+      fullPanelW = topCabW * 0.78;
+      fullPanelH = (ledgeY - upperStartY) * 0.82;
     } else if (archetype === 'wood-empire') {
-      // Real Empire Lectern (cat-be132c6448ab.jpg): Dramatic V-tapered hardwood + chamfered brushed stainless corners
+      // Real Empire Lectern (cat-be132c6448ab.jpg):
+      // Dramatic V-tapered chamfered 8-sided wood & gleaming brushed-stainless corner inlay cabinet!
+      const botHW = 0.82;
+      const topHW = 1.24;
+      const botHD = 0.56;
+      const topHD = 0.76;
+      const botChamfer = 0.24;
+      const topChamfer = 0.34;
+
       const plinth = new THREE.Mesh(
-        new THREE.BoxGeometry(bodyW * 0.88, 0.22, bodyD * 0.94),
+        new THREE.BoxGeometry(botHW * 2 + 0.38, 0.22, botHD * 2 + 0.36),
         bodyWoodMat
       );
       plinth.position.set(0, wheelY + 0.11, 0);
@@ -1523,61 +1888,101 @@ export function buildPodium3D(
       plinth.receiveShadow = true;
       lecternRoot.add(plinth);
 
-      // Tapered 8-sided chamfered brushed-stainless structural core (revealing crisp metallic corner chamfers!)
-      const hCore = bodyH - 0.22;
-      const coreGeo = new THREE.CylinderGeometry(
-        bodyW * 0.68,
-        bodyW * 0.48,
-        hCore,
-        8,
-        1,
-        false,
-        Math.PI / 8
+      // Exact 8-sided chamfered V-tapered stainless core (perfectly proportioned — NO oversized cylinder!)
+      const makeChamferOct = (hw: number, hd: number, ch: number): Pt2[] => [
+        [-hw + ch, -hd],
+        [hw - ch, -hd],
+        [hw, -hd + ch],
+        [hw, hd - ch],
+        [hw - ch, hd],
+        [-hw + ch, hd],
+        [-hw, hd - ch],
+        [-hw, -hd + ch],
+      ];
+
+      const coreGeo = createLoftedSolidGeometry(
+        makeChamferOct(botHW, botHD, botChamfer),
+        makeChamferOct(topHW, topHD, topChamfer),
+        wheelY + 0.22,
+        woodTopYAtZ
       );
       disposables.push(coreGeo);
       const coreMesh = new THREE.Mesh(coreGeo, mats.brushedSilverExtrusion);
-      coreMesh.scale.set(1.0, 1.0, (bodyD * 0.86) / bodyW);
-      coreMesh.position.set(0, wheelY + 0.22 + hCore / 2, 0);
       coreMesh.castShadow = true;
       coreMesh.receiveShadow = true;
       lecternRoot.add(coreMesh);
 
-      // Tapered solid hardwood vertical front center plank
-      const frontPlank = createTaperedFrontPanel(
-        bodyW * 0.62,
-        bodyW * 0.44,
-        hCore + 0.02,
-        0.1,
-        bodyWoodMat,
-        disposables
+      // Proud V-tapered Solid Hardwood Front Center Panel sitting cleanly between the brushed stainless corner chamfers!
+      const makeFrontPlankPts = (hw: number, hd: number, ch: number): Pt2[] => [
+        [-hw + ch - 0.02, -hd - 0.04],
+        [hw - ch + 0.02, -hd - 0.04],
+        [hw - ch + 0.02, -hd + 0.02],
+        [-hw + ch - 0.02, -hd + 0.02],
+      ];
+      const frontPlankGeo = createLoftedSolidGeometry(
+        makeFrontPlankPts(botHW, botHD, botChamfer),
+        makeFrontPlankPts(topHW, topHD, topChamfer),
+        wheelY + 0.22,
+        woodTopYAtZ
       );
-      frontPlank.position.set(0, wheelY + 0.22 + hCore / 2, -bodyD * 0.37);
-      frontPlank.rotation.x = 0.055;
+      disposables.push(frontPlankGeo);
+      const frontPlank = new THREE.Mesh(frontPlankGeo, bodyWoodMat);
+      frontPlank.castShadow = true;
+      frontPlank.receiveShadow = true;
       lecternRoot.add(frontPlank);
 
-      // Matching V-tapered solid hardwood left & right cheek panels
-      for (const side of [-1, 1]) {
-        const cheek = createTaperedFrontPanel(
-          bodyD * 0.62,
-          bodyD * 0.44,
-          hCore + 0.02,
-          0.11,
-          bodyWoodMat,
-          disposables
+      // Matching V-tapered Solid Hardwood Left & Right Cheek Panels (exact lofted geometry, ZERO Euler error!)
+      for (const side of [-1, 1] as const) {
+        const makeCheekPts = (hw: number, hd: number, ch: number): Pt2[] => [
+          [side * (hw - 0.02), -hd + ch - 0.01],
+          [side * (hw + 0.045), -hd + ch - 0.01],
+          [side * (hw + 0.045), hd - ch * 0.4],
+          [side * (hw - 0.02), hd - ch * 0.4],
+        ];
+        const cheekGeo = createLoftedSolidGeometry(
+          makeCheekPts(botHW, botHD, botChamfer),
+          makeCheekPts(topHW, topHD, topChamfer),
+          wheelY + 0.22,
+          woodTopYAtZ
         );
-        cheek.rotation.y = Math.PI / 2;
-        cheek.rotation.z = side * -0.075;
-        cheek.position.set(side * (bodyW * 0.41), wheelY + 0.22 + hCore / 2, 0.03);
+        disposables.push(cheekGeo);
+        const cheek = new THREE.Mesh(cheekGeo, bodyWoodMat);
+        cheek.castShadow = true;
+        cheek.receiveShadow = true;
         lecternRoot.add(cheek);
       }
 
-      brandZ = -bodyD * 0.45;
-      brandY = wheelY + bodyH * 0.63;
-      brandMaxW = bodyW * 0.52;
+      // Clean thin mitered overhanging hardwood top cap (exact match to cat-be132c6448ab.jpg)
+      const capPts: Pt2[] = [
+        [-topHW - 0.12, -topHD - 0.1],
+        [topHW + 0.12, -topHD - 0.1],
+        [topHW + 0.12, topHD + 0.1],
+        [-topHW - 0.12, topHD + 0.1],
+      ];
+      const capGeo = createLoftedSolidGeometry(capPts, capPts, 0, () => 0.09);
+      const cPos = capGeo.attributes.position as THREE.BufferAttribute;
+      for (let i = 0; i < cPos.count; i++) {
+        const ly = cPos.getY(i);
+        const lz = cPos.getZ(i);
+        cPos.setY(i, woodTopYAtZ(lz) + ly - 0.02);
+      }
+      cPos.needsUpdate = true;
+      capGeo.computeVertexNormals();
+      disposables.push(capGeo);
+      const capMesh = new THREE.Mesh(capGeo, bodyWoodMat);
+      capMesh.castShadow = true;
+      capMesh.receiveShadow = true;
+      lecternRoot.add(capMesh);
+
+      // At 65% height along the tapered front plank, interpolate exact Z between botHD and topHD
+      const empMidHD = botHD + (topHD - botHD) * 0.65;
+      brandZ = -empMidHD - 0.055;
+      brandY = wheelY + bodyH * 0.65;
+      brandMaxW = (topHW - topChamfer) * 1.65;
     } else if (archetype === 'wood-collegiate') {
       // Real Collegiate Solid Oak Cabinet (cat-231e4ddcc6a5.jpg)
       const toeKick = new THREE.Mesh(
-        new THREE.BoxGeometry(bodyW - 0.14, 0.2, bodyD - 0.14),
+        new THREE.BoxGeometry(bodyW - 0.18, 0.2, bodyD - 0.18),
         bodyWoodMat
       );
       toeKick.position.set(0, wheelY + 0.1, 0);
@@ -1585,42 +1990,32 @@ export function buildPodium3D(
       lecternRoot.add(toeKick);
 
       const baseTrim = new THREE.Mesh(
-        new THREE.BoxGeometry(bodyW + 0.08, 0.09, bodyD + 0.08),
+        new THREE.BoxGeometry(bodyW + 0.08, 0.08, bodyD + 0.08),
         bodyWoodMat
       );
-      baseTrim.position.set(0, wheelY + 0.24, 0);
+      baseTrim.position.set(0, wheelY + 0.23, 0);
       baseTrim.castShadow = true;
       lecternRoot.add(baseTrim);
 
-      const wallStartY = wheelY + 0.26;
-      const frontWall = new THREE.Mesh(
-        new THREE.BoxGeometry(bodyW, frontTopY - wallStartY, 0.14),
-        bodyWoodMat
-      );
-      frontWall.position.set(0, (frontTopY + wallStartY) / 2, frontZ + 0.07);
-      frontWall.castShadow = true;
-      frontWall.receiveShadow = true;
-      lecternRoot.add(frontWall);
+      // Main straight-sided vertical oak cabinet lofted flush up to the sloped top
+      const wallStartY = wheelY + 0.25;
+      const rectPts: Pt2[] = [
+        [-bodyW / 2, frontZ],
+        [bodyW / 2, frontZ],
+        [bodyW / 2, backZ],
+        [-bodyW / 2, backZ],
+      ];
+      const bodyGeo = createLoftedSolidGeometry(rectPts, rectPts, wallStartY, woodTopYAtZ);
+      disposables.push(bodyGeo);
+      const bodyMesh = new THREE.Mesh(bodyGeo, bodyWoodMat);
+      bodyMesh.castShadow = true;
+      bodyMesh.receiveShadow = true;
+      lecternRoot.add(bodyMesh);
 
-      for (const side of [-1, 1]) {
-        lecternRoot.add(
-          makeSlopedSideWall(
-            0.14,
-            wallStartY,
-            frontTopY,
-            backTopY,
-            frontZ,
-            backZ,
-            bodyWoodMat,
-            side * (bodyW / 2 - 0.07)
-          )
-        );
-      }
-
-      // Signature Double-Stepped Upper Cornice Reveal Bands (74% & 83% height)
+      // Double-Stepped Architectural Upper Cornice Bands (74% & 83% height)
       for (const cy of [wheelY + bodyH * 0.74, wheelY + bodyH * 0.83]) {
         const band = new THREE.Mesh(
-          new THREE.BoxGeometry(bodyW + 0.12, 0.08, bodyD + 0.1),
+          new THREE.BoxGeometry(bodyW + 0.14, 0.08, bodyD + 0.12),
           bodyWoodMat
         );
         band.position.set(0, cy, 0);
@@ -1634,7 +2029,7 @@ export function buildPodium3D(
       const fMid = (fTop + fBot) / 2;
       const fH = fTop - fBot;
       const mT = 0.065;
-      const mZ = frontZ - 0.02;
+      const mZ = frontZ - 0.025;
 
       const fTopRail = new THREE.Mesh(new THREE.BoxGeometry(bodyW * 0.78, mT, 0.05), bodyWoodMat);
       fTopRail.position.set(0, fTop, mZ);
@@ -1647,7 +2042,7 @@ export function buildPodium3D(
         fStile.position.set(side * (bodyW * 0.39 - mT / 2), fMid, mZ);
         lecternRoot.add(fStile);
 
-        const sX = side * (bodyW / 2 + 0.02);
+        const sX = side * (bodyW / 2 + 0.025);
         const sTop = new THREE.Mesh(new THREE.BoxGeometry(0.05, mT, bodyD * 0.66), bodyWoodMat);
         sTop.position.set(sX, fTop, 0);
         lecternRoot.add(sTop);
@@ -1661,22 +2056,36 @@ export function buildPodium3D(
         }
       }
 
-      for (const sy of [wheelY + bodyH * 0.58, wheelY + bodyH * 0.3]) {
-        const sh = new THREE.Mesh(
-          new THREE.BoxGeometry(bodyW - 0.24, 0.07, bodyD * 0.72),
-          bodyWoodMat
-        );
-        sh.position.set(0, sy, 0.04);
-        lecternRoot.add(sh);
+      // Overhanging Sloped Oak Top Crown Cap
+      const capPts: Pt2[] = [
+        [-bodyW / 2 - 0.1, frontZ - 0.08],
+        [bodyW / 2 + 0.1, frontZ - 0.08],
+        [bodyW / 2 + 0.1, backZ + 0.08],
+        [-bodyW / 2 - 0.1, backZ + 0.08],
+      ];
+      const capGeo = createLoftedSolidGeometry(capPts, capPts, 0, () => 0.09);
+      const cPos = capGeo.attributes.position as THREE.BufferAttribute;
+      for (let i = 0; i < cPos.count; i++) {
+        cPos.setY(i, woodTopYAtZ(cPos.getZ(i)) + cPos.getY(i) - 0.01);
       }
+      cPos.needsUpdate = true;
+      capGeo.computeVertexNormals();
+      disposables.push(capGeo);
+      const cap = new THREE.Mesh(capGeo, bodyWoodMat);
+      cap.castShadow = true;
+      cap.receiveShadow = true;
+      lecternRoot.add(cap);
 
-      brandZ = frontZ - 0.03;
+      brandZ = frontZ - 0.035;
       brandY = fMid;
     } else {
       // Real Concierge (cat-098bcea08309.jpg) & Speaker's Lectern (cat-42670df438d6.jpg)
       const isSpeaker = archetype === 'wood-speaker';
+      const botW = isSpeaker ? bodyW * 0.84 : bodyW;
+      const botD = isSpeaker ? bodyD * 0.86 : bodyD;
+
       const toeKick = new THREE.Mesh(
-        new THREE.BoxGeometry(bodyW * 0.84, 0.24, bodyD * 0.82),
+        new THREE.BoxGeometry(botW * 0.86, 0.24, botD * 0.84),
         bodyWoodMat
       );
       toeKick.position.set(0, wheelY + 0.12, 0);
@@ -1684,127 +2093,76 @@ export function buildPodium3D(
       lecternRoot.add(toeKick);
 
       const wallStartY = wheelY + 0.22;
-      const wallH = frontTopY - wallStartY;
+      const botPts: Pt2[] = [
+        [-botW / 2, -botD * 0.46],
+        [botW / 2, -botD * 0.46],
+        [botW / 2, botD * 0.46],
+        [-botW / 2, botD * 0.46],
+      ];
+      const topPts: Pt2[] = [
+        [-bodyW / 2, frontZ],
+        [bodyW / 2, frontZ],
+        [bodyW / 2, backZ],
+        [-bodyW / 2, backZ],
+      ];
+      const cabGeo = createLoftedSolidGeometry(botPts, topPts, wallStartY, woodTopYAtZ);
+      disposables.push(cabGeo);
+      const cab = new THREE.Mesh(cabGeo, bodyWoodMat);
+      cab.castShadow = true;
+      cab.receiveShadow = true;
+      lecternRoot.add(cab);
+
+      // Flush mitered reading deck cap (plus subtle raised front rim on Speaker's Lectern)
+      const capGeo = createLoftedSolidGeometry(topPts, topPts, 0, () => 0.075);
+      const cPos = capGeo.attributes.position as THREE.BufferAttribute;
+      for (let i = 0; i < cPos.count; i++) {
+        cPos.setY(i, woodTopYAtZ(cPos.getZ(i)) + cPos.getY(i) - 0.01);
+      }
+      cPos.needsUpdate = true;
+      capGeo.computeVertexNormals();
+      disposables.push(capGeo);
+      const cap = new THREE.Mesh(capGeo, bodyWoodMat);
+      cap.castShadow = true;
+      cap.receiveShadow = true;
+      lecternRoot.add(cap);
 
       if (isSpeaker) {
-        // Speaker's Lectern: Gentle V-tapered monolithic hardwood front & angled mitered sides
-        const frontWall = createTaperedFrontPanel(
-          bodyW,
-          bodyW * 0.86,
-          wallH,
-          0.14,
-          bodyWoodMat,
-          disposables
-        );
-        frontWall.position.set(0, wallStartY + wallH / 2, frontZ + 0.07);
-        frontWall.rotation.x = 0.035;
-        lecternRoot.add(frontWall);
-
-        for (const side of [-1, 1]) {
-          const sWall = makeSlopedSideWall(
-            0.14,
-            wallStartY,
-            frontTopY,
-            backTopY,
-            frontZ,
-            backZ,
-            bodyWoodMat,
-            side * (bodyW * 0.465 - 0.06)
-          );
-          sWall.rotation.z = side * -0.028;
-          lecternRoot.add(sWall);
-        }
-
-        // Raised perimeter collar rim around the Speaker's sloped reading tray (seen in cat-42670df438d6.jpg)
-        const frontRim = new THREE.Mesh(new THREE.BoxGeometry(bodyW + 0.04, 0.14, 0.08), bodyWoodMat);
-        frontRim.position.set(0, frontTopY + 0.05, frontZ + 0.04);
-        frontRim.castShadow = true;
-        lecternRoot.add(frontRim);
-      } else {
-        // Concierge: Crisp vertical straight-sided minimalist hardwood monolith
-        const frontWall = new THREE.Mesh(
-          new THREE.BoxGeometry(bodyW, wallH, 0.14),
-          bodyWoodMat
-        );
-        frontWall.position.set(0, wallStartY + wallH / 2, frontZ + 0.07);
-        frontWall.castShadow = true;
-        frontWall.receiveShadow = true;
-        lecternRoot.add(frontWall);
-
-        for (const side of [-1, 1]) {
-          lecternRoot.add(
-            makeSlopedSideWall(
-              0.14,
-              wallStartY,
-              frontTopY,
-              backTopY,
-              frontZ,
-              backZ,
-              bodyWoodMat,
-              side * (bodyW / 2 - 0.07)
-            )
-          );
-        }
+        const rim = new THREE.Mesh(new THREE.BoxGeometry(bodyW + 0.02, 0.13, 0.08), bodyWoodMat);
+        rim.position.set(0, frontTopY + 0.05, frontZ + 0.04);
+        rim.castShadow = true;
+        lecternRoot.add(rim);
       }
 
-      for (const sy of [wheelY + bodyH * 0.58, wheelY + bodyH * 0.3]) {
-        const sh = new THREE.Mesh(
-          new THREE.BoxGeometry(bodyW - 0.28, 0.07, bodyD * 0.74),
-          bodyWoodMat
-        );
-        sh.position.set(0, sy, 0.04);
-        lecternRoot.add(sh);
-      }
-
-      brandZ = frontZ - (isSpeaker ? 0.055 : 0.02);
-      brandY = wheelY + bodyH * 0.66;
+      brandZ = frontZ - (isSpeaker ? 0.02 : 0.025);
+      brandY = wheelY + bodyH * 0.68;
     }
-
-    // Integrated Flush Sloped Hardwood Reading Deck & Overhanging Cap (ZERO GAP on ALL 6 wood models)
-    const deskSlope = Math.atan2(frontTopY - backTopY, backZ - frontZ);
-    const deskLen = Math.hypot(frontTopY - backTopY, backZ - frontZ) + 0.18;
-    const deskMidY = (frontTopY + backTopY) / 2 + 0.02;
-    const deskMidZ = (frontZ + backZ) / 2;
-    const capW =
-      archetype === 'wood-concierge' || archetype === 'wood-speaker'
-        ? bodyW + 0.02
-        : bodyW + 0.22;
-
-    const readingDeck = new THREE.Mesh(
-      new THREE.BoxGeometry(capW, 0.09, deskLen),
-      accentTrimMat
-    );
-    readingDeck.position.set(0, deskMidY, deskMidZ);
-    readingDeck.rotation.x = deskSlope;
-    readingDeck.castShadow = true;
-    readingDeck.receiveShadow = true;
-    lecternRoot.add(readingDeck);
-
-    const woodStop = new THREE.Mesh(
-      new THREE.BoxGeometry(capW - 0.18, 0.07, 0.05),
-      accentTrimMat
-    );
-    woodStop.position.set(0, backTopY + 0.06, backZ + 0.04);
-    woodStop.castShadow = true;
-    lecternRoot.add(woodStop);
   }
 
   // --- H. ALUMINUM ARCHITECTURAL FAMILIES: VH1, H2, VH3, H2W, H2W MEDIA, H2W DIGITAL, WATER TABLE ---
   else {
-    const isTaperedV = archetype === 'vh1' || archetype === 'vh3';
     const isH2WFamily =
       archetype === 'h2w' || archetype === 'h2w-media' || archetype === 'digital-h2w';
     const hasSideCenterSeam =
-      archetype === 'h2' || archetype === 'vh3' || isH2WFamily;
+      archetype === 'h2' || archetype === 'vh3' || isH2WFamily || archetype === 'vh1';
 
-    // Real base plate shape: Rounded rectangle on H2W family; arched-front crescent base on VH1 / H2 / VH3
+    const topBodyW = bodyW;
+    const botBodyW = archetype === 'vh1' ? bodyW * 0.74 : archetype === 'vh3' ? bodyW * 0.78 : bodyW;
+    const colW = isH2WFamily ? 0.34 : archetype === 'vh1' ? 0.26 : 0.32;
+    const colD =
+      archetype === 'vh3' || isH2WFamily
+        ? bodyD * 0.88
+        : archetype === 'h2'
+          ? bodyD * 0.84
+          : bodyD * 0.76;
+
+    // Base Plate: Rounded rectangle on H2W family; arched-front crescent base on VH1 / H2 / VH3
     const baseShape = isH2WFamily
-      ? createRoundedRectShape(bodyW + 0.44, bodyD + 0.28, 0.14)
+      ? createRoundedRectShape(bodyW + 0.42, bodyD + 0.28, 0.14)
       : createArchedFrontBaseShape(
-          (isTaperedV ? bodyW * 0.86 : bodyW) + 0.42,
-          bodyD + 0.2,
+          botBodyW + 0.48,
+          bodyD + 0.22,
           isWaterTable ? 0.12 : 0.26,
-          0.08
+          0.05
         );
     const baseGeo = new THREE.ExtrudeGeometry(baseShape, {
       depth: 0.085,
@@ -1821,132 +2179,136 @@ export function buildPodium3D(
     baseMesh.receiveShadow = true;
     lecternRoot.add(baseMesh);
 
-    // Smooth curved-outward aluminum side extrusions (VH1 & VH3 angled inward in V-taper!)
-    const colW = isH2WFamily ? 0.34 : archetype === 'vh1' ? 0.26 : 0.32;
-    const colD =
-      archetype === 'vh3' || isH2WFamily
-        ? bodyD * 0.88
-        : archetype === 'h2'
-          ? bodyD * 0.82
-          : bodyD * 0.72;
-    const colH = bodyH + 0.04;
-    const taperAngle = archetype === 'vh1' ? 0.068 : archetype === 'vh3' ? 0.056 : 0;
+    const colStartY = wheelY + 0.08;
+    const colFrontZ = -colD / 2;
+    const colBackZ = colD / 2;
 
-    // Top width vs bottom width for VH1/VH3 V-taper
-    const midSpan = isTaperedV ? bodyW * 0.42 : bodyW / 2 - colW * 0.35;
-
+    // Precision Lofted Curved-Outward Aluminum Side Extrusions (tapered on VH1/VH3, parallel on H2/H2W, mitered FLUSH into sloped reading top!)
     for (const side of [-1, 1] as const) {
-      const col = createCurvedSideExtrusion(
-        colW,
-        colH,
-        colD,
-        side,
-        frameMat,
-        seamMat,
-        hasSideCenterSeam,
-        disposables
-      );
-      col.position.set(side * midSpan, wheelY + 0.06 + colH / 2, 0);
-      if (isTaperedV) {
-        col.rotation.z = side * -taperAngle;
-      }
+      const botOuterX = side * (botBodyW / 2);
+      const botInnerX = side * (botBodyW / 2 - colW);
+      const topOuterX = side * (topBodyW / 2);
+      const topInnerX = side * (topBodyW / 2 - colW);
+
+      const botContour = makeCurvedExtrusionContour(botInnerX, botOuterX, colFrontZ, colBackZ, side);
+      const topContour = makeCurvedExtrusionContour(topInnerX, topOuterX, colFrontZ, colBackZ, side);
+
+      const colGeo = createLoftedSolidGeometry(botContour, topContour, colStartY, topUndersideYAtZ);
+      disposables.push(colGeo);
+      const col = new THREE.Mesh(colGeo, frameMat);
+      col.castShadow = true;
+      col.receiveShadow = true;
       lecternRoot.add(col);
+
+      // Authentic crisp vertical mid-side seam groove (matches H2, VH3, H2W, VH1 real studio photos!)
+      if (hasSideCenterSeam) {
+        const seamZ = archetype === 'vh1' ? colD * 0.1 : 0;
+        const seamTopY = topUndersideYAtZ(seamZ);
+        // Curve X at seamZ (at z=0, curve hits exact bodyW/2; at vh1 z=0.1*colD, slightly inward)
+        const zFrac = (seamZ - colFrontZ) / Math.max(0.01, colBackZ - colFrontZ);
+        const uS = 1 - zFrac;
+        const botEdgeX = side * (botBodyW / 2 - colW + colW * 0.42);
+        const topEdgeX = side * (topBodyW / 2 - colW + colW * 0.42);
+        const botCx = 2 * side * (botBodyW / 2) - botEdgeX;
+        const topCx = 2 * side * (topBodyW / 2) - topEdgeX;
+        const sBotX = uS * uS * botEdgeX + 2 * uS * zFrac * botCx + zFrac * zFrac * botEdgeX + side * 0.003;
+        const sTopX = uS * uS * topEdgeX + 2 * uS * zFrac * topCx + zFrac * zFrac * topEdgeX + side * 0.003;
+        const sPtsBot: Pt2[] = [
+          [sBotX - 0.008, seamZ - 0.01],
+          [sBotX + 0.008, seamZ - 0.01],
+          [sBotX + 0.008, seamZ + 0.01],
+          [sBotX - 0.008, seamZ + 0.01],
+        ];
+        const sPtsTop: Pt2[] = [
+          [sTopX - 0.008, seamZ - 0.01],
+          [sTopX + 0.008, seamZ - 0.01],
+          [sTopX + 0.008, seamZ + 0.01],
+          [sTopX - 0.008, seamZ + 0.01],
+        ];
+        const seamGeo = createLoftedSolidGeometry(sPtsBot, sPtsTop, colStartY, () => seamTopY);
+        disposables.push(seamGeo);
+        lecternRoot.add(new THREE.Mesh(seamGeo, seamMat));
+      }
     }
 
-    // Top & bottom crisp horizontal aluminum frame rails (exact detail visible on H2, VH1, VH3, H2W photos!)
-    const topInnerW = isTaperedV ? bodyW * 0.88 : bodyW - colW * 0.9;
-    const botInnerW = isTaperedV ? bodyW * 0.64 : bodyW - colW * 0.9;
-    const panelFrontZ = -colD * 0.43;
+    // Crisp recessed flat architectural front panel + top & bottom aluminum cross rails (EXACT match to real H2/VH1/VH3/H2W!)
+    const botInnerW = botBodyW - colW * 1.75;
+    const topInnerW = topBodyW - colW * 1.75;
+    const panelFrontZ = colFrontZ + 0.05; // slightly recessed inside front lips of the side extrusions!
+    const panelTopY = topUndersideYAtZ(panelFrontZ);
 
-    const topRailH = isH2WFamily ? 0.22 : 0.14;
-    const topRail = new THREE.Mesh(
-      new THREE.BoxGeometry(topInnerW, topRailH, 0.1),
-      frameMat
-    );
-    topRail.position.set(0, wheelY + bodyH - topRailH / 2 + 0.02, panelFrontZ + 0.03);
-    topRail.castShadow = true;
-    lecternRoot.add(topRail);
-
-    const botRailH = isH2WFamily ? 0.2 : 0.14;
+    // Bottom horizontal aluminum frame rail
+    const botRailH = isH2WFamily ? 0.18 : 0.15;
     const botRail = new THREE.Mesh(
-      new THREE.BoxGeometry(botInnerW, botRailH, 0.1),
+      new THREE.BoxGeometry(botInnerW + 0.12, botRailH, 0.09),
       frameMat
     );
-    botRail.position.set(0, wheelY + 0.08 + botRailH / 2, panelFrontZ + 0.03);
+    botRail.position.set(0, colStartY + botRailH / 2, panelFrontZ + 0.03);
     botRail.castShadow = true;
     lecternRoot.add(botRail);
 
-    // Front Panel: V-tapered flush architectural panel on VH1/VH3; crisp flush/gently bowed panel on H2/H2W
-    const pH = bodyH - topRailH - botRailH + 0.06;
-    const pCenterY = wheelY + 0.08 + botRailH + pH / 2 - 0.02;
+    // Top horizontal aluminum frame rail (prominent brushed aluminum crossbar on H2W / H2W Media / H2W Digital!)
+    const topRailH = isH2WFamily ? 0.22 : 0.14;
+    const topRail = new THREE.Mesh(
+      new THREE.BoxGeometry(topInnerW + 0.12, topRailH, 0.09),
+      frameMat
+    );
+    topRail.position.set(0, panelTopY - topRailH / 2, panelFrontZ + 0.03);
+    topRail.castShadow = true;
+    lecternRoot.add(topRail);
 
-    if (isTaperedV) {
-      const frontPanel = createTaperedFrontPanel(
-        topInnerW + 0.06,
-        botInnerW + 0.06,
-        pH,
-        0.055,
-        panelMat,
-        disposables
-      );
-      frontPanel.position.set(0, pCenterY, panelFrontZ + 0.02);
-      lecternRoot.add(frontPanel);
-      brandZ = panelFrontZ - 0.015;
-      fullPanelW = (topInnerW + botInnerW) * 0.46;
-      fullPanelH = pH * 0.94;
-    } else {
-      const pW = topInnerW + 0.08;
-      const panelCurve = isH2WFamily ? -0.05 : -0.09;
-      const pShape = createCurvedPanelShape(pW, panelCurve, 0.05);
-      const pGeo = new THREE.ExtrudeGeometry(pShape, {
-        depth: pH,
-        bevelEnabled: false,
-        curveSegments: 48,
-      });
-      disposables.push(pGeo);
-      const frontPanel = new THREE.Mesh(pGeo, panelMat);
-      frontPanel.position.set(0, pCenterY + pH / 2, panelFrontZ + 0.02);
-      frontPanel.rotation.x = Math.PI / 2;
-      frontPanel.castShadow = true;
-      frontPanel.receiveShadow = true;
-      lecternRoot.add(frontPanel);
-      brandZ = panelFrontZ + panelCurve - 0.015;
-      fullPanelW = pW * 0.92;
-      fullPanelH = pH * 0.94;
-    }
+    // Flat (or ultra-subtly contoured) front panel tucked seamlessly into side extrusions & rails
+    const frontPanelGeo = createCurvedTaperedPanelGeometry(
+      botInnerW + 0.14,
+      topInnerW + 0.14,
+      panelFrontZ,
+      0.015, // crisp near-flat architectural panel just like real H2/VH1/VH3/H2W studio photos!
+      0.045,
+      colStartY + botRailH - 0.01,
+      () => panelTopY - topRailH + 0.01,
+      12
+    );
+    disposables.push(frontPanelGeo);
+    const frontPanel = new THREE.Mesh(frontPanelGeo, panelMat);
+    frontPanel.castShadow = true;
+    frontPanel.receiveShadow = true;
+    lecternRoot.add(frontPanel);
 
-    // Interior Presenter Shelf (Crystal-Clear Acrylic on H2/VH1/VH3; Black Steel AV Shelves on H2W / H2W Media)
+    brandZ = panelFrontZ - 0.025;
+    fullPanelW = (botInnerW + topInnerW) * 0.46;
+    fullPanelH = (panelTopY - colStartY - botRailH - topRailH) * 0.94;
+
+    // Interior Presenter Shelf (Clear Acrylic on H2/VH1/VH3; Black Steel AV Shelves on H2W / H2W Media)
     if (!isWaterTable) {
-      const sw = botInnerW * 0.94;
+      const sw = botInnerW + 0.06;
       const sd = colD * 0.72;
-      const shelfMat =
-        archetype === 'h2w-media' || archetype === 'h2w' || archetype === 'digital-h2w'
-          ? mats.matteBlack
-          : mats.clearAcrylic;
+      const shelfMat = isH2WFamily ? mats.matteBlack : mats.clearAcrylic;
 
       const shelf = new THREE.Mesh(new THREE.BoxGeometry(sw, 0.055, sd), shelfMat);
-      shelf.position.set(0, wheelY + bodyH * 0.6, 0.05);
+      shelf.position.set(0, wheelY + bodyH * 0.58, 0.06);
       shelf.receiveShadow = true;
       lecternRoot.add(shelf);
 
       if (isWide) {
         const rackShelf = new THREE.Mesh(new THREE.BoxGeometry(sw, 0.055, sd), mats.matteBlack);
-        rackShelf.position.set(0, wheelY + bodyH * 0.3, 0.05);
+        rackShelf.position.set(0, wheelY + bodyH * 0.28, 0.06);
         lecternRoot.add(rackShelf);
       }
     }
 
     // H2W Digital Display (cat-0bf981d680c3.jpg): Recessed 43" 4K portrait display cleanly framed inside H2W top & bottom aluminum rails
     if (hasDigitalScreen) {
+      const pMidY = (colStartY + botRailH + panelTopY - topRailH) / 2;
+      const pSpanH = panelTopY - topRailH - (colStartY + botRailH);
       const screenW = topInnerW * 0.92;
-      const screenH = pH * 0.94;
-      const bezelZ = brandZ - 0.025;
+      const screenH = pSpanH * 0.94;
+      const bezelZ = panelFrontZ - 0.02;
 
       const bezel = new THREE.Mesh(
-        new THREE.BoxGeometry(screenW + 0.14, screenH + 0.14, 0.08),
+        new THREE.BoxGeometry(screenW + 0.14, screenH + 0.14, 0.075),
         mats.matteBlack
       );
-      bezel.position.set(0, pCenterY, bezelZ);
+      bezel.position.set(0, pMidY, bezelZ);
       bezel.castShadow = true;
       lecternRoot.add(bezel);
 
@@ -1960,7 +2322,7 @@ export function buildPodium3D(
       disposables.push(screenMat);
 
       const screenPlane = new THREE.Mesh(new THREE.PlaneGeometry(screenW, screenH), screenMat);
-      screenPlane.position.set(0, pCenterY, bezelZ - 0.042);
+      screenPlane.position.set(0, pMidY, bezelZ - 0.04);
       screenPlane.rotation.y = Math.PI;
       lecternRoot.add(screenPlane);
 
@@ -1983,7 +2345,8 @@ export function buildPodium3D(
   }
 
   // =========================================================================
-  // 3. TOP READING SURFACE, UNDER-TOP COLLAR, PAPER STOP & CRESCENT VALANCE
+  // 3. TOP READING SURFACE, PAPER STOP & VERTICAL CRESCENT VALANCE
+  // (All chassis columns already miter flush into topUndersideYAtZ — ZERO GAP!)
   // =========================================================================
   const isWoodArchetype =
     archetype === 'wood-executive' ||
@@ -1994,13 +2357,17 @@ export function buildPodium3D(
     archetype === 'wood-speaker';
 
   const topGroup = new THREE.Group();
-  const topBaseY = isWoodArchetype ? wheelY + bodyH - 0.22 : wheelY + bodyH + 0.04;
-  topGroup.position.set(
-    0,
-    topBaseY,
-    archetype === 'ada-accessible' ? 0.14 : isWoodArchetype ? 0 : 0.05
-  );
-  topGroup.rotation.x = isWoodArchetype ? Math.atan2(0.42, bodyD * 0.92) : topSlope;
+  const topBaseY = isWoodArchetype
+    ? wheelY + bodyH - 0.22
+    : archetype === 'acrylic-z'
+      ? bodyH - 0.14
+      : topCenterY;
+  topGroup.position.set(0, topBaseY, isWoodArchetype ? 0 : topCenterZ);
+  topGroup.rotation.x = isWoodArchetype
+    ? Math.atan2(0.44, bodyD * 0.92)
+    : archetype === 'acrylic-z'
+      ? 0.24
+      : topSlope;
   lecternRoot.add(topGroup);
 
   if (archetype !== 'acrylic-z' && !isWoodArchetype) {
@@ -2012,27 +2379,29 @@ export function buildPodium3D(
       archetype === 'h2w-media' ||
       archetype === 'digital-h2w';
 
+    const topThickness = input.materialCategory === 'acrylic' ? 0.085 : 0.1;
     const tShape =
       input.materialCategory === 'acrylic'
-        ? createRoundedRectShape(topW, topD, 0.1)
-        : createTrapezoidTopShape(
+        ? createRoundedRectShape(topW, topD, 0.08)
+        : createReadingTopShape(
             topW,
-            isH2WOrCs ? topW - 0.22 : topW - 0.42,
+            isH2WOrCs ? topW - 0.18 : topW - 0.36,
             topD,
-            isWaterTable ? 0.06 : isH2WOrCs ? 0.14 : 0.28
+            isWaterTable ? 0.06 : isH2WOrCs ? 0.14 : 0.26
           );
 
     const tGeo = new THREE.ExtrudeGeometry(tShape, {
-      depth: input.materialCategory === 'acrylic' ? 0.09 : 0.11,
+      depth: topThickness,
       bevelEnabled: true,
       bevelSegments: 4,
-      bevelSize: 0.014,
-      bevelThickness: 0.014,
+      bevelSize: 0.012,
+      bevelThickness: 0.012,
     });
     disposables.push(tGeo);
 
+    // Underside of reading desk sits cleanly at local y = 0 (matches topUndersideYAtZ!)
     const topMesh = new THREE.Mesh(tGeo, topBaseMat);
-    topMesh.position.set(0, 0.1, 0);
+    topMesh.position.set(0, topThickness, 0);
     topMesh.rotation.x = Math.PI / 2;
     topMesh.castShadow = true;
     topMesh.receiveShadow = true;
@@ -2045,48 +2414,29 @@ export function buildPodium3D(
     }
     topGroup.add(topMesh);
 
-    // Solid under-top collar joining the sloped reading top tightly to the chassis (ZERO daylight gap)
-    if (
-      !isWaterTable &&
-      input.materialCategory !== 'acrylic' &&
-      archetype !== 'octopod' &&
-      !isH2WOrCs
-    ) {
-      const collarW = archetype === 'motorized-adjustable' ? bodyW * 0.72 : bodyW * 0.92;
-      const collarD = bodyD * 0.72;
-      const underCollar = new THREE.Mesh(
-        new THREE.BoxGeometry(collarW, 0.28, collarD),
-        topBaseMat
-      );
-      underCollar.position.set(0, -0.12, -0.04);
-      underCollar.castShadow = true;
-      underCollar.receiveShadow = true;
-      topGroup.add(underCollar);
-    }
-
-    // Paper Stop Bar along presenter rear edge (+Z)
+    // Paper Stop Lip along presenter rear edge (+Z)
     if (!isWaterTable) {
       if (input.materialCategory === 'acrylic') {
-        const acrylicStopGeo = new THREE.BoxGeometry(topW - 0.2, 0.1, 0.065);
+        const acrylicStopGeo = new THREE.BoxGeometry(topW - 0.16, 0.095, 0.06);
         disposables.push(acrylicStopGeo);
         const stop = new THREE.Mesh(acrylicStopGeo, mats.clearAcrylic);
-        stop.position.set(0, 0.14, topD / 2 - 0.06);
+        stop.position.set(0, topThickness + 0.045, topD / 2 - 0.06);
         stop.renderOrder = 2;
         topGroup.add(stop);
       } else {
         const stop = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.032, 0.032, topW - 0.6, 24),
+          new THREE.CylinderGeometry(0.03, 0.03, topW - 0.56, 24),
           isSilverExt ? mats.brushedSilverExtrusion : mats.chrome
         );
         stop.rotation.z = Math.PI / 2;
-        stop.position.set(0, 0.13, topD / 2 - 0.1);
+        stop.position.set(0, topThickness + 0.028, topD / 2 - 0.09);
         stop.castShadow = true;
         topGroup.add(stop);
       }
     }
 
-    // Authentic Curved Matte-Black Crescent Valance Apron under the front lip ONLY on models that have it in real photos:
-    // VH1, H2, VH3, Motorized Adjustable, Motorized Accessible! (NOT on CS1, CS2, H2W, Octopod!)
+    // Authentic VERTICAL Curved Crescent Valance Apron directly beneath the front lip
+    // (Mounted upright in lecternRoot so it NEVER leans awkwardly backward!)
     const hasCrescentValance =
       archetype === 'vh1' ||
       archetype === 'h2' ||
@@ -2095,27 +2445,32 @@ export function buildPodium3D(
       archetype === 'ada-accessible';
 
     if (hasCrescentValance) {
-      const valW = bodyW * 0.88;
-      const valShape = new THREE.Shape();
-      valShape.moveTo(-valW / 2, 0);
-      valShape.lineTo(valW / 2, 0);
-      valShape.lineTo(valW / 2, -0.14);
-      valShape.quadraticCurveTo(0, -0.44, -valW / 2, -0.14);
-      valShape.closePath();
+      const valW =
+        archetype === 'motorized-adjustable'
+          ? bodyW * 0.78
+          : archetype === 'ada-accessible'
+            ? bodyW * 0.8
+            : bodyW * 0.88;
+      const valFrontZ =
+        archetype === 'motorized-adjustable'
+          ? -bodyD * 0.44
+          : archetype === 'ada-accessible'
+            ? -bodyD * 0.42
+            : -bodyD * 0.45;
+      const valTopY = topUndersideYAtZ(valFrontZ) + 0.02;
 
-      const valGeo = new THREE.ExtrudeGeometry(valShape, {
-        depth: 0.09,
-        bevelEnabled: true,
-        bevelSegments: 2,
-        bevelSize: 0.012,
-        bevelThickness: 0.012,
-        curveSegments: 32,
-      });
-      disposables.push(valGeo);
-      const valance = new THREE.Mesh(valGeo, topBaseMat);
-      valance.position.set(0, 0.0, -topD * 0.37);
-      valance.castShadow = true;
-      topGroup.add(valance);
+      const valance = createVerticalCrescentValance(
+        valW,
+        valFrontZ,
+        valTopY,
+        0.15,
+        0.38,
+        0.16,
+        0.085,
+        topBaseMat,
+        disposables
+      );
+      lecternRoot.add(valance);
     }
   }
 
@@ -2125,80 +2480,80 @@ export function buildPodium3D(
   const acc = input.accessories;
   const micZ = -topD * 0.34;
   const micSpread = Math.min(0.95, topW * 0.28);
+  const accBaseY = archetype === 'acrylic-z' ? 0.06 : 0.1;
 
   if (acc.ledLight) {
     const light = createLedReadingLight();
-    light.position.set(0, 0.11, -topD * 0.38);
+    light.position.set(0, accBaseY, -topD * 0.38);
     topGroup.add(light);
   }
 
   const totalSockets = Math.max(acc.gooseneckCount, acc.xlrMountCount);
   if (totalSockets === 1) {
     const mount = acc.gooseneckCount >= 1 ? createAudiotechnicaGooseneck() : createXLRBaseOnly();
-    mount.position.set(micSpread, 0.11, micZ);
+    mount.position.set(micSpread, accBaseY, micZ);
     topGroup.add(mount);
   } else if (totalSockets >= 2) {
     const leftMount =
       acc.gooseneckCount >= 1 ? createAudiotechnicaGooseneck() : createXLRBaseOnly();
-    leftMount.position.set(-micSpread, 0.11, micZ);
+    leftMount.position.set(-micSpread, accBaseY, micZ);
     topGroup.add(leftMount);
 
     const rightMount =
       acc.gooseneckCount >= 2 ? createAudiotechnicaGooseneck() : createXLRBaseOnly();
-    rightMount.position.set(micSpread, 0.11, micZ);
+    rightMount.position.set(micSpread, accBaseY, micZ);
     topGroup.add(rightMount);
   }
 
   if (acc.wirelessMic) {
     const handheld = createSennheiserMic();
-    handheld.position.set(topW * 0.18, 0.17, topD * 0.14);
+    handheld.position.set(topW * 0.18, accBaseY + 0.06, topD * 0.14);
     handheld.rotation.set(0, 0.45, Math.PI / 2);
     topGroup.add(handheld);
 
     const rx = createSennheiserReceiver();
-    rx.position.set(-topW * 0.2, 0.11, topD * 0.16);
+    rx.position.set(-topW * 0.2, accBaseY, topD * 0.16);
     rx.rotation.y = 0.2;
     topGroup.add(rx);
   }
 
   if (acc.powerModule) {
     const pwr = createPowerAvModule();
-    pwr.position.set(0, 0.105, -topD * 0.08);
+    pwr.position.set(0, accBaseY - 0.005, -topD * 0.08);
     topGroup.add(pwr);
   }
 
   if (acc.sideShelf && !isWaterTable) {
     const shelf = createSideFoldingShelf('right', topBaseMat);
-    shelf.position.set(bodyW / 2 + 0.06, wheelY + bodyH * 0.72, 0.15);
+    shelf.position.set(Math.max(0.65, bodyW / 2) + 0.06, wheelY + bodyH * 0.72, 0.15);
     lecternRoot.add(shelf);
   }
 
   if (acc.cupHolder && !isWaterTable) {
     const cup = createCupHolder();
-    cup.position.set(-bodyW * 0.26, wheelY + bodyH * 0.61, 0.22);
+    cup.position.set(-Math.max(0.45, bodyW * 0.26), wheelY + bodyH * 0.61, 0.22);
     lecternRoot.add(cup);
   }
 
-  // Rear Locking Compartment Door (+Z presenter side)
   if (
     acc.rearDoor &&
     !isWaterTable &&
     input.materialCategory !== 'acrylic' &&
     archetype !== 'octopod'
   ) {
-    const doorW = bodyW * 0.74;
-    const doorH = bodyH * 0.84;
+    const doorW = bodyW * 0.72;
+    const doorH = bodyH * 0.82;
     const door = new THREE.Mesh(
       new THREE.BoxGeometry(doorW, doorH, 0.05),
       input.materialCategory === 'wood' ? woodExtMat : mats.matteBlack
     );
-    door.position.set(0, wheelY + bodyH * 0.48, bodyD * 0.36);
+    door.position.set(0, wheelY + bodyH * 0.46, bodyD * 0.36);
     door.castShadow = true;
     door.receiveShadow = true;
     lecternRoot.add(door);
 
     const handle = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.24, 0.04), mats.chrome);
-    handle.position.set(doorW * 0.36, wheelY + bodyH * 0.52, bodyD * 0.39);
+    handle.position.set(doorW * 0.36, wheelY + bodyH * 0.5, bodyD * 0.39);
     lecternRoot.add(handle);
   }
 
@@ -2212,14 +2567,16 @@ export function buildPodium3D(
 
   const style = input.brandingStyle;
   if (!hasDigitalScreen && style !== 'none') {
-    const plaqueW = Math.min(2.05, brandMaxW + 0.25);
-    const plaqueH = Math.min(1.22, brandMaxH);
-
-    // Backing Hardware / Plaques (avoid duplicating plaque on CS1/CS2 which already have built-in acrylic sign plaque)
+    const plaqueW = Math.min(2.0, brandMaxW + 0.22);
+    const plaqueH = Math.min(1.18, brandMaxH);
     const hasBuiltInCsPlaque = archetype === 'cs1' || archetype === 'cs2';
 
     if (style === 'vinyl-magnetic' && !hasBuiltInCsPlaque) {
-      const magMat = new THREE.MeshStandardMaterial({ color: '#f8fafc', roughness: 0.45, metalness: 0.05 });
+      const magMat = new THREE.MeshStandardMaterial({
+        color: '#f8fafc',
+        roughness: 0.45,
+        metalness: 0.05,
+      });
       disposables.push(magMat);
       const plate = new THREE.Mesh(new THREE.BoxGeometry(plaqueW, plaqueH, 0.025), magMat);
       plate.position.set(0, 0, 0.018);
@@ -2266,7 +2623,6 @@ export function buildPodium3D(
       brandingGroup.add(wrapMesh);
     }
 
-    // Uploaded Client Logo Mesh (JPEG/PNG with smart white-background alpha knockout)
     if (input.logoDataUrl) {
       const zOffset = hasBuiltInCsPlaque
         ? 0.025
@@ -2294,8 +2650,10 @@ export function buildPodium3D(
         ({ texture, aspect }) => {
           disposables.push(texture);
 
-          const maxW = style === 'vinyl-panel' && !hasBuiltInCsPlaque ? fullPanelW * 0.78 : plaqueW * 0.76;
-          const maxH = style === 'vinyl-panel' && !hasBuiltInCsPlaque ? fullPanelH * 0.34 : plaqueH * 0.72;
+          const maxW =
+            style === 'vinyl-panel' && !hasBuiltInCsPlaque ? fullPanelW * 0.78 : plaqueW * 0.76;
+          const maxH =
+            style === 'vinyl-panel' && !hasBuiltInCsPlaque ? fullPanelH * 0.34 : plaqueH * 0.72;
           let lw = maxW;
           let lh = lw / aspect;
           if (lh > maxH) {
@@ -2368,15 +2726,14 @@ export function buildPodium3D(
     }
   }
 
-  // Exact 3D anchor coordinates cleanly spaced across distinct zones
   const anchors: AnchorPoints3D = {
     mic: new THREE.Vector3(micSpread * 1.05, topBaseY + 0.55, -topD * 0.28),
     micLeft: new THREE.Vector3(-micSpread * 1.05, topBaseY + 0.55, -topD * 0.28),
     light: new THREE.Vector3(0, topBaseY + 0.78, -topD * 0.38),
     power: new THREE.Vector3(0, topBaseY + 0.16, topD * 0.16),
-    shelf: new THREE.Vector3(bodyW * 0.62, wheelY + bodyH * 0.68, 0.15),
+    shelf: new THREE.Vector3(Math.max(0.65, bodyW * 0.62), wheelY + bodyH * 0.68, 0.15),
     door: new THREE.Vector3(0, wheelY + bodyH * 0.44, bodyD * 0.48),
-    wheels: new THREE.Vector3(bodyW * 0.54, 0.32, bodyD * 0.4),
+    wheels: new THREE.Vector3(Math.max(0.85, bodyW * 0.54), 0.32, bodyD * 0.4),
     branding: new THREE.Vector3(0, brandY, brandZ - 0.18),
     topCenter: new THREE.Vector3(0, topBaseY + 0.12, 0),
   };

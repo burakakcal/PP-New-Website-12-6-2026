@@ -118,13 +118,13 @@ function createContactShadowPlane(): THREE.Mesh {
 function getCameraPreset(view: VisualiserView, podiumHeight: number): { pos: [number, number, number]; target: [number, number, number] } {
   const midY = podiumHeight * 0.5;
   if (view === 'back') {
-    return { pos: [4.2, midY + 1.9, 6.8], target: [0, midY, 0] };
+    return { pos: [5.4, midY + 2.2, 9.4], target: [0, midY, 0] };
   }
   if (view === 'top') {
-    return { pos: [0.1, podiumHeight + 4.8, 2.3], target: [0, podiumHeight - 0.3, 0] };
+    return { pos: [0.1, podiumHeight + 6.4, 3.2], target: [0, podiumHeight - 0.3, 0] };
   }
-  // Audience 3/4 Front Hero Perspective (-Z faces audience)
-  return { pos: [-3.4, midY + 0.85, -7.2], target: [0, midY, 0] };
+  // Commercial 3/4 Front Studio Hero Perspective (-Z faces audience, comfortable ~72% vertical frame)
+  return { pos: [-4.1, midY + 0.95, -10.5], target: [0, midY, 0] };
 }
 
 function computeActiveAccessories3D(
@@ -238,7 +238,7 @@ export const PodiumVisualiser3D: React.FC<PodiumVisualiser3DProps> = ({
     });
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 1.12;
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
     renderer.shadowMap.enabled = !isSoftwareGl;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -254,7 +254,7 @@ export const PodiumVisualiser3D: React.FC<PodiumVisualiser3DProps> = ({
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#F3F6FA');
-    scene.fog = new THREE.Fog('#F3F6FA', 22, 48);
+    scene.fog = new THREE.Fog('#F3F6FA', 24, 52);
 
     // Mandatory Studio Reflection Environment (zero external HDR fetches)
     const pmrem = new THREE.PMREMGenerator(renderer);
@@ -262,7 +262,7 @@ export const PodiumVisualiser3D: React.FC<PodiumVisualiser3DProps> = ({
     scene.environment = envTex;
     pmrem.dispose();
 
-    const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
+    const camera = new THREE.PerspectiveCamera(35, width / height, 0.1, 100);
     const initialPreset = getCameraPreset('front', 5.0);
     camera.position.set(...initialPreset.pos);
 
@@ -270,18 +270,18 @@ export const PodiumVisualiser3D: React.FC<PodiumVisualiser3DProps> = ({
     controls.enableDamping = !isSoftwareGl;
     controls.dampingFactor = 0.08;
     controls.enablePan = false;
-    controls.minDistance = 4.2;
-    controls.maxDistance = 15;
+    controls.minDistance = 4.5;
+    controls.maxDistance = 20;
     controls.maxPolarAngle = Math.PI / 2 - 0.03;
     controls.target.set(...initialPreset.target);
     controls.update();
 
-    // Balanced 3-Point Studio Lighting (Warm Key + Cool Hemisphere Fill + Rim)
-    const hemi = new THREE.HemisphereLight('#e8f1fb', '#cbd5e1', 0.85);
+    // Commercial 3-Point Product Studio Lighting (Crisp Key + Soft Cool Fill + Sculpting Rim)
+    const hemi = new THREE.HemisphereLight('#ffffff', '#d8e2ee', 1.05);
     scene.add(hemi);
 
-    const keyLight = new THREE.DirectionalLight('#fff8ed', 1.45);
-    keyLight.position.set(-5.5, 9.5, -6.5);
+    const keyLight = new THREE.DirectionalLight('#fffaf2', 1.55);
+    keyLight.position.set(-5.8, 9.8, -6.8);
     keyLight.castShadow = !isSoftwareGl;
     keyLight.shadow.mapSize.set(1024, 1024);
     keyLight.shadow.camera.left = -5;
@@ -292,12 +292,12 @@ export const PodiumVisualiser3D: React.FC<PodiumVisualiser3DProps> = ({
     keyLight.shadow.normalBias = 0.02;
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight('#dbeafe', 0.72);
-    rimLight.position.set(6.5, 6.5, 7.5);
+    const rimLight = new THREE.DirectionalLight('#e2efff', 0.84);
+    rimLight.position.set(6.8, 6.8, 7.6);
     scene.add(rimLight);
 
-    const fillLight = new THREE.DirectionalLight('#f4f8ff', 0.48);
-    fillLight.position.set(5.2, 5.4, -6.2);
+    const fillLight = new THREE.DirectionalLight('#f8fbff', 0.68);
+    fillLight.position.set(5.4, 5.2, -6.5);
     scene.add(fillLight);
 
     // Ground Contact Shadow Plane (prevents floating)

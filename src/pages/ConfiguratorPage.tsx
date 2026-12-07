@@ -393,7 +393,14 @@ export const ConfiguratorPage: React.FC = () => {
     }
     if (product.material === 'acrylic') {
       return [
-        { ...PANEL_PRESETS.Frosted, deltaCad: 0 },
+        {
+          id: 'clear',
+          label: 'Crystal Clear Acrylic',
+          kind: 'clear',
+          swatchColor: '#EEF6FF',
+          deltaCad: 0,
+        },
+        { ...PANEL_PRESETS.Frosted, label: 'Frosted Acrylic Accent Panel', deltaCad: 95 },
         { ...PANEL_PRESETS['Black Matte'], label: 'Smoked / Matte Black Accent Panel', deltaCad: 145 },
         { ...PANEL_PRESETS.Brushed, deltaCad: 165 },
       ];
@@ -411,23 +418,46 @@ export const ConfiguratorPage: React.FC = () => {
     return skuMatrix.accessories.map((entry, idx) => mapAccessoryToHotspot(entry, idx));
   }, [skuMatrix.accessories]);
 
-  // Reset defaults cleanly whenever switching between any of the 43 podiums
+  // Reset defaults cleanly whenever switching between any of the 43 podiums so each model matches its real studio photo!
   useEffect(() => {
-    // Pick default extrusion from SKU name
-    if (product.sku.includes('SLV') || product.name.toLowerCase().includes('silver')) {
-      setExtrusion(EXTRUSION_OPTIONS[1]);
-    } else if (product.sku.includes('1ALT') || product.material === 'wood') {
+    const skuUp = product.sku.toUpperCase();
+    const nameLow = product.name.toLowerCase();
+    const isDeluxeBlack =
+      nameLow.includes('deluxe') ||
+      skuUp.endsWith('-D') ||
+      skuUp.endsWith('-B') ||
+      skuUp === '1AL-H2W-BLK' ||
+      skuUp === '1AL-H2W-M-BLK' ||
+      skuUp === '1AL-ACC-ADJ-BLK';
+
+    if (skuUp.includes('1ALT')) {
+      // VH1 Custom / H2 Custom (Wood Grain): Walnut top/valance/base + Brushed Silver columns
       setExtrusion(EXTRUSION_OPTIONS[2]);
-    } else {
+    } else if (product.material === 'wood') {
+      // Executive Non-Adjustable photo shows dark black trim accents; other wood models are solid stain
+      setExtrusion(skuUp === '1WEXNOAD' ? EXTRUSION_OPTIONS[0] : EXTRUSION_OPTIONS[2]);
+    } else if (isDeluxeBlack) {
       setExtrusion(EXTRUSION_OPTIONS[0]);
+    } else {
+      // Standard Aluminum, Silver, CS1, CS2, H2, H2W, VH1, VH3, Octopod, Adjustable & Accessible feature Brushed Silver extrusions!
+      setExtrusion(EXTRUSION_OPTIONS[1]);
     }
 
-    // Pick default front panel from Kevin's matrix
+    // Pick authentic default front panel / stain matching each SKU's real studio photo
     const defPanel = skuMatrix.frontPanels.find((f) => f.status === 'Default');
     if (product.material === 'wood') {
-      setSelectedPanelId(WOOD_PANEL_PRESETS[5].id);
+      if (skuUp === '1WEXNOAD') setSelectedPanelId(WOOD_PANEL_PRESETS[3].id); // Clear Maple (Morgan School photo)
+      else if (skuUp === '1WEXAD') setSelectedPanelId(WOOD_PANEL_PRESETS[2].id); // Brown Mahogany (Chickasaw photo)
+      else if (skuUp === '1W-COLOAK') setSelectedPanelId(WOOD_PANEL_PRESETS[4].id); // Golden Oak (Collegiate photo)
+      else if (skuUp === '1W-EMP') setSelectedPanelId(WOOD_PANEL_PRESETS[5].id); // Gunstock Walnut (Empire photo)
+      else if (skuUp === '1W-CONC') setSelectedPanelId(WOOD_PANEL_PRESETS[2].id); // Brown Mahogany (Concierge photo)
+      else setSelectedPanelId(WOOD_PANEL_PRESETS[0].id); // Black Stain (Speaker's photo)
     } else if (product.material === 'acrylic') {
+      setSelectedPanelId('clear');
+    } else if (skuUp === '1AL-VH1-S-BLK' || skuUp === '1AL-VH3-BLK-V2') {
       setSelectedPanelId('frosted');
+    } else if (isDeluxeBlack && !defPanel) {
+      setSelectedPanelId('matte-black');
     } else if (defPanel && PANEL_PRESETS[defPanel.option]) {
       setSelectedPanelId(PANEL_PRESETS[defPanel.option].id);
     } else {
