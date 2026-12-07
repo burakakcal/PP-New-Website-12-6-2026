@@ -84,6 +84,8 @@ export interface PodiumBuildInput {
   extrusionId: ExtrusionId;
   brandingStyle: BrandingStyleId;
   logoDataUrl: string | null;
+  logoScale?: number;
+  logoOffsetY?: number;
   accessories: ActiveAccessories3D;
   maxAnisotropy: number;
   onAsyncTextureReady: () => void;
@@ -1750,7 +1752,9 @@ export function buildPodium3D(
           screenMat.emissiveIntensity = 0.48;
           screenMat.needsUpdate = true;
           input.onAsyncTextureReady();
-        }
+        },
+        input.logoScale ?? 1,
+        input.logoOffsetY ?? 0
       );
       cancelCallbacks.push(cancelDigital);
       brandZ = bezelZ - 0.06;
@@ -2345,7 +2349,9 @@ export function buildPodium3D(
           screenMat.emissiveIntensity = 0.48;
           screenMat.needsUpdate = true;
           input.onAsyncTextureReady();
-        }
+        },
+        input.logoScale ?? 1,
+        input.logoOffsetY ?? 0
       );
       cancelCallbacks.push(cancelDigital);
     }
@@ -2567,6 +2573,11 @@ export function buildPodium3D(
   // =========================================================================
   // 5. 3D SIGNAGE / BRANDING SYSTEM
   // =========================================================================
+  const userLogoScale = THREE.MathUtils.clamp(input.logoScale ?? 1, 0.55, 1.45);
+  const userLogoOffsetY = THREE.MathUtils.clamp(input.logoOffsetY ?? 0, -1, 1);
+  const maxVerticalTravel = Math.min(0.68, fullPanelH * 0.24);
+  const verticalShiftY = userLogoOffsetY * maxVerticalTravel;
+
   const brandingGroup = new THREE.Group();
   brandingGroup.position.set(0, brandY, brandZ);
   brandingGroup.rotation.y = Math.PI; // Faces -Z (Audience Front)
@@ -2577,6 +2588,9 @@ export function buildPodium3D(
     const plaqueW = Math.min(2.0, brandMaxW + 0.22);
     const plaqueH = Math.min(1.18, brandMaxH);
     const hasBuiltInCsPlaque = archetype === 'cs1' || archetype === 'cs2';
+    const plaqueShiftY = !hasBuiltInCsPlaque && (style === 'vinyl-magnetic' || style === 'vinyl-acrylic')
+      ? verticalShiftY * 0.82
+      : 0;
 
     if (style === 'vinyl-magnetic' && !hasBuiltInCsPlaque) {
       const magMat = new THREE.MeshStandardMaterial({
@@ -2586,7 +2600,7 @@ export function buildPodium3D(
       });
       disposables.push(magMat);
       const plate = new THREE.Mesh(new THREE.BoxGeometry(plaqueW, plaqueH, 0.025), magMat);
-      plate.position.set(0, 0, 0.018);
+      plate.position.set(0, plaqueShiftY, 0.018);
       plate.castShadow = true;
       plate.receiveShadow = true;
       brandingGroup.add(plate);
@@ -2594,7 +2608,7 @@ export function buildPodium3D(
       const plaqueGeo = new THREE.BoxGeometry(plaqueW, plaqueH, 0.036);
       disposables.push(plaqueGeo);
       const plaque = new THREE.Mesh(plaqueGeo, mats.clearAcrylic);
-      plaque.position.set(0, 0, 0.055);
+      plaque.position.set(0, plaqueShiftY, 0.055);
       plaque.renderOrder = 3;
       brandingGroup.add(plaque);
 
@@ -2610,7 +2624,7 @@ export function buildPodium3D(
         for (const oy of [-sy, sy]) {
           const pin = new THREE.Mesh(standoffGeo, mats.chrome);
           pin.rotation.x = Math.PI / 2;
-          pin.position.set(ox, oy, 0.045);
+          pin.position.set(ox, oy + plaqueShiftY, 0.045);
           pin.castShadow = true;
           brandingGroup.add(pin);
         }
@@ -2660,16 +2674,45 @@ export function buildPodium3D(
         ({ texture, aspect }) => {
           disposables.push(texture);
 
-          const maxW =
+          const baseMaxW =
             style === 'vinyl-panel' && !hasBuiltInCsPlaque ? fullPanelW * 0.78 : plaqueW * 0.76;
-          const maxH =
+          const baseMaxH =
             style === 'vinyl-panel' && !hasBuiltInCsPlaque ? fullPanelH * 0.34 : plaqueH * 0.72;
-          let lw = maxW;
+          let lw = baseMaxW;
           let lh = lw / aspect;
-          if (lh > maxH) {
-            lh = maxH;
+          if (lh > baseMaxH) {
+            lh = baseMaxH;
             lw = lh * aspect;
           }
+
+          // Apply user resize slider while keeping logo safely inside the lectern front panel bounds
+          const boundW =
+            !hasBuiltInCsPlaque && (style === 'vinyl-magnetic' || style === 'vinyl-acrylic')
+              ? plaqueW * 0.9
+              : fullPanelW * 0.88;
+          const boundH =
+            !hasBuiltInCsPlaque && (style === 'vinyl-magnetic' || style === 'vinyl-acrylic')
+              ? plaqueH * 0.88
+              : fullPanelH * 0.65;
+          lw = lw * userLogoScale;
+          lh = lh * userLogoScale;
+          if (lw > boundW) {
+            const k = boundW / lw;
+            lw *= k;
+            lh *= k;
+          }
+          if (lh > boundH) {
+            const k = boundH / lh;
+            lw *= k;
+            lh *= k;
+          }
+
+          // Vertical placement shift (inside built-in CS plaque or across full front panel)
+          const logoY = hasBuiltInCsPlaque
+            ? userLogoOffsetY * Math.max(0.06, (plaqueH - lh) * 0.42)
+            : style === 'vinyl-magnetic' || style === 'vinyl-acrylic'
+              ? plaqueShiftY
+              : verticalShiftY;
 
           const planeGeo = new THREE.PlaneGeometry(lw, lh);
           disposables.push(planeGeo);
@@ -2685,7 +2728,7 @@ export function buildPodium3D(
             });
             disposables.push(shadowMat);
             const shadowPlane = new THREE.Mesh(planeGeo, shadowMat);
-            shadowPlane.position.set(0.025, -0.028, zOffset - 0.032);
+            shadowPlane.position.set(0.025, logoY - 0.028, zOffset - 0.032);
             brandingGroup.add(shadowPlane);
 
             const extrudeMat = new THREE.MeshStandardMaterial({
@@ -2699,7 +2742,7 @@ export function buildPodium3D(
             disposables.push(extrudeMat);
             for (let step = 1; step <= 3; step++) {
               const layer = new THREE.Mesh(planeGeo, extrudeMat);
-              layer.position.set(0, 0, zOffset - step * 0.008);
+              layer.position.set(0, logoY, zOffset - step * 0.008);
               brandingGroup.add(layer);
             }
           }
@@ -2725,7 +2768,7 @@ export function buildPodium3D(
           disposables.push(faceMat);
 
           const logoPlane = new THREE.Mesh(planeGeo, faceMat);
-          logoPlane.position.set(0, 0, zOffset);
+          logoPlane.position.set(0, logoY, zOffset);
           logoPlane.renderOrder = 4;
           brandingGroup.add(logoPlane);
 

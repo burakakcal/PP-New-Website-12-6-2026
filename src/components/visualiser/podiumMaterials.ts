@@ -744,7 +744,9 @@ export function buildDigitalScreenTexture(
   productName: string,
   logoUrl: string | null,
   maxAnisotropy: number,
-  onReady: (texture: THREE.CanvasTexture) => void
+  onReady: (texture: THREE.CanvasTexture) => void,
+  logoScale = 1,
+  logoOffsetY = 0
 ): () => void {
   let cancelled = false;
   const w = 640;
@@ -780,20 +782,29 @@ export function buildDigitalScreenTexture(
     ctx.fillText('4K COMMERCIAL DIGITAL DISPLAY', 56, 118);
 
     if (logoImg) {
-      // Render white frosted badge & centered logo
-      const boxW = w * 0.76;
-      const boxH = h * 0.34;
+      // Render white frosted badge & centered logo with live size & vertical height adjustments
+      const clampedScale = Math.max(0.55, Math.min(1.45, logoScale));
+      const clampedOffset = Math.max(-1, Math.min(1, logoOffsetY));
+      const boxW = Math.min(w * 0.88, w * 0.74 * Math.min(1.15, 0.85 + clampedScale * 0.22));
+      const boxH = Math.min(h * 0.46, h * 0.34 * Math.min(1.22, 0.8 + clampedScale * 0.26));
       const bx = (w - boxW) / 2;
-      const by = h * 0.28;
+      // Note: positive logoOffsetY moves UP (smaller canvas y)
+      const baseCenterY = h * 0.45 - clampedOffset * 135;
+      const by = Math.max(150, Math.min(h - 190 - boxH, baseCenterY - boxH / 2));
 
       ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
       ctx.beginPath();
       ctx.roundRect(bx, by, boxW, boxH, 24);
       ctx.fill();
 
-      const scale = Math.min((boxW - 64) / logoImg.naturalWidth, (boxH - 64) / logoImg.naturalHeight);
-      const dw = logoImg.naturalWidth * scale;
-      const dh = logoImg.naturalHeight * scale;
+      const baseScale = Math.min((boxW - 64) / logoImg.naturalWidth, (boxH - 64) / logoImg.naturalHeight);
+      const finalScale = Math.min(
+        baseScale * Math.min(1.3, clampedScale),
+        (boxW - 24) / logoImg.naturalWidth,
+        (boxH - 24) / logoImg.naturalHeight
+      );
+      const dw = logoImg.naturalWidth * finalScale;
+      const dh = logoImg.naturalHeight * finalScale;
       ctx.drawImage(logoImg, bx + (boxW - dw) / 2, by + (boxH - dh) / 2, dw, dh);
     } else {
       // Clean editorial event graphic placeholder

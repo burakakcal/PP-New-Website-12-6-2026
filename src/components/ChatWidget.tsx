@@ -15,9 +15,16 @@ interface ChatMsg {
 }
 
 export const ChatWidget: React.FC<ChatWidgetProps> = ({ footerBottomRef }) => {
-  const { navigate } = useApp();
+  const { path, navigate } = useApp();
   const [open, setOpen] = useState(false);
   const [liftPx, setLiftPx] = useState(0);
+  const isConfigurator = path === '/configure/' || path === '/configurator/';
+
+  useEffect(() => {
+    const onOpenChat = () => setOpen(true);
+    window.addEventListener('pp:open-chat', onOpenChat);
+    return () => window.removeEventListener('pp:open-chat', onOpenChat);
+  }, []);
 
   // Pre-chat form state
   const [started, setStarted] = useState(false);
@@ -119,6 +126,10 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({ footerBottomRef }) => {
     ]);
     setInput('');
   };
+
+  if (isConfigurator && !open) {
+    return null;
+  }
 
   return (
     <div
@@ -256,36 +267,38 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({ footerBottomRef }) => {
         </div>
       )}
 
-      {/* Launcher Button + Tooltip */}
-      <div className="flex items-center justify-end gap-3">
-        {!open && (
+      {/* Launcher Button + Tooltip (hidden on configurator so it never obstructs action controls) */}
+      {!isConfigurator && (
+        <div className="flex items-center justify-end gap-3">
+          {!open && (
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              className="hidden sm:inline-flex items-center px-4 py-2.5 rounded-full bg-[#F8F9FA] text-[#10112A] text-sm font-semibold shadow-lg border border-[#D8E0EA] hover:border-[#2490E3] transition-colors cursor-pointer"
+            >
+              {GLOBAL_CONTENT.chat.tooltip}
+            </button>
+          )}
+
           <button
             type="button"
-            onClick={() => setOpen(true)}
-            className="hidden sm:inline-flex items-center px-4 py-2.5 rounded-full bg-[#F8F9FA] text-[#10112A] text-sm font-semibold shadow-lg border border-[#D8E0EA] hover:border-[#2490E3] transition-colors cursor-pointer"
+            onClick={() => setOpen((o) => !o)}
+            aria-label={open ? 'Close live chat' : 'Open live chat'}
+            className="w-[68px] h-[68px] sm:w-[92px] sm:h-[92px] rounded-full bg-[#136EB4] hover:bg-[#2490E3] text-[#F8F9FA] shadow-[0_14px_34px_-8px_rgba(16,17,42,0.45)] flex flex-col items-center justify-center gap-1 transition-all cursor-pointer"
           >
-            {GLOBAL_CONTENT.chat.tooltip}
+            {open ? (
+              <X className="w-7 h-7" />
+            ) : (
+              <>
+                <MessageCircle className="w-6 h-6 sm:w-7 sm:h-7" />
+                <span className="text-xs sm:text-sm font-semibold leading-none">
+                  {GLOBAL_CONTENT.chat.launcherLabel}
+                </span>
+              </>
+            )}
           </button>
-        )}
-
-        <button
-          type="button"
-          onClick={() => setOpen((o) => !o)}
-          aria-label={open ? 'Close live chat' : 'Open live chat'}
-          className="w-[68px] h-[68px] sm:w-[92px] sm:h-[92px] rounded-full bg-[#136EB4] hover:bg-[#2490E3] text-[#F8F9FA] shadow-[0_14px_34px_-8px_rgba(16,17,42,0.45)] flex flex-col items-center justify-center gap-1 transition-all cursor-pointer"
-        >
-          {open ? (
-            <X className="w-7 h-7" />
-          ) : (
-            <>
-              <MessageCircle className="w-6 h-6 sm:w-7 sm:h-7" />
-              <span className="text-xs sm:text-sm font-semibold leading-none">
-                {GLOBAL_CONTENT.chat.launcherLabel}
-              </span>
-            </>
-          )}
-        </button>
-      </div>
+        </div>
+      )}
     </div>
   );
 };

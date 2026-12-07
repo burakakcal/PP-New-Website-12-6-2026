@@ -2,13 +2,18 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
   CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   Download,
+  MessageCircle,
   Package,
   Printer,
+  RotateCcw,
   Search,
   ShieldCheck,
+  SlidersHorizontal,
   Sparkles,
   Upload,
   X,
@@ -412,12 +417,12 @@ function mapAccessoryToHotspot(entry: MatrixEntry, index: number): VisualHotspot
 }
 
 const STEPS = [
-  '1. Product & Specs',
-  '2. Panel & Finishes',
-  '3. Branding & Logo',
-  '4. Accessories',
-  '5. Review & Quote',
-];
+  { short: 'Model', full: 'Choose Your Podium' },
+  { short: 'Finish', full: 'Finish & Panel' },
+  { short: 'Logo', full: 'Logo & Branding' },
+  { short: 'Accessories', full: 'Accessories' },
+  { short: 'Quote', full: 'Review & Quote' },
+] as const;
 
 export const ConfiguratorPage: React.FC = () => {
   const { searchParams, currency, addToCart, addSavedQuote, showToast } = useApp();
@@ -431,6 +436,7 @@ export const ConfiguratorPage: React.FC = () => {
 
   const [step, setStep] = useState(0);
   const [selectedSku, setSelectedSku] = useState(initialProduct.sku);
+  const [showModelPicker, setShowModelPicker] = useState<boolean>(() => !initialSku);
   const [catalogFilter, setCatalogFilter] = useState<'all' | 'aluminum' | 'wood' | 'acrylic' | 'digital' | 'accessible'>('all');
   const [catalogSearch, setCatalogSearch] = useState('');
 
@@ -442,6 +448,8 @@ export const ConfiguratorPage: React.FC = () => {
   const [logoDataUrl, setLogoDataUrl] = useState<string | null>(null);
   const [logoFileName, setLogoFileName] = useState<string | null>(null);
   const [logoError, setLogoError] = useState<string | null>(null);
+  const [logoScale, setLogoScale] = useState<number>(1);
+  const [logoOffsetY, setLogoOffsetY] = useState<number>(0);
 
   // Accessories & Hotspots
   const [selectedAccIds, setSelectedAccIds] = useState<string[]>([]);
@@ -728,41 +736,79 @@ export const ConfiguratorPage: React.FC = () => {
   const baseImgUrl = getPrimaryProductPhoto(product);
   const realPhotos = useMemo(() => getProductRealPhotos(product), [product]);
 
+  const openLiveChat = () => {
+    window.dispatchEvent(new CustomEvent('pp:open-chat'));
+  };
+
+  const handleDownloadMockup = (filename?: string) => {
+    const url = getCanvasPngRef.current();
+    if (!url) return;
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename || `podium-pros-${product.sku.toLowerCase()}.png`;
+    a.click();
+  };
+
+  const logoPositionLabel =
+    logoOffsetY > 0.15 ? 'Higher' : logoOffsetY < -0.15 ? 'Lower' : 'Centered';
+
   return (
-    <div style={{ paddingTop: 'var(--pp-header-h)' }}>
-      {/* Top 5-Step Progress Header */}
-      <section className="bg-[#EEF2F6] border-b border-[#D8E0EA] pp-inset py-5">
-        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold text-[#136EB4]">
-              Interactive 3D Product Visualiser · All {PRODUCTS.length} Catalog Podiums
-            </p>
-            <h1 className="text-pp-35 font-semibold text-[#10112A] leading-tight">
-              {product.name}{' '}
-              <span className="font-mono text-sm font-medium text-[#10112A]/60 align-middle">
-                ({product.sku})
-              </span>
-            </h1>
+    <div style={{ paddingTop: 'var(--pp-header-h)' }} className="bg-[#F8F9FA] min-h-screen">
+      {/* Clean Top Progress Header */}
+      <section className="bg-white border-b border-[#D8E0EA] pp-inset py-4 sm:py-5">
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
+              <h1 className="text-xl sm:text-2xl font-semibold text-[#10112A] leading-tight truncate">
+                {product.name}{' '}
+                <span className="font-mono text-xs sm:text-sm font-medium text-[#10112A]/50 align-middle">
+                  {product.sku}
+                </span>
+              </h1>
+            </div>
+
+            <button
+              type="button"
+              onClick={openLiveChat}
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#D8E0EA] bg-[#F8F9FA] text-xs sm:text-sm font-semibold text-[#136EB4] hover:border-[#2490E3] hover:bg-[#EEF2F6] transition-colors cursor-pointer shrink-0"
+            >
+              <MessageCircle className="w-4 h-4" />
+              Need help? Chat
+            </button>
           </div>
 
-          <nav aria-label="Configurator steps" className="flex flex-wrap gap-2">
-            {STEPS.map((label, idx) => {
+          {/* Clean Numbered 5-Step Progress Track */}
+          <nav aria-label="Configurator steps" className="grid grid-cols-5 gap-1.5 sm:gap-2">
+            {STEPS.map((s, idx) => {
               const active = idx === step;
               const completed = idx < step;
               return (
                 <button
-                  key={label}
+                  key={s.short}
                   type="button"
                   onClick={() => setStep(idx)}
-                  className={`px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`group flex items-center justify-center sm:justify-start gap-2 px-2 sm:px-3.5 py-2.5 rounded-xl border text-left transition-all cursor-pointer ${
                     active
-                      ? 'bg-[#136EB4] text-[#F8F9FA]'
+                      ? 'bg-[#136EB4] text-white border-[#136EB4] shadow-sm'
                       : completed
-                        ? 'bg-[#DCE8F3] text-[#136EB4]'
-                        : 'bg-[#F8F9FA] text-[#10112A]/75 border border-[#D8E0EA] hover:border-[#2490E3]'
+                        ? 'bg-[#EEF5FC] text-[#136EB4] border-[#C6DFF5] hover:border-[#136EB4]'
+                        : 'bg-[#F8F9FA] text-[#10112A]/70 border-[#D8E0EA] hover:border-[#2490E3] hover:text-[#10112A]'
                   }`}
                 >
-                  {label}
+                  <span
+                    className={`w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 ${
+                      active
+                        ? 'bg-white text-[#136EB4]'
+                        : completed
+                          ? 'bg-[#136EB4] text-white'
+                          : 'bg-[#D8E0EA]/80 text-[#10112A]/70'
+                    }`}
+                  >
+                    {completed ? <Check className="w-3 h-3" /> : idx + 1}
+                  </span>
+                  <span className="hidden sm:inline text-xs md:text-sm font-semibold truncate">
+                    {s.short}
+                  </span>
                 </button>
               );
             })}
@@ -771,10 +817,10 @@ export const ConfiguratorPage: React.FC = () => {
       </section>
 
       {/* Main Split Workspace */}
-      <section className="pp-inset py-[clamp(24px,3.2vw,52px)]">
-        <div className="grid grid-cols-1 lg:grid-cols-[1.12fr_1fr] gap-8 lg:gap-10 items-start">
-          {/* LEFT: Sticky Interactive 3D Visualiser */}
-          <div className="lg:sticky lg:top-[calc(var(--pp-header-h)+20px)] space-y-4">
+      <section className="pp-inset py-[clamp(20px,2.8vw,40px)]">
+        <div className="grid grid-cols-1 lg:grid-cols-[1.12fr_1fr] gap-6 lg:gap-8 items-start">
+          {/* LEFT: Clean Sticky 3D Stage Only */}
+          <div className="lg:sticky lg:top-[calc(var(--pp-header-h)+20px)]">
             <PodiumVisualiser3D
               sku={product.sku}
               productName={product.name}
@@ -793,306 +839,214 @@ export const ConfiguratorPage: React.FC = () => {
               frontPanel={activeFrontPanel}
               brandingStyle={brandingStyle}
               logoDataUrl={brandingActive ? logoDataUrl : null}
+              logoScale={logoScale}
+              logoOffsetY={logoOffsetY}
               hotspots={hotspots}
               selectedAccessoryIds={selectedAccIds}
-              showHotspots={step === 3}
+              showHotspots={false}
               activeStep={step}
               onHotspotClick={toggleHotspot}
               onRegisterExport={(getter) => {
                 getCanvasPngRef.current = getter;
               }}
             />
-
-            {/* Live Pricing Summary Strip */}
-            <div className="bg-[#EEF2F6] pp-radius px-5 py-4 border border-[#D8E0EA] flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <p className="text-xs font-medium text-[#10112A]/65">
-                  Automated Configuration Estimate ({currency})
-                </p>
-                <p className="text-2xl font-bold text-[#136EB4] tabular-nums">
-                  {formatMoney(convertPrice(estimatedCad, currency), currency)}
-                </p>
-              </div>
-              <div className="text-xs text-[#10112A]/75 text-right space-y-0.5">
-                <p>
-                  {selectedHotspots.length} accessories ·{' '}
-                  {brandingActive
-                    ? brandingObj.label
-                    : availableBrandingStyles.length === 0 && !product.digital
-                      ? 'Unbranded model'
-                      : 'No branding yet'}
-                </p>
-                <p className="font-medium text-[#136EB4]">
-                  {requiresCrate ? 'Required shipping crate included' : hasRoadCase ? 'Protected in Road Case (crate waived)' : 'Standard protective packaging'}
-                </p>
-              </div>
-            </div>
-
-            {/* Required Disclosures (from 01-BUILD-SPEC §7 & 02-CLIENT-COMMITMENTS) */}
-            <div className="bg-[#EEF2F6] rounded-xl p-4 text-xs text-[#10112A]/80 leading-relaxed space-y-1.5 border border-[#D8E0EA]/80">
-              <p className="font-semibold text-[#10112A] flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-[#136EB4] shrink-0" />
-                Production never starts without your written mockup approval.
-              </p>
-              <p>
-                <strong>Visualiser Disclosure:</strong> Preview images are digitally/AI-assisted
-                renderings showing approximate panel finishes, branding placement, and accessories.
-                Real photography appears on each product page, and our Barrie, Ontario design team
-                produces an exact formal mockup for your sign-off before fabrication begins.
-              </p>
-            </div>
           </div>
 
-          {/* RIGHT: 5-Step Control Panel */}
-          <div className="bg-[#EEF2F6] pp-radius p-[clamp(22px,2.6vw,42px)] border border-[#D8E0EA]">
-            {/* ================= STEP 1: PRODUCT DESCRIPTION & ALL-43 SELECTOR ================= */}
-            {step === 0 && (
-              <div className="space-y-5">
-                <div>
-                  <h2 className="text-pp-30 font-semibold text-[#10112A]">
-                    1. Select Any Podium Model
-                  </h2>
-                  <p className="mt-1 text-sm text-[#10112A]/75">
-                    Every podium in our {PRODUCTS.length}-SKU catalog is wired directly to its exact
-                    panel, signage, and accessory matrix.
-                  </p>
-                </div>
-
-                {/* Collection Filter Tabs + Search */}
-                <div className="space-y-3">
-                  <div className="flex flex-wrap gap-1.5">
-                    {(
-                      [
-                        { id: 'all', label: `All (${PRODUCTS.length})` },
-                        { id: 'aluminum', label: 'Aluminum' },
-                        { id: 'wood', label: 'Wood' },
-                        { id: 'acrylic', label: 'Acrylic' },
-                        { id: 'digital', label: 'Digital' },
-                        { id: 'accessible', label: 'Accessible' },
-                      ] as const
-                    ).map((f) => (
-                      <button
-                        key={f.id}
-                        type="button"
-                        onClick={() => setCatalogFilter(f.id)}
-                        className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
-                          catalogFilter === f.id
-                            ? 'bg-[#136EB4] text-[#F8F9FA]'
-                            : 'bg-[#F8F9FA] text-[#10112A] border border-[#D8E0EA] hover:border-[#2490E3]'
-                        }`}
-                      >
-                        {f.label}
-                      </button>
-                    ))}
+          {/* RIGHT: Crisp White Step Card + Unified Sticky Bottom Bar */}
+          <div className="bg-white pp-radius border border-[#D8E0EA] shadow-sm flex flex-col">
+            <div className="p-[clamp(20px,2.5vw,36px)]">
+              {/* ================= STEP 1: CHOOSE YOUR PODIUM ================= */}
+              {step === 0 && (
+                <div className="space-y-5">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#136EB4]">
+                      Step 1 of 5
+                    </p>
+                    <h2 className="text-pp-30 font-semibold text-[#10112A] mt-0.5">
+                      Choose Your Podium
+                    </h2>
                   </div>
 
-                  <div className="relative">
-                    <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#10112A]/50" />
-                    <input
-                      type="search"
-                      value={catalogSearch}
-                      onChange={(e) => setCatalogSearch(e.target.value)}
-                      placeholder="Filter all 43 models by name or SKU (e.g. H2 Deluxe, VH1, CS2)..."
-                      className="w-full h-10 rounded-full bg-[#F8F9FA] border border-[#D8E0EA] pl-10 pr-4 text-sm focus:border-[#2490E3] focus:outline-none"
-                    />
-                  </div>
-                </div>
-
-                {/* Scrollable Full Catalog Picker */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[340px] overflow-y-auto pr-1">
-                  {filteredCatalog.map((m) => {
-                    const selected = m.sku === product.sku;
-                    return (
-                      <button
-                        key={m.sku}
-                        type="button"
-                        onClick={() => setSelectedSku(m.sku)}
-                        className={`text-left p-3.5 rounded-xl transition-all cursor-pointer flex items-center gap-3 ${
-                          selected
-                            ? 'bg-[#F8F9FA] ring-2 ring-[#136EB4]'
-                            : 'bg-[#F8F9FA]/85 border border-[#D8E0EA] hover:border-[#2490E3]'
-                        }`}
-                      >
-                        <div className="w-14 h-14 rounded-lg bg-[#FDFDFE] flex items-center justify-center p-1 shrink-0 border border-[#D8E0EA]/50">
-                          <img
-                            src={getPrimaryProductPhoto(m)}
-                            alt={m.name}
-                            className="max-h-full max-w-full w-auto object-contain"
-                          />
+                  {/* Active Selected Podium Card */}
+                  <div className="p-4 sm:p-5 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] space-y-3">
+                    <div className="flex items-start gap-4">
+                      <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-white border border-[#D8E0EA]/80 p-1.5 flex items-center justify-center shrink-0">
+                        <img
+                          src={baseImgUrl}
+                          alt={product.name}
+                          className="max-h-full max-w-full w-auto object-contain"
+                        />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <p className="text-base font-semibold text-[#10112A] leading-snug">
+                              {product.name}
+                            </p>
+                            <p className="text-xs text-[#10112A]/60 mt-0.5">
+                              {product.tag} · <span className="font-mono">{product.sku}</span>
+                            </p>
+                          </div>
+                          <span className="text-sm font-bold text-[#136EB4] tabular-nums shrink-0">
+                            {formatMoney(convertPrice(baseCad, currency), currency)}
+                          </span>
                         </div>
-                        <div className="min-w-0">
-                          <p className="text-sm font-semibold text-[#136EB4] leading-snug line-clamp-2">
-                            {m.name}
-                          </p>
-                          <p className="text-[11px] font-mono text-[#10112A]/55 truncate">
-                            {m.sku}
-                          </p>
-                          <p className="text-xs font-semibold text-[#10112A] mt-0.5 tabular-nums">
-                            {m.priceCad != null
-                              ? formatMoney(convertPrice(m.priceCad, currency), currency)
-                              : 'Custom Quote'}
-                          </p>
-                        </div>
+                        <p className="text-sm text-[#10112A]/75 leading-relaxed mt-2">
+                          {product.summary}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="pt-2 border-t border-[#D8E0EA]/80 flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-xs text-[#10112A]/60 truncate">
+                        {product.highlights.slice(0, 3).join(' · ')}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setShowModelPicker((o) => !o)}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#136EB4] hover:text-[#2490E3] cursor-pointer shrink-0"
+                      >
+                        {showModelPicker ? (
+                          <>
+                            Hide Catalog
+                            <ChevronUp className="w-4 h-4" />
+                          </>
+                        ) : (
+                          <>
+                            Change Model ({PRODUCTS.length})
+                            <ChevronDown className="w-4 h-4" />
+                          </>
+                        )}
                       </button>
-                    );
-                  })}
-                </div>
-
-                {/* Active Product Description Card */}
-                <div className="p-4 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] space-y-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-semibold text-[#10112A]">{product.name}</span>
-                    <span className="text-xs font-semibold text-[#136EB4]">{product.tag}</span>
-                  </div>
-                  <p className="text-sm text-[#10112A]/80 leading-relaxed">{product.summary}</p>
-                  <p className="text-xs text-[#10112A]/65">
-                    {product.highlights.join(' · ')}
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {/* ================= STEP 2: MATRIX-LOCKED PANEL & FINISH SELECTION ================= */}
-            {step === 1 && (
-              <div className="space-y-7">
-                <div>
-                  <h2 className="text-pp-30 font-semibold text-[#10112A]">
-                    2. {product.material === 'wood' ? 'Hardwood Stain & Trim' : product.material === 'acrylic' ? 'Acrylic Construction' : 'Frame Edition & Front Panel'}
-                  </h2>
-                  <p className="mt-1 text-sm text-[#10112A]/75">
-                    Showing only the exact factory finishes and panel options available for{' '}
-                    <span className="font-semibold text-[#10112A]">{product.name}</span> ({product.sku}).
-                  </p>
-                </div>
-
-                {/* Frame / Finish Variant Section (Strictly Model-Specific!) */}
-                {product.material === 'acrylic' ? (
-                  <div className="p-4 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] flex items-center gap-3.5">
-                    <span
-                      className="w-10 h-10 rounded-full border border-[#136EB4]/30 shrink-0"
-                      style={{ background: 'linear-gradient(135deg, #FFFFFF 0%, #DCEEFF 60%, #F8FBFF 100%)' }}
-                    />
-                    <div>
-                      <p className="text-sm font-semibold text-[#10112A]">
-                        Crystal Clear Cast Acrylic · Factory Standard
-                      </p>
-                      <p className="text-xs text-[#10112A]/70 mt-0.5">
-                        Optical-grade clear acrylic construction with polished bevelled edges and chrome leveling feet. No interchangeable front panel or extrusion colors apply to this SKU.
-                      </p>
                     </div>
                   </div>
-                ) : product.material === 'wood' ? (
-                  product.sku.toUpperCase() === '1WEXNOAD' && (
-                    <div>
-                      <h3 className="text-sm font-semibold text-[#10112A] mb-3">
-                        Cabinet Accent Trim Pairing
-                      </h3>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        {[
-                          { opt: EXTRUSION_OPTIONS[0], title: 'Matte Black Trim Accents', sub: 'Black base, mid-band & top trim' },
-                          { opt: EXTRUSION_OPTIONS[2], title: 'Matching Solid Wood Trim', sub: 'All-wood stained trim & cap' },
-                        ].map(({ opt, title, sub }) => {
-                          const active = extrusion.id === opt.id;
+
+                  {/* Collapsible Full Catalog Picker */}
+                  {showModelPicker && (
+                    <div className="space-y-3 pt-1">
+                      <div className="flex flex-wrap gap-1.5">
+                        {(
+                          [
+                            { id: 'all', label: `All (${PRODUCTS.length})` },
+                            { id: 'aluminum', label: 'Aluminum' },
+                            { id: 'wood', label: 'Wood' },
+                            { id: 'acrylic', label: 'Acrylic' },
+                            { id: 'digital', label: 'Digital' },
+                            { id: 'accessible', label: 'Accessible' },
+                          ] as const
+                        ).map((f) => (
+                          <button
+                            key={f.id}
+                            type="button"
+                            onClick={() => setCatalogFilter(f.id)}
+                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                              catalogFilter === f.id
+                                ? 'bg-[#10112A] text-white'
+                                : 'bg-[#EEF2F6] text-[#10112A]/80 hover:bg-[#D8E0EA]/70'
+                            }`}
+                          >
+                            {f.label}
+                          </button>
+                        ))}
+                      </div>
+
+                      <div className="relative">
+                        <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#10112A]/45" />
+                        <input
+                          type="search"
+                          value={catalogSearch}
+                          onChange={(e) => setCatalogSearch(e.target.value)}
+                          placeholder="Search models (e.g. VH1, H2 Deluxe, Acrylic, Digital)..."
+                          className="w-full h-10 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] pl-10 pr-4 text-sm focus:border-[#2490E3] focus:outline-none"
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[320px] overflow-y-auto pr-1">
+                        {filteredCatalog.map((m) => {
+                          const selected = m.sku === product.sku;
                           return (
                             <button
-                              key={opt.id}
+                              key={m.sku}
                               type="button"
-                              onClick={() => setExtrusion(opt)}
-                              className={`flex items-center gap-3 p-3.5 rounded-xl text-left transition-all cursor-pointer ${
-                                active
-                                  ? 'bg-[#F8F9FA] ring-2 ring-[#136EB4]'
-                                  : 'bg-[#F8F9FA]/80 border border-[#D8E0EA] hover:border-[#2490E3]'
+                              onClick={() => setSelectedSku(m.sku)}
+                              className={`text-left p-3 rounded-xl transition-all cursor-pointer flex items-center gap-3 ${
+                                selected
+                                  ? 'bg-[#EEF5FC] ring-2 ring-[#136EB4]'
+                                  : 'bg-[#F8F9FA] border border-[#D8E0EA] hover:border-[#2490E3]'
                               }`}
                             >
-                              <span
-                                className="w-9 h-9 rounded-full border border-black/15 shrink-0"
-                                style={{
-                                  background: `linear-gradient(135deg, ${opt.color} 0%, ${opt.accent} 55%, ${opt.color} 100%)`,
-                                }}
-                              />
+                              <div className="w-12 h-12 rounded-lg bg-white flex items-center justify-center p-1 shrink-0 border border-[#D8E0EA]/60">
+                                <img
+                                  src={getPrimaryProductPhoto(m)}
+                                  alt={m.name}
+                                  className="max-h-full max-w-full w-auto object-contain"
+                                />
+                              </div>
                               <div className="min-w-0">
-                                <p className="text-sm font-semibold text-[#10112A] leading-tight">{title}</p>
-                                <p className="text-xs text-[#10112A]/65 mt-0.5">{sub} · Included</p>
+                                <p className="text-sm font-semibold text-[#10112A] leading-snug line-clamp-2">
+                                  {m.name}
+                                </p>
+                                <p className="text-xs font-semibold text-[#136EB4] mt-0.5 tabular-nums">
+                                  {m.priceCad != null
+                                    ? formatMoney(convertPrice(m.priceCad, currency), currency)
+                                    : 'Custom Quote'}
+                                </p>
                               </div>
                             </button>
                           );
                         })}
                       </div>
                     </div>
-                  )
-                ) : (
-                  <div className="space-y-4">
-                    <div>
-                      <div className="flex items-center justify-between mb-3">
-                        <h3 className="text-sm font-semibold text-[#10112A]">
-                          {finishFamily ? 'Factory Frame Edition (Model Family SKUs)' : 'Extrusion Frame Finish'}
-                        </h3>
-                        <span className="text-xs text-[#136EB4] font-medium">
-                          {finishFamily ? `${finishFamily.length} factory editions` : 'Factory standard'}
-                        </span>
-                      </div>
+                  )}
+                </div>
+              )}
 
-                      {finishFamily ? (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          {finishFamily.map((variant) => {
-                            const active = variant.sku === product.sku;
-                            const targetProd = PRODUCTS.find((p) => p.sku === variant.sku);
-                            return (
-                              <button
-                                key={variant.sku}
-                                type="button"
-                                onClick={() => setSelectedSku(variant.sku)}
-                                className={`flex items-center gap-3 p-3.5 rounded-xl text-left transition-all cursor-pointer ${
-                                  active
-                                    ? 'bg-[#F8F9FA] ring-2 ring-[#136EB4]'
-                                    : 'bg-[#F8F9FA]/80 border border-[#D8E0EA] hover:border-[#2490E3]'
-                                }`}
-                              >
-                                <span
-                                  className="w-9 h-9 rounded-full border border-black/15 shrink-0"
-                                  style={{
-                                    background: `linear-gradient(135deg, ${variant.color} 0%, ${variant.accent} 65%, ${variant.color} 100%)`,
-                                  }}
-                                />
-                                <div className="min-w-0">
-                                  <p className="text-sm font-semibold text-[#10112A] leading-tight">
-                                    {variant.label}
-                                  </p>
-                                  <p className="text-[11px] font-mono text-[#10112A]/60 mt-0.5">
-                                    {variant.sublabel}
-                                    {targetProd?.priceCad != null
-                                      ? ` · ${formatMoney(convertPrice(targetProd.priceCad, currency), currency)}`
-                                      : ''}
-                                  </p>
-                                </div>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      ) : (
-                        <div className="p-3.5 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] flex items-center gap-3">
-                          <span
-                            className="w-9 h-9 rounded-full border border-black/15 shrink-0"
-                            style={{
-                              background: `linear-gradient(135deg, ${extrusion.color} 0%, ${extrusion.accent} 55%, ${extrusion.color} 100%)`,
-                            }}
-                          />
-                          <div>
-                            <p className="text-sm font-semibold text-[#10112A]">{extrusion.label}</p>
-                            <p className="text-xs text-[#10112A]/65">Factory standard finish for {product.sku}</p>
-                          </div>
-                        </div>
-                      )}
-                    </div>
+              {/* ================= STEP 2: FINISH & PANEL ================= */}
+              {step === 1 && (
+                <div className="space-y-6">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#136EB4]">
+                      Step 2 of 5
+                    </p>
+                    <h2 className="text-pp-30 font-semibold text-[#10112A] mt-0.5">
+                      {product.material === 'wood'
+                        ? 'Hardwood Stain & Trim'
+                        : product.material === 'acrylic'
+                          ? 'Acrylic Finish'
+                          : 'Frame & Front Panel'}
+                    </h2>
+                    <p className="mt-1 text-sm text-[#10112A]/70">
+                      Available finishes for {product.name}.
+                    </p>
+                  </div>
 
-                    {/* Thermo Woodgrain Tone Picker — ONLY for Custom Wood Grain SKUs (1ALT-*) */}
-                    {isThermoWoodSku && (
+                  {/* Frame / Finish Variant Section */}
+                  {product.material === 'acrylic' ? (
+                    <div className="p-4 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] flex items-center gap-3.5">
+                      <span
+                        className="w-10 h-10 rounded-full border border-[#136EB4]/30 shrink-0"
+                        style={{ background: 'linear-gradient(135deg, #FFFFFF 0%, #DCEEFF 60%, #F8FBFF 100%)' }}
+                      />
                       <div>
-                        <h3 className="text-sm font-semibold text-[#10112A] mb-2.5">
-                          Thermo Woodgrain Top, Valance &amp; Base Tone
+                        <p className="text-sm font-semibold text-[#10112A]">
+                          Crystal Clear Cast Acrylic · Standard
+                        </p>
+                        <p className="text-xs text-[#10112A]/70 mt-0.5">
+                          Optical-grade clear acrylic construction with polished bevelled edges. Continue to add your logo or accessories.
+                        </p>
+                      </div>
+                    </div>
+                  ) : product.material === 'wood' ? (
+                    product.sku.toUpperCase() === '1WEXNOAD' && (
+                      <div>
+                        <h3 className="text-sm font-semibold text-[#10112A] mb-3">
+                          Cabinet Accent Trim
                         </h3>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          {EXTRUSION_OPTIONS.slice(2).map((opt) => {
+                          {[
+                            { opt: EXTRUSION_OPTIONS[0], title: 'Matte Black Trim', sub: 'Black base & top accent' },
+                            { opt: EXTRUSION_OPTIONS[2], title: 'Matching Wood Trim', sub: 'All-wood stained trim' },
+                          ].map(({ opt, title, sub }) => {
                             const active = extrusion.id === opt.id;
                             return (
                               <button
@@ -1101,8 +1055,8 @@ export const ConfiguratorPage: React.FC = () => {
                                 onClick={() => setExtrusion(opt)}
                                 className={`flex items-center gap-3 p-3.5 rounded-xl text-left transition-all cursor-pointer ${
                                   active
-                                    ? 'bg-[#F8F9FA] ring-2 ring-[#136EB4]'
-                                    : 'bg-[#F8F9FA]/80 border border-[#D8E0EA] hover:border-[#2490E3]'
+                                    ? 'bg-[#EEF5FC] ring-2 ring-[#136EB4]'
+                                    : 'bg-[#F8F9FA] border border-[#D8E0EA] hover:border-[#2490E3]'
                                 }`}
                               >
                                 <span
@@ -1112,609 +1066,795 @@ export const ConfiguratorPage: React.FC = () => {
                                   }}
                                 />
                                 <div className="min-w-0">
-                                  <p className="text-sm font-semibold text-[#10112A] leading-tight">
-                                    {opt.label}
-                                  </p>
-                                  <p className="text-xs text-[#10112A]/65 mt-0.5">Included with Custom SKU</p>
+                                  <p className="text-sm font-semibold text-[#10112A] leading-tight">{title}</p>
+                                  <p className="text-xs text-[#10112A]/60 mt-0.5">{sub} · Included</p>
                                 </div>
                               </button>
                             );
                           })}
                         </div>
                       </div>
-                    )}
-                  </div>
-                )}
+                    )
+                  ) : (
+                    <div className="space-y-4">
+                      <div>
+                        <h3 className="text-sm font-semibold text-[#10112A] mb-3">
+                          Frame Finish
+                        </h3>
 
-                {/* Front Panel / Wood Stain Options — 100% Strictly Driven by SKU Matrix */}
-                {product.material !== 'acrylic' && (
-                  <div>
-                    <div className="flex items-center justify-between mb-3">
-                      <h3 className="text-sm font-semibold text-[#10112A]">
-                        {product.material === 'wood'
-                          ? 'Hardwood Stain Finish'
-                          : 'Front Panel Material & Finish'}
-                      </h3>
-                      <span className="text-xs text-[#136EB4] font-medium">
-                        {availablePanels.length === 0
-                          ? 'No panel swap'
-                          : `${availablePanels.length} ${availablePanels.length === 1 ? 'standard option' : 'matrix options'} for ${product.sku}`}
-                      </span>
-                    </div>
-
-                    {availablePanels.length === 0 ? (
-                      <div className="p-4 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] text-xs text-[#10112A]/75 leading-relaxed">
-                        <p className="font-semibold text-[#10112A] mb-1">
-                          Fixed Factory Front Construction
-                        </p>
-                        {product.digital
-                          ? 'This model features a dedicated commercial 4K portrait display across the front face rather than an interchangeable front panel.'
-                          : product.sku.toUpperCase().includes('OCTO')
-                            ? 'The Octopod features a solid split-aluminum central column rather than an interchangeable front panel.'
-                            : 'This model ships in its fixed factory aluminum configuration without interchangeable front panels.'}
-                      </div>
-                    ) : (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        {availablePanels.map((pan) => {
-                          const active = activeFrontPanel.id === pan.id;
-                          return (
-                            <button
-                              key={pan.id}
-                              type="button"
-                              onClick={() => {
-                                setSelectedPanelId(pan.id);
-                                setView('front');
+                        {finishFamily ? (
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            {finishFamily.map((variant) => {
+                              const active = variant.sku === product.sku;
+                              const targetProd = PRODUCTS.find((p) => p.sku === variant.sku);
+                              return (
+                                <button
+                                  key={variant.sku}
+                                  type="button"
+                                  onClick={() => setSelectedSku(variant.sku)}
+                                  className={`flex items-center gap-3 p-3.5 rounded-xl text-left transition-all cursor-pointer ${
+                                    active
+                                      ? 'bg-[#EEF5FC] ring-2 ring-[#136EB4]'
+                                      : 'bg-[#F8F9FA] border border-[#D8E0EA] hover:border-[#2490E3]'
+                                  }`}
+                                >
+                                  <span
+                                    className="w-9 h-9 rounded-full border border-black/15 shrink-0"
+                                    style={{
+                                      background: `linear-gradient(135deg, ${variant.color} 0%, ${variant.accent} 65%, ${variant.color} 100%)`,
+                                    }}
+                                  />
+                                  <div className="min-w-0">
+                                    <p className="text-sm font-semibold text-[#10112A] leading-tight">
+                                      {variant.label}
+                                    </p>
+                                    {targetProd?.priceCad != null && (
+                                      <p className="text-xs text-[#10112A]/60 mt-0.5 tabular-nums">
+                                        {formatMoney(convertPrice(targetProd.priceCad, currency), currency)}
+                                      </p>
+                                    )}
+                                  </div>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        ) : (
+                          <div className="p-3.5 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] flex items-center gap-3">
+                            <span
+                              className="w-9 h-9 rounded-full border border-black/15 shrink-0"
+                              style={{
+                                background: `linear-gradient(135deg, ${extrusion.color} 0%, ${extrusion.accent} 55%, ${extrusion.color} 100%)`,
                               }}
-                              className={`flex items-center gap-3 p-3.5 rounded-xl text-left transition-all cursor-pointer ${
-                                active
-                                  ? 'bg-[#F8F9FA] ring-2 ring-[#136EB4]'
-                                  : 'bg-[#F8F9FA]/80 border border-[#D8E0EA] hover:border-[#2490E3]'
-                              }`}
-                            >
-                              {pan.textureImg ? (
-                                <img
-                                  src={pan.textureImg}
-                                  alt={pan.label}
-                                  className="w-9 h-9 rounded-full object-cover border border-black/15 shrink-0"
-                                />
-                              ) : (
-                                <span
-                                  className="w-9 h-9 rounded-full border border-black/15 shrink-0"
-                                  style={{ backgroundColor: pan.swatchColor }}
-                                />
-                              )}
-                              <div className="min-w-0">
-                                <p className="text-sm font-semibold text-[#10112A] leading-tight">
-                                  {pan.label}
-                                </p>
-                                <p className="text-xs text-[#10112A]/65 mt-0.5 tabular-nums">
-                                  {pan.deltaCad === 0
-                                    ? 'Included (Factory Default)'
-                                    : `+${formatMoney(convertPrice(pan.deltaCad, currency), currency)}`}
-                                </p>
-                              </div>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* ================= STEP 3: MATRIX-LOCKED BRANDING & LOGO UPLOAD ================= */}
-            {step === 2 && (
-              <div className="space-y-6">
-                <div>
-                  <h2 className="text-pp-30 font-semibold text-[#10112A]">
-                    3. Custom Branding &amp; Logo Upload
-                  </h2>
-                  <p className="mt-1 text-sm text-[#10112A]/75 leading-relaxed">
-                    {product.digital
-                      ? 'Upload a JPEG or PNG logo to preview your brand live on the integrated 4K commercial display.'
-                      : availableBrandingStyles.length > 0
-                        ? `Showing only the ${availableBrandingStyles.length - 1} signage application method${availableBrandingStyles.length - 1 === 1 ? '' : 's'} supported for ${product.sku} in our factory matrix.`
-                        : `Physical front signage is not offered on ${product.name} (${product.sku}).`}
-                  </p>
-                </div>
-
-                {product.digital ? (
-                  <div className="p-4 rounded-xl bg-[#F8F9FA] border border-[#136EB4]/40 flex items-center justify-between gap-3">
-                    <div>
-                      <p className="text-sm font-semibold text-[#10112A]">
-                        4K Commercial Digital Screen Branding
-                      </p>
-                      <p className="text-xs text-[#10112A]/70 mt-0.5">
-                        Display your logo, event graphics, or sponsor slides directly via HDMI / USB-C — no physical front signage required.
-                      </p>
-                    </div>
-                    <span className="text-xs font-semibold text-[#136EB4] shrink-0">Included</span>
-                  </div>
-                ) : availableBrandingStyles.length === 0 ? (
-                  <div className="p-4 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] text-sm text-[#10112A]/80 leading-relaxed">
-                    <p className="font-semibold text-[#10112A] mb-1">
-                      Unbranded Architectural Design
-                    </p>
-                    <p className="text-xs text-[#10112A]/70">
-                      Per our product matrix, {product.name} ({product.sku}) does not take physical front-panel signage. Proceed to Accessories or Review &amp; Quote to continue.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="space-y-2.5">
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-sm font-semibold text-[#10112A]">
-                        Compatible Signage Methods ({product.sku})
-                      </h3>
-                      <span className="text-xs text-[#136EB4] font-medium">Matrix-verified</span>
-                    </div>
-                    {availableBrandingStyles.map((st) => {
-                      const active = brandingStyle === st.id;
-                      const photo = BRANDING_STYLE_PHOTOS[st.id];
-                      return (
-                        <button
-                          key={st.id}
-                          type="button"
-                          onClick={() => {
-                            setBrandingStyle(st.id);
-                            setView('front');
-                          }}
-                          className={`w-full text-left p-3.5 rounded-xl transition-all cursor-pointer flex items-center justify-between gap-3 ${
-                            active
-                              ? 'bg-[#F8F9FA] ring-2 ring-[#136EB4]'
-                              : 'bg-[#F8F9FA]/80 border border-[#D8E0EA] hover:border-[#2490E3]'
-                          }`}
-                        >
-                          <div className="flex items-center gap-3 min-w-0">
-                            {photo && (
-                              <div className="w-14 h-14 rounded-lg bg-white border border-[#D8E0EA]/70 overflow-hidden shrink-0 flex items-center justify-center p-0.5">
-                                <img
-                                  src={photo.url}
-                                  alt={photo.alt}
-                                  className="w-full h-full object-cover rounded"
-                                />
-                              </div>
-                            )}
-                            <div className="min-w-0">
-                              <p className="text-sm font-semibold text-[#10112A]">{st.label}</p>
-                              <p className="text-xs text-[#10112A]/70 mt-0.5 leading-snug">{st.desc}</p>
+                            />
+                            <div>
+                              <p className="text-sm font-semibold text-[#10112A]">{extrusion.label}</p>
+                              <p className="text-xs text-[#10112A]/60">Standard finish for this model</p>
                             </div>
                           </div>
-                          <span className="text-xs font-semibold text-[#136EB4] tabular-nums shrink-0">
-                            {st.included
-                              ? 'Included'
-                              : st.priceCad === 0
-                                ? '$0'
-                                : `+${formatMoney(convertPrice(st.priceCad, currency), currency)}`}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {/* JPEG / PNG Upload Dropzone (only shown when model supports physical signage or 4K screen) */}
-                {(product.digital || (availableBrandingStyles.length > 0 && brandingStyle !== 'none')) && (
-                  <>
-                    <div>
-                      <label className="block border-2 border-dashed border-[#136EB4]/50 hover:border-[#2490E3] bg-[#F8F9FA] rounded-2xl p-6 text-center cursor-pointer transition-colors">
-                        <input
-                          type="file"
-                          accept="image/jpeg,image/png,.jpg,.jpeg,.png"
-                          onChange={handleLogoUpload}
-                          className="sr-only"
-                        />
-                        <Upload className="w-8 h-8 text-[#136EB4] mx-auto mb-2" />
-                        <p className="text-sm font-semibold text-[#10112A]">
-                          {logoFileName ? `Uploaded: ${logoFileName}` : 'Upload Organization Logo (JPEG or PNG only)'}
-                        </p>
-                        <p className="text-xs text-[#10112A]/60 mt-1">
-                          Max 10 MB · Auto-centered on the front panel (exact placement refined by our
-                          mockup designer)
-                        </p>
-                      </label>
-                      {logoError && <p className="text-xs text-red-600 font-semibold mt-2">{logoError}</p>}
-                    </div>
-
-                    {/* Active logo preview OR 1-click Demo Logos for live showcase */}
-                    {logoDataUrl ? (
-                      <div className="flex items-center justify-between p-3.5 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA]">
-                        <div className="flex items-center gap-3 min-w-0">
-                          <img
-                            src={logoDataUrl}
-                            alt="Applied logo"
-                            className="w-12 h-12 object-contain rounded bg-[#EEF2F6] p-1"
-                          />
-                          <div className="min-w-0">
-                            <p className="text-sm font-semibold text-[#10112A] truncate">
-                              {logoFileName}
-                            </p>
-                            <p className="text-xs text-[#136EB4]">
-                              Rendered as {brandingObj.label}
-                            </p>
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setLogoDataUrl(null);
-                            setLogoFileName(null);
-                          }}
-                          aria-label="Remove logo"
-                          className="w-8 h-8 rounded-full hover:bg-[#EEF2F6] flex items-center justify-center text-[#10112A]/60 hover:text-red-600 cursor-pointer"
-                        >
-                          <X className="w-4 h-4" />
-                        </button>
-                      </div>
-                    ) : (
-                      <div className="space-y-2">
-                        <p className="text-xs font-semibold text-[#10112A]/65 flex items-center gap-1.5">
-                          <Sparkles className="w-3.5 h-3.5 text-[#136EB4]" />
-                          Or test instantly with a sample venue logo:
-                        </p>
-                        <div className="flex flex-wrap gap-2">
-                          {SAMPLE_LOGOS.map((sample) => (
-                            <button
-                              key={sample.name}
-                              type="button"
-                              onClick={() => {
-                                setLogoDataUrl(sample.url);
-                                setLogoFileName(`${sample.name}.png`);
-                                setView('front');
-                              }}
-                              className="px-3 py-1.5 rounded-lg bg-[#F8F9FA] border border-[#D8E0EA] hover:border-[#2490E3] text-xs font-semibold text-[#136EB4] cursor-pointer"
-                            >
-                              Try "{sample.name}"
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </>
-                )}
-              </div>
-            )}
-
-            {/* ================= STEP 4: SKU-SPECIFIC ACCESSORIES VIA HOTSPOTS ================= */}
-            {step === 3 && (
-              <div className="space-y-5">
-                <div>
-                  <h2 className="text-pp-30 font-semibold text-[#10112A]">
-                    4. Accessories &amp; Hotspots ({hotspots.length} Compatible)
-                  </h2>
-                  <p className="mt-1 text-sm text-[#10112A]/75">
-                    Click hotspots directly on the Front, Top, or Back stage views—or toggle
-                    compatible factory options from Kevin’s matrix below.
-                  </p>
-                </div>
-
-                {focusedHotspot && (
-                  <div className="p-4 rounded-xl bg-[#DCE8F3] text-[#10112A] flex items-center gap-3.5">
-                    {(() => {
-                      const focusPhoto = getAccessoryPhotoUrl(
-                        focusedHotspot.optionName,
-                        focusedHotspot.optionSku
-                      );
-                      return focusPhoto ? (
-                        <div className="w-14 h-14 rounded-lg bg-white border border-[#D8E0EA] p-1 flex items-center justify-center shrink-0">
-                          <img
-                            src={focusPhoto}
-                            alt={focusedHotspot.optionName}
-                            className="max-h-full max-w-full object-contain"
-                          />
-                        </div>
-                      ) : null;
-                    })()}
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="text-xs font-semibold text-[#136EB4]">
-                          Active Hotspot · {focusedHotspot.view.toUpperCase()} VIEW
-                        </p>
-                        {focusedHotspot.optionSku && (
-                          <span className="text-[11px] font-mono text-[#10112A]/65">
-                            {focusedHotspot.optionSku}
-                          </span>
                         )}
                       </div>
-                      <p className="text-sm font-semibold mt-0.5">{focusedHotspot.optionName}</p>
-                      <p className="text-xs text-[#10112A]/80 mt-1">{focusedHotspot.detail}</p>
-                    </div>
-                  </div>
-                )}
 
-                {hotspots.length === 0 ? (
-                  <p className="text-sm text-[#10112A]/75 p-4 rounded-xl bg-[#F8F9FA]">
-                    This model comes ready-configured with standard factory inclusions. Proceed to
-                    Review &amp; Quote to request custom AV modifications.
-                  </p>
-                ) : (
-                  <div className="space-y-2 max-h-[380px] overflow-y-auto pr-1">
-                    {hotspots.map((hs) => {
-                      const active = hs.included || selectedAccIds.includes(hs.id);
-                      const accPhoto = getAccessoryPhotoUrl(hs.optionName, hs.optionSku);
-                      return (
-                        <button
-                          key={hs.id}
-                          type="button"
-                          onClick={() => toggleHotspot(hs)}
-                          className={`w-full flex items-center justify-between gap-3 p-3 rounded-xl text-left transition-all cursor-pointer ${
-                            active
-                              ? 'bg-[#F8F9FA] ring-2 ring-[#136EB4]'
-                              : 'bg-[#F8F9FA]/80 border border-[#D8E0EA] hover:border-[#2490E3]'
-                          }`}
-                        >
-                          <div className="flex items-center gap-3 min-w-0">
-                            <span
-                              className={`w-5 h-5 rounded flex items-center justify-center shrink-0 ${
-                                active
-                                  ? 'bg-[#136EB4] text-[#F8F9FA]'
-                                  : 'border border-[#10112A]/35'
-                              }`}
-                            >
-                              {active && <Check className="w-3.5 h-3.5" />}
+                      {isThermoWoodSku && (
+                        <div>
+                          <h3 className="text-sm font-semibold text-[#10112A] mb-2.5">
+                            Woodgrain Accent Tone
+                          </h3>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            {EXTRUSION_OPTIONS.slice(2).map((opt) => {
+                              const active = extrusion.id === opt.id;
+                              return (
+                                <button
+                                  key={opt.id}
+                                  type="button"
+                                  onClick={() => setExtrusion(opt)}
+                                  className={`flex items-center gap-3 p-3.5 rounded-xl text-left transition-all cursor-pointer ${
+                                    active
+                                      ? 'bg-[#EEF5FC] ring-2 ring-[#136EB4]'
+                                      : 'bg-[#F8F9FA] border border-[#D8E0EA] hover:border-[#2490E3]'
+                                  }`}
+                                >
+                                  <span
+                                    className="w-9 h-9 rounded-full border border-black/15 shrink-0"
+                                    style={{
+                                      background: `linear-gradient(135deg, ${opt.color} 0%, ${opt.accent} 55%, ${opt.color} 100%)`,
+                                    }}
+                                  />
+                                  <div className="min-w-0">
+                                    <p className="text-sm font-semibold text-[#10112A] leading-tight">
+                                      {opt.label}
+                                    </p>
+                                    <p className="text-xs text-[#10112A]/60 mt-0.5">Included</p>
+                                  </div>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Front Panel / Wood Stain Options */}
+                  {product.material !== 'acrylic' && (
+                    <div>
+                      <h3 className="text-sm font-semibold text-[#10112A] mb-3">
+                        {product.material === 'wood' ? 'Hardwood Stain' : 'Front Panel'}
+                      </h3>
+
+                      {availablePanels.length === 0 ? (
+                        <div className="p-4 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] text-xs text-[#10112A]/75 leading-relaxed">
+                          <p className="font-semibold text-[#10112A] mb-1">
+                            Integrated Front Construction
+                          </p>
+                          {product.digital
+                            ? 'This model features a dedicated commercial 4K portrait display across the front face.'
+                            : product.sku.toUpperCase().includes('OCTO')
+                              ? 'The Octopod features a solid split-aluminum central column.'
+                              : 'This model ships in its standard aluminum configuration.'}
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          {availablePanels.map((pan) => {
+                            const active = activeFrontPanel.id === pan.id;
+                            return (
+                              <button
+                                key={pan.id}
+                                type="button"
+                                onClick={() => {
+                                  setSelectedPanelId(pan.id);
+                                  setView('front');
+                                }}
+                                className={`flex items-center gap-3 p-3.5 rounded-xl text-left transition-all cursor-pointer ${
+                                  active
+                                    ? 'bg-[#EEF5FC] ring-2 ring-[#136EB4]'
+                                    : 'bg-[#F8F9FA] border border-[#D8E0EA] hover:border-[#2490E3]'
+                                }`}
+                              >
+                                {pan.textureImg ? (
+                                  <img
+                                    src={pan.textureImg}
+                                    alt={pan.label}
+                                    className="w-9 h-9 rounded-full object-cover border border-black/15 shrink-0"
+                                  />
+                                ) : (
+                                  <span
+                                    className="w-9 h-9 rounded-full border border-black/15 shrink-0"
+                                    style={{ backgroundColor: pan.swatchColor }}
+                                  />
+                                )}
+                                <div className="min-w-0">
+                                  <p className="text-sm font-semibold text-[#10112A] leading-tight">
+                                    {pan.label}
+                                  </p>
+                                  <p className="text-xs text-[#10112A]/60 mt-0.5 tabular-nums">
+                                    {pan.deltaCad === 0
+                                      ? 'Included'
+                                      : `+${formatMoney(convertPrice(pan.deltaCad, currency), currency)}`}
+                                  </p>
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* ================= STEP 3: LOGO & BRANDING ================= */}
+              {step === 2 && (
+                <div className="space-y-6">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#136EB4]">
+                      Step 3 of 5
+                    </p>
+                    <h2 className="text-pp-30 font-semibold text-[#10112A] mt-0.5">
+                      Logo &amp; Branding
+                    </h2>
+                    <p className="mt-1 text-sm text-[#10112A]/70 leading-relaxed">
+                      {product.digital
+                        ? 'Upload a JPEG or PNG logo to preview it live on the 4K front display.'
+                        : availableBrandingStyles.length > 0
+                          ? 'Choose a signage style and upload your logo to preview size and placement.'
+                          : `Front signage is not available on ${product.name}.`}
+                    </p>
+                  </div>
+
+                  {product.digital ? (
+                    <div className="p-4 rounded-xl bg-[#EEF5FC] border border-[#C6DFF5] flex items-center justify-between gap-3">
+                      <div>
+                        <p className="text-sm font-semibold text-[#10112A]">
+                          4K Commercial Digital Display
+                        </p>
+                        <p className="text-xs text-[#10112A]/70 mt-0.5">
+                          Update logos and event graphics anytime via HDMI or USB-C.
+                        </p>
+                      </div>
+                      <span className="text-xs font-semibold text-[#136EB4] shrink-0">Included</span>
+                    </div>
+                  ) : availableBrandingStyles.length === 0 ? (
+                    <div className="p-4 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] text-sm text-[#10112A]/80 leading-relaxed">
+                      <p className="font-semibold text-[#10112A] mb-1">
+                        Unbranded Design
+                      </p>
+                      <p className="text-xs text-[#10112A]/70">
+                        {product.name} is designed without front-panel signage. Continue to Accessories or Review &amp; Quote.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="space-y-2.5">
+                      <h3 className="text-sm font-semibold text-[#10112A]">
+                        Signage Style
+                      </h3>
+                      {availableBrandingStyles.map((st) => {
+                        const active = brandingStyle === st.id;
+                        const photo = BRANDING_STYLE_PHOTOS[st.id];
+                        return (
+                          <button
+                            key={st.id}
+                            type="button"
+                            onClick={() => {
+                              setBrandingStyle(st.id);
+                              setView('front');
+                            }}
+                            className={`w-full text-left p-3.5 rounded-xl transition-all cursor-pointer flex items-center justify-between gap-3 ${
+                              active
+                                ? 'bg-[#EEF5FC] ring-2 ring-[#136EB4]'
+                                : 'bg-[#F8F9FA] border border-[#D8E0EA] hover:border-[#2490E3]'
+                            }`}
+                          >
+                            <div className="flex items-center gap-3 min-w-0">
+                              {photo && (
+                                <div className="w-12 h-12 rounded-lg bg-white border border-[#D8E0EA]/70 overflow-hidden shrink-0 flex items-center justify-center p-0.5">
+                                  <img
+                                    src={photo.url}
+                                    alt={photo.alt}
+                                    className="w-full h-full object-cover rounded"
+                                  />
+                                </div>
+                              )}
+                              <div className="min-w-0">
+                                <p className="text-sm font-semibold text-[#10112A]">{st.label}</p>
+                                <p className="text-xs text-[#10112A]/65 mt-0.5 leading-snug">{st.desc}</p>
+                              </div>
+                            </div>
+                            <span className="text-xs font-semibold text-[#136EB4] tabular-nums shrink-0">
+                              {st.included
+                                ? 'Included'
+                                : st.priceCad === 0
+                                  ? '$0'
+                                  : `+${formatMoney(convertPrice(st.priceCad, currency), currency)}`}
                             </span>
-                            {accPhoto && (
-                              <div className="w-11 h-11 rounded-lg bg-white border border-[#D8E0EA]/80 p-1 flex items-center justify-center shrink-0">
-                                <img
-                                  src={accPhoto}
-                                  alt={hs.shortLabel}
-                                  className="max-h-full max-w-full object-contain"
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {/* JPEG / PNG Upload + Resize & Vertical Placement Controls */}
+                  {(product.digital || (availableBrandingStyles.length > 0 && brandingStyle !== 'none')) && (
+                    <div className="space-y-4">
+                      <div>
+                        <label className="block border-2 border-dashed border-[#136EB4]/40 hover:border-[#2490E3] bg-[#F8F9FA] rounded-xl p-5 text-center cursor-pointer transition-colors">
+                          <input
+                            type="file"
+                            accept="image/jpeg,image/png,.jpg,.jpeg,.png"
+                            onChange={handleLogoUpload}
+                            className="sr-only"
+                          />
+                          <Upload className="w-7 h-7 text-[#136EB4] mx-auto mb-1.5" />
+                          <p className="text-sm font-semibold text-[#10112A]">
+                            {logoFileName ? `Replace Logo (${logoFileName})` : 'Upload Your Logo (JPEG or PNG)'}
+                          </p>
+                          <p className="text-xs text-[#10112A]/60 mt-1">
+                            Max 10 MB · PNG with transparent background works best
+                          </p>
+                        </label>
+                        {logoError && <p className="text-xs text-red-600 font-semibold mt-2">{logoError}</p>}
+                      </div>
+
+                      {logoDataUrl ? (
+                        <div className="space-y-3">
+                          {/* Active Logo Strip */}
+                          <div className="flex items-center justify-between p-3.5 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA]">
+                            <div className="flex items-center gap-3 min-w-0">
+                              <img
+                                src={logoDataUrl}
+                                alt="Applied logo"
+                                className="w-11 h-11 object-contain rounded-lg bg-white border border-[#D8E0EA]/70 p-1"
+                              />
+                              <div className="min-w-0">
+                                <p className="text-sm font-semibold text-[#10112A] truncate">
+                                  {logoFileName}
+                                </p>
+                                <p className="text-xs text-[#136EB4]">
+                                  {brandingObj.label}
+                                </p>
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setLogoDataUrl(null);
+                                setLogoFileName(null);
+                                setLogoScale(1);
+                                setLogoOffsetY(0);
+                              }}
+                              aria-label="Remove logo"
+                              className="w-8 h-8 rounded-lg hover:bg-[#EEF2F6] flex items-center justify-center text-[#10112A]/60 hover:text-red-600 cursor-pointer"
+                            >
+                              <X className="w-4 h-4" />
+                            </button>
+                          </div>
+
+                          {/* Compact Logo Resize & Vertical Placement Sliders */}
+                          <div className="p-4 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] space-y-4">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-semibold text-[#10112A] flex items-center gap-1.5">
+                                <SlidersHorizontal className="w-3.5 h-3.5 text-[#136EB4]" />
+                                Adjust Logo Placement
+                              </span>
+                              {(logoScale !== 1 || logoOffsetY !== 0) && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setLogoScale(1);
+                                    setLogoOffsetY(0);
+                                  }}
+                                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#136EB4] hover:text-[#2490E3] cursor-pointer"
+                                >
+                                  <RotateCcw className="w-3 h-3" />
+                                  Reset
+                                </button>
+                              )}
+                            </div>
+
+                            <div className="space-y-3">
+                              <div>
+                                <div className="flex items-center justify-between text-xs mb-1.5">
+                                  <label htmlFor="pp-logo-size" className="font-medium text-[#10112A]/80">
+                                    Logo Size
+                                  </label>
+                                  <span className="font-semibold text-[#136EB4] tabular-nums">
+                                    {Math.round(logoScale * 100)}%
+                                  </span>
+                                </div>
+                                <input
+                                  id="pp-logo-size"
+                                  type="range"
+                                  min={0.55}
+                                  max={1.45}
+                                  step={0.05}
+                                  value={logoScale}
+                                  onChange={(e) => {
+                                    setLogoScale(parseFloat(e.target.value));
+                                    setView('front');
+                                  }}
+                                  className="w-full accent-[#136EB4] cursor-pointer"
                                 />
                               </div>
-                            )}
-                            <div className="min-w-0">
-                              <p className="text-sm font-medium text-[#10112A] leading-snug">
-                                {hs.shortLabel}
-                              </p>
-                              <p className="text-[11px] text-[#10112A]/55">
-                                {hs.view.toUpperCase()} view
-                                {hs.optionSku ? ` · ${hs.optionSku}` : ''}
-                              </p>
+
+                              <div>
+                                <div className="flex items-center justify-between text-xs mb-1.5">
+                                  <label htmlFor="pp-logo-height" className="font-medium text-[#10112A]/80">
+                                    Vertical Position
+                                  </label>
+                                  <span className="font-semibold text-[#136EB4]">
+                                    {logoPositionLabel}
+                                  </span>
+                                </div>
+                                <input
+                                  id="pp-logo-height"
+                                  type="range"
+                                  min={-1}
+                                  max={1}
+                                  step={0.05}
+                                  value={logoOffsetY}
+                                  onChange={(e) => {
+                                    setLogoOffsetY(parseFloat(e.target.value));
+                                    setView('front');
+                                  }}
+                                  className="w-full accent-[#136EB4] cursor-pointer"
+                                />
+                                <div className="flex justify-between text-[11px] text-[#10112A]/50 mt-0.5">
+                                  <span>Lower</span>
+                                  <span>Center</span>
+                                  <span>Higher</span>
+                                </div>
+                              </div>
                             </div>
                           </div>
-                          <span className="text-xs font-semibold text-[#136EB4] tabular-nums shrink-0">
-                            {hs.included
-                              ? 'Included'
-                              : `+${formatMoney(convertPrice(hs.priceCad, currency), currency)}`}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
+                        </div>
+                      ) : (
+                        <div className="space-y-2">
+                          <p className="text-xs font-medium text-[#10112A]/65 flex items-center gap-1.5">
+                            <Sparkles className="w-3.5 h-3.5 text-[#136EB4]" />
+                            Or preview with a sample logo:
+                          </p>
+                          <div className="flex flex-wrap gap-2">
+                            {SAMPLE_LOGOS.map((sample) => (
+                              <button
+                                key={sample.name}
+                                type="button"
+                                onClick={() => {
+                                  setLogoDataUrl(sample.url);
+                                  setLogoFileName(`${sample.name}.png`);
+                                  setLogoScale(1);
+                                  setLogoOffsetY(0);
+                                  setView('front');
+                                }}
+                                className="px-3 py-1.5 rounded-lg bg-[#F8F9FA] border border-[#D8E0EA] hover:border-[#2490E3] text-xs font-semibold text-[#136EB4] cursor-pointer"
+                              >
+                                {sample.name}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
 
-                {/* Packaging Rule Callout */}
-                <div className="p-3.5 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] flex items-start gap-3 text-xs text-[#10112A]/80">
-                  <Package className="w-4 h-4 text-[#136EB4] shrink-0 mt-0.5" />
+              {/* ================= STEP 4: ACCESSORIES ================= */}
+              {step === 3 && (
+                <div className="space-y-5">
                   <div>
-                    <p className="font-semibold text-[#10112A]">Packaging Rule</p>
-                    <p className="mt-0.5">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#136EB4]">
+                      Step 4 of 5
+                    </p>
+                    <h2 className="text-pp-30 font-semibold text-[#10112A] mt-0.5">
+                      Add Accessories
+                    </h2>
+                    <p className="mt-1 text-sm text-[#10112A]/70">
+                      Select compatible factory-installed options below—the 3D preview updates live.
+                    </p>
+                  </div>
+
+                  {focusedHotspot && (
+                    <div className="p-3.5 rounded-xl bg-[#EEF5FC] border border-[#C6DFF5] text-[#10112A] flex items-center gap-3">
+                      {(() => {
+                        const focusPhoto = getAccessoryPhotoUrl(
+                          focusedHotspot.optionName,
+                          focusedHotspot.optionSku
+                        );
+                        return focusPhoto ? (
+                          <div className="w-12 h-12 rounded-lg bg-white border border-[#D8E0EA] p-1 flex items-center justify-center shrink-0">
+                            <img
+                              src={focusPhoto}
+                              alt={focusedHotspot.optionName}
+                              className="max-h-full max-w-full object-contain"
+                            />
+                          </div>
+                        ) : null;
+                      })()}
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-semibold text-[#136EB4]">
+                          Selected Detail · {focusedHotspot.view.toUpperCase()} View
+                        </p>
+                        <p className="text-sm font-semibold mt-0.5 truncate">{focusedHotspot.optionName}</p>
+                        <p className="text-xs text-[#10112A]/75 mt-0.5">{focusedHotspot.detail}</p>
+                      </div>
+                    </div>
+                  )}
+
+                  {hotspots.length === 0 ? (
+                    <p className="text-sm text-[#10112A]/75 p-4 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA]">
+                      This model ships ready-configured with standard factory inclusions. Continue to Review &amp; Quote for custom AV requests.
+                    </p>
+                  ) : (
+                    <div className="space-y-2 max-h-[370px] overflow-y-auto pr-1">
+                      {hotspots.map((hs) => {
+                        const active = hs.included || selectedAccIds.includes(hs.id);
+                        const accPhoto = getAccessoryPhotoUrl(hs.optionName, hs.optionSku);
+                        return (
+                          <button
+                            key={hs.id}
+                            type="button"
+                            onClick={() => toggleHotspot(hs)}
+                            className={`w-full flex items-center justify-between gap-3 p-3 rounded-xl text-left transition-all cursor-pointer ${
+                              active
+                                ? 'bg-[#EEF5FC] ring-2 ring-[#136EB4]'
+                                : 'bg-[#F8F9FA] border border-[#D8E0EA] hover:border-[#2490E3]'
+                            }`}
+                          >
+                            <div className="flex items-center gap-3 min-w-0">
+                              <span
+                                className={`w-5 h-5 rounded flex items-center justify-center shrink-0 ${
+                                  active
+                                    ? 'bg-[#136EB4] text-white'
+                                    : 'border border-[#10112A]/30 bg-white'
+                                }`}
+                              >
+                                {active && <Check className="w-3.5 h-3.5" />}
+                              </span>
+                              {accPhoto && (
+                                <div className="w-10 h-10 rounded-lg bg-white border border-[#D8E0EA]/80 p-1 flex items-center justify-center shrink-0">
+                                  <img
+                                    src={accPhoto}
+                                    alt={hs.shortLabel}
+                                    className="max-h-full max-w-full object-contain"
+                                  />
+                                </div>
+                              )}
+                              <div className="min-w-0">
+                                <p className="text-sm font-medium text-[#10112A] leading-snug">
+                                  {hs.shortLabel}
+                                </p>
+                                <p className="text-[11px] text-[#10112A]/55 capitalize">
+                                  {hs.view} view
+                                </p>
+                              </div>
+                            </div>
+                            <span className="text-xs font-semibold text-[#136EB4] tabular-nums shrink-0">
+                              {hs.included
+                                ? 'Included'
+                                : `+${formatMoney(convertPrice(hs.priceCad, currency), currency)}`}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {/* Concise Packaging Note */}
+                  <div className="p-3.5 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] flex items-start gap-2.5 text-xs text-[#10112A]/75">
+                    <Package className="w-4 h-4 text-[#136EB4] shrink-0 mt-0.5" />
+                    <p>
+                      <strong className="text-[#10112A]">Packaging:</strong>{' '}
                       {hasRoadCase
-                        ? 'Road Case selected — protective shipping crate is automatically waived.'
+                        ? 'Road Case selected — shipping crate automatically waived.'
                         : requiresCrate
-                          ? `Custom wooden shipping crate (+${formatMoney(convertPrice(crateFeeCad, currency), currency)}) is required for this model unless a Road Case is selected.`
-                          : 'Ships fully assembled in Podium Pros commercial protective packaging.'}
+                          ? `Custom wooden shipping crate (+${formatMoney(convertPrice(crateFeeCad, currency), currency)}) is required unless a Road Case is selected.`
+                          : 'Ships fully assembled in commercial protective packaging.'}
                     </p>
                   </div>
                 </div>
-              </div>
-            )}
+              )}
 
-            {/* ================= STEP 5: REVIEW, PRINTABLE PROPOSAL & QUOTE ================= */}
-            {step === 4 && (
-              <div className="space-y-5">
-                {confirmedQuoteId ? (
-                  <div className="bg-[#F8F9FA] rounded-2xl p-6 border border-[#D8E0EA] space-y-4">
-                    <div className="flex items-center gap-3">
-                      <CheckCircle2 className="w-9 h-9 text-[#136EB4] shrink-0" />
-                      <div>
-                        <p className="text-xs font-semibold text-[#136EB4]">Proposal Draft Ready</p>
-                        <h2 className="text-xl font-bold text-[#10112A]">
-                          Quote #{confirmedQuoteId}
-                        </h2>
-                      </div>
-                    </div>
-                    <p className="text-sm text-[#10112A]/80 leading-relaxed">
-                      Confirmation sent to <strong>{contactEmail || 'your email'}</strong> and our
-                      Barrie, Ontario sales &amp; mockup team. Production never begins until you
-                      approve our formal visual proof.
-                    </p>
-                    <div className="p-4 rounded-xl bg-[#EEF2F6] text-xs space-y-1.5">
-                      <p>
-                        <strong>Model:</strong> {product.name} ({product.sku})
-                      </p>
-                      <p>
-                        <strong>Finish:</strong> {finishSummaryLabel}
-                      </p>
-                      <p>
-                        <strong>Branding:</strong>{' '}
-                        {brandingActive ? `${brandingObj.label} (${logoFileName})` : 'None selected'}
-                      </p>
-                      <p>
-                        <strong>Accessories:</strong>{' '}
-                        {selectedHotspots.length > 0
-                          ? selectedHotspots.map((h) => h.shortLabel).join(', ')
-                          : 'Standard factory configuration'}
-                      </p>
-                      <p className="text-sm font-bold text-[#136EB4] pt-1 tabular-nums">
-                        Estimated Total: {formatMoney(convertPrice(estimatedCad, currency), currency)}
-                      </p>
-                    </div>
-                    <div className="flex flex-wrap gap-2.5 pt-1">
-                      <button
-                        type="button"
-                        onClick={() => window.print()}
-                        className="pp-btn-outline text-xs px-4 py-2.5 cursor-pointer"
-                      >
-                        <Printer className="w-4 h-4" />
-                        Print / Save PDF
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const url = getCanvasPngRef.current();
-                          if (!url) return;
-                          const a = document.createElement('a');
-                          a.href = url;
-                          a.download = `podium-pros-${confirmedQuoteId.toLowerCase()}.png`;
-                          a.click();
-                        }}
-                        className="pp-btn-outline text-xs px-4 py-2.5 cursor-pointer"
-                      >
-                        <Download className="w-4 h-4" />
-                        Download Mockup
-                      </button>
-                      <Link href="/login/" className="pp-btn-primary text-xs px-4 py-2.5">
-                        View Saved Quotes
-                      </Link>
-                    </div>
-                  </div>
-                ) : (
-                  <>
-                    <div>
-                      <h2 className="text-pp-30 font-semibold text-[#10112A]">
-                        5. Review &amp; Proposal Quote
-                      </h2>
-                      <p className="mt-1 text-sm text-[#10112A]/75">
-                        Generate a printable/emailable proposal draft for Heather’s mockup workflow,
-                        or add directly to cart.
-                      </p>
-                    </div>
-
-                    {/* Itemized Proposal Summary */}
-                    <div className="bg-[#F8F9FA] rounded-xl p-4 border border-[#D8E0EA] text-sm space-y-2">
-                      <div className="flex justify-between gap-2">
-                        <span className="font-semibold">
-                          {product.name}{' '}
-                          <span className="font-mono text-xs text-[#10112A]/55">({product.sku})</span>
-                        </span>
-                        <span className="font-semibold tabular-nums">
-                          {formatMoney(convertPrice(baseCad, currency), currency)}
-                        </span>
-                      </div>
-                      <div className="flex justify-between gap-2 text-xs text-[#10112A]/75">
-                        <span>{finishSummaryLabel}</span>
-                        <span className="tabular-nums">
-                          {extrusion.deltaCad + activeFrontPanel.deltaCad === 0
-                            ? 'Included'
-                            : `+${formatMoney(
-                                convertPrice(extrusion.deltaCad + activeFrontPanel.deltaCad, currency),
-                                currency
-                              )}`}
-                        </span>
-                      </div>
-                      {brandingActive && (
-                        <div className="flex justify-between gap-2 text-xs text-[#10112A]/75">
-                          <span>
-                            {brandingObj.label} ({logoFileName})
-                          </span>
-                          <span className="tabular-nums">
-                            {brandingCad === 0
-                              ? 'Included'
-                              : `+${formatMoney(convertPrice(brandingCad, currency), currency)}`}
-                          </span>
+              {/* ================= STEP 5: REVIEW & QUOTE ================= */}
+              {step === 4 && (
+                <div className="space-y-5">
+                  {confirmedQuoteId ? (
+                    <div className="bg-[#F8F9FA] rounded-2xl p-6 border border-[#D8E0EA] space-y-4">
+                      <div className="flex items-center gap-3">
+                        <CheckCircle2 className="w-9 h-9 text-[#136EB4] shrink-0" />
+                        <div>
+                          <p className="text-xs font-semibold text-[#136EB4]">Proposal Draft Ready</p>
+                          <h2 className="text-xl font-bold text-[#10112A]">
+                            Quote #{confirmedQuoteId}
+                          </h2>
                         </div>
-                      )}
-                      {selectedHotspots.map((h) => (
-                        <div key={h.id} className="flex justify-between gap-2 text-xs text-[#10112A]/75">
-                          <span>{h.shortLabel}</span>
-                          <span className="tabular-nums">
-                            {h.included
-                              ? 'Included'
-                              : `+${formatMoney(convertPrice(h.priceCad, currency), currency)}`}
-                          </span>
-                        </div>
-                      ))}
-                      {requiresCrate && (
-                        <div className="flex justify-between gap-2 text-xs text-[#10112A]/75">
-                          <span>Required Protective Shipping Crate</span>
-                          <span className="tabular-nums">
-                            +{formatMoney(convertPrice(crateFeeCad, currency), currency)}
-                          </span>
-                        </div>
-                      )}
-                      <div className="pt-2 border-t border-[#D8E0EA] flex justify-between font-bold text-base text-[#136EB4]">
-                        <span>Estimated Total ({currency})</span>
-                        <span className="tabular-nums">
-                          {formatMoney(convertPrice(estimatedCad, currency), currency)}
-                        </span>
                       </div>
-                    </div>
-
-                    <form onSubmit={handleSubmitQuote} className="space-y-3">
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <input
-                          type="text"
-                          required
-                          value={contactName}
-                          onChange={(e) => setContactName(e.target.value)}
-                          placeholder="Full Name *"
-                          className="h-11 px-4 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] text-sm focus:border-[#2490E3] focus:outline-none"
-                        />
-                        <input
-                          type="email"
-                          required
-                          value={contactEmail}
-                          onChange={(e) => setContactEmail(e.target.value)}
-                          placeholder="Work Email *"
-                          className="h-11 px-4 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] text-sm focus:border-[#2490E3] focus:outline-none"
-                        />
+                      <p className="text-sm text-[#10112A]/80 leading-relaxed">
+                        Confirmation sent to <strong>{contactEmail || 'your email'}</strong> and our
+                        Barrie, Ontario team. Production never begins until you approve our formal visual proof.
+                      </p>
+                      <div className="p-4 rounded-xl bg-white border border-[#D8E0EA] text-xs space-y-1.5">
+                        <p>
+                          <strong>Model:</strong> {product.name} ({product.sku})
+                        </p>
+                        <p>
+                          <strong>Finish:</strong> {finishSummaryLabel}
+                        </p>
+                        <p>
+                          <strong>Branding:</strong>{' '}
+                          {brandingActive ? `${brandingObj.label} (${logoFileName})` : 'None selected'}
+                        </p>
+                        <p>
+                          <strong>Accessories:</strong>{' '}
+                          {selectedHotspots.length > 0
+                            ? selectedHotspots.map((h) => h.shortLabel).join(', ')
+                            : 'Standard factory configuration'}
+                        </p>
+                        <p className="text-sm font-bold text-[#136EB4] pt-1 tabular-nums">
+                          Estimated Total: {formatMoney(convertPrice(estimatedCad, currency), currency)}
+                        </p>
                       </div>
-                      <input
-                        type="text"
-                        value={orgName}
-                        onChange={(e) => setOrgName(e.target.value)}
-                        placeholder="Organization / Venue Name"
-                        className="w-full h-11 px-4 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] text-sm focus:border-[#2490E3] focus:outline-none"
-                      />
-                      <textarea
-                        rows={2}
-                        value={projectNotes}
-                        onChange={(e) => setProjectNotes(e.target.value)}
-                        placeholder="Delivery postal/ZIP code, target event date, or special AV notes..."
-                        className="w-full p-3.5 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] text-sm focus:border-[#2490E3] focus:outline-none"
-                      />
-
-                      <div className="flex flex-col sm:flex-row gap-3 pt-1">
-                        <button type="submit" className="pp-btn-primary flex-1 cursor-pointer">
-                          Request Formal Quote &amp; Proof
+                      <div className="flex flex-wrap gap-2.5 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => window.print()}
+                          className="pp-btn-outline text-xs px-4 py-2.5 cursor-pointer"
+                        >
+                          <Printer className="w-4 h-4" />
+                          Print / Save PDF
                         </button>
                         <button
                           type="button"
-                          onClick={handleDirectPurchaseCart}
-                          className="pp-btn-outline cursor-pointer"
+                          onClick={() => handleDownloadMockup(`podium-pros-${confirmedQuoteId.toLowerCase()}.png`)}
+                          className="pp-btn-outline text-xs px-4 py-2.5 cursor-pointer"
                         >
-                          Add to Cart
+                          <Download className="w-4 h-4" />
+                          Download Mockup
+                        </button>
+                        <Link href="/login/" className="pp-btn-primary text-xs px-4 py-2.5">
+                          View Saved Quotes
+                        </Link>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <p className="text-xs font-semibold uppercase tracking-wider text-[#136EB4]">
+                            Step 5 of 5
+                          </p>
+                          <h2 className="text-pp-30 font-semibold text-[#10112A] mt-0.5">
+                            Review &amp; Request Quote
+                          </h2>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleDownloadMockup()}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D8E0EA] bg-[#F8F9FA] text-xs font-semibold text-[#10112A] hover:border-[#2490E3] hover:text-[#136EB4] cursor-pointer shrink-0"
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          Download Mockup
                         </button>
                       </div>
-                    </form>
-                  </>
+
+                      {/* Itemized Proposal Summary */}
+                      <div className="bg-[#F8F9FA] rounded-xl p-4 border border-[#D8E0EA] text-sm space-y-2">
+                        <div className="flex justify-between gap-2">
+                          <span className="font-semibold text-[#10112A]">
+                            {product.name}{' '}
+                            <span className="font-mono text-xs text-[#10112A]/50">({product.sku})</span>
+                          </span>
+                          <span className="font-semibold tabular-nums">
+                            {formatMoney(convertPrice(baseCad, currency), currency)}
+                          </span>
+                        </div>
+                        <div className="flex justify-between gap-2 text-xs text-[#10112A]/75">
+                          <span>{finishSummaryLabel}</span>
+                          <span className="tabular-nums">
+                            {extrusion.deltaCad + activeFrontPanel.deltaCad === 0
+                              ? 'Included'
+                              : `+${formatMoney(
+                                  convertPrice(extrusion.deltaCad + activeFrontPanel.deltaCad, currency),
+                                  currency
+                                )}`}
+                          </span>
+                        </div>
+                        {brandingActive && (
+                          <div className="flex justify-between gap-2 text-xs text-[#10112A]/75">
+                            <span>
+                              {brandingObj.label} ({logoFileName})
+                            </span>
+                            <span className="tabular-nums">
+                              {brandingCad === 0
+                                ? 'Included'
+                                : `+${formatMoney(convertPrice(brandingCad, currency), currency)}`}
+                            </span>
+                          </div>
+                        )}
+                        {selectedHotspots.map((h) => (
+                          <div key={h.id} className="flex justify-between gap-2 text-xs text-[#10112A]/75">
+                            <span>{h.shortLabel}</span>
+                            <span className="tabular-nums">
+                              {h.included
+                                ? 'Included'
+                                : `+${formatMoney(convertPrice(h.priceCad, currency), currency)}`}
+                            </span>
+                          </div>
+                        ))}
+                        {requiresCrate && (
+                          <div className="flex justify-between gap-2 text-xs text-[#10112A]/75">
+                            <span>Required Protective Shipping Crate</span>
+                            <span className="tabular-nums">
+                              +{formatMoney(convertPrice(crateFeeCad, currency), currency)}
+                            </span>
+                          </div>
+                        )}
+                        <div className="pt-2 border-t border-[#D8E0EA] flex justify-between font-bold text-base text-[#136EB4]">
+                          <span>Estimated Total ({currency})</span>
+                          <span className="tabular-nums">
+                            {formatMoney(convertPrice(estimatedCad, currency), currency)}
+                          </span>
+                        </div>
+                      </div>
+
+                      <form onSubmit={handleSubmitQuote} className="space-y-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <input
+                            type="text"
+                            required
+                            value={contactName}
+                            onChange={(e) => setContactName(e.target.value)}
+                            placeholder="Full Name *"
+                            className="h-11 px-4 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] text-sm focus:border-[#2490E3] focus:outline-none"
+                          />
+                          <input
+                            type="email"
+                            required
+                            value={contactEmail}
+                            onChange={(e) => setContactEmail(e.target.value)}
+                            placeholder="Work Email *"
+                            className="h-11 px-4 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] text-sm focus:border-[#2490E3] focus:outline-none"
+                          />
+                        </div>
+                        <input
+                          type="text"
+                          value={orgName}
+                          onChange={(e) => setOrgName(e.target.value)}
+                          placeholder="Organization / Venue Name"
+                          className="w-full h-11 px-4 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] text-sm focus:border-[#2490E3] focus:outline-none"
+                        />
+                        <textarea
+                          rows={2}
+                          value={projectNotes}
+                          onChange={(e) => setProjectNotes(e.target.value)}
+                          placeholder="Delivery postal/ZIP code, target event date, or special notes..."
+                          className="w-full p-3.5 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] text-sm focus:border-[#2490E3] focus:outline-none"
+                        />
+
+                        <div className="flex flex-col sm:flex-row gap-3 pt-1">
+                          <button type="submit" className="pp-btn-primary flex-1 cursor-pointer">
+                            Request Formal Quote &amp; Proof
+                          </button>
+                          <button
+                            type="button"
+                            onClick={handleDirectPurchaseCart}
+                            className="pp-btn-outline cursor-pointer"
+                          >
+                            Add to Cart
+                          </button>
+                        </div>
+                      </form>
+
+                      {/* Required Mockup Approval & Visualiser Disclosure */}
+                      <div className="p-3.5 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] text-xs text-[#10112A]/75 leading-relaxed space-y-1">
+                        <p className="font-semibold text-[#10112A] flex items-center gap-1.5">
+                          <ShieldCheck className="w-4 h-4 text-[#136EB4] shrink-0" />
+                          Production never starts without your written mockup approval.
+                        </p>
+                        <p>
+                          <strong>Visualiser Disclosure:</strong> 3D previews show approximate finishes,
+                          logo placement, and accessories. Our Barrie, Ontario design team prepares an
+                          exact formal proof for your sign-off before fabrication begins.
+                        </p>
+                      </div>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Unified Sticky Bottom Action Bar (Live Total + Unobstructed Back / Continue CTA) */}
+            <div className="sticky bottom-0 z-10 bg-white/95 border-t border-[#D8E0EA] px-5 sm:px-8 py-4 rounded-b-[inherit] flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-[11px] font-medium text-[#10112A]/60 leading-none">
+                  Estimated Total ({currency})
+                </p>
+                <p className="text-xl sm:text-2xl font-bold text-[#136EB4] tabular-nums leading-tight mt-0.5">
+                  {formatMoney(convertPrice(estimatedCad, currency), currency)}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2.5 ml-auto">
+                {step > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setStep((s) => Math.max(0, s - 1))}
+                    className="inline-flex items-center gap-1 px-4 py-2.5 rounded-full border border-[#D8E0EA] text-sm font-semibold text-[#10112A] hover:border-[#2490E3] hover:text-[#136EB4] transition-colors cursor-pointer"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                    Back
+                  </button>
+                )}
+
+                {step < STEPS.length - 1 && (
+                  <button
+                    type="button"
+                    onClick={() => setStep((s) => Math.min(STEPS.length - 1, s + 1))}
+                    className="pp-btn-primary text-sm cursor-pointer"
+                  >
+                    Continue to {STEPS[step + 1].short}
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
                 )}
               </div>
-            )}
-
-            {/* Step Prev / Next Bar */}
-            <div className="mt-8 pt-5 border-t border-[#D8E0EA] flex items-center justify-between gap-4">
-              <button
-                type="button"
-                disabled={step === 0}
-                onClick={() => setStep((s) => Math.max(0, s - 1))}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold text-[#10112A] hover:text-[#136EB4] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
-              >
-                <ChevronLeft className="w-4 h-4" />
-                Previous
-              </button>
-
-              {step < STEPS.length - 1 && (
-                <button
-                  type="button"
-                  onClick={() => setStep((s) => Math.min(STEPS.length - 1, s + 1))}
-                  className="pp-btn-primary text-sm cursor-pointer"
-                >
-                  Next: {STEPS[step + 1].replace(/^\d+\.\s*/, '')}
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              )}
             </div>
           </div>
         </div>

@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { Box, Camera, Check, ChevronLeft, ChevronRight, Download, Image as ImageIcon, Plus, RotateCcw } from 'lucide-react';
+import { Box, Camera, Check, ChevronLeft, ChevronRight, Image as ImageIcon, Plus, RotateCcw } from 'lucide-react';
 import type { ProductRealPhoto } from '../lib/productPhotos';
 import {
   buildPodium3D,
@@ -62,6 +62,8 @@ interface PodiumVisualiser3DProps {
   extrusion: ExtrusionOption;
   brandingStyle: BrandingStyleId;
   logoDataUrl: string | null;
+  logoScale?: number;
+  logoOffsetY?: number;
   hotspots: VisualHotspot[];
   selectedAccessoryIds: string[];
   showHotspots: boolean;
@@ -180,6 +182,8 @@ export const PodiumVisualiser3D: React.FC<PodiumVisualiser3DProps> = ({
   extrusion,
   brandingStyle,
   logoDataUrl,
+  logoScale = 1,
+  logoOffsetY = 0,
   hotspots,
   selectedAccessoryIds,
   showHotspots,
@@ -224,6 +228,8 @@ export const PodiumVisualiser3D: React.FC<PodiumVisualiser3DProps> = ({
     extrusion.id,
     brandingStyle,
     logoDataUrl,
+    logoScale,
+    logoOffsetY,
     accessoryKey,
   ]);
 
@@ -545,6 +551,8 @@ export const PodiumVisualiser3D: React.FC<PodiumVisualiser3DProps> = ({
         extrusionId: extrusion.id,
         brandingStyle,
         logoDataUrl,
+        logoScale,
+        logoOffsetY,
         accessories: activeAcc,
         maxAnisotropy: rt.renderer.capabilities.getMaxAnisotropy(),
         onAsyncTextureReady: () => rt.requestRender(),
@@ -569,6 +577,8 @@ export const PodiumVisualiser3D: React.FC<PodiumVisualiser3DProps> = ({
     extrusion.id,
     brandingStyle,
     logoDataUrl,
+    logoScale,
+    logoOffsetY,
     hotspots,
     selectedAccessoryIds,
   ]);
@@ -599,256 +609,201 @@ export const PodiumVisualiser3D: React.FC<PodiumVisualiser3DProps> = ({
     rt.requestRender();
   };
 
-  const handleDownloadPng = () => {
-    const rt = runtimeRef.current;
-    if (!rt) return;
-    rt.renderer.render(rt.scene, rt.camera);
-    const dataUrl = rt.renderer.domElement.toDataURL('image/png');
-    const a = document.createElement('a');
-    a.href = dataUrl;
-    a.download = `podium-pros-${sku.toLowerCase()}-${view}.png`;
-    a.click();
-  };
-
   return (
-    <div className="flex flex-col gap-3">
-      {/* Main 3D & Studio Photo Visualiser Stage */}
-      <div className="relative bg-[#F3F6FA] pp-radius border border-[#D8E0EA] overflow-hidden shadow-sm">
-        {/* Top Minimal Header Strip (Solid/RGBA, NO backdrop-blur over WebGL) */}
-        <div className="relative z-20 flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-white/95 border-b border-[#D8E0EA]/80">
-          <div className="min-w-0">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#136EB4] block">
-              {sku} · {stageMode === '3d' ? 'Interactive 3D Visualiser' : 'Studio Product Photo'}
-            </span>
-            <span className="text-xs font-semibold text-[#10112A] truncate block">
-              {frontPanel.label} · {extrusion.label}
-            </span>
+    <div className="relative bg-[#F3F6FA] pp-radius border border-[#D8E0EA] overflow-hidden shadow-sm">
+      {/* Clean Top Bar: Current Finish + 3D / Photos Toggle + Reset */}
+      <div className="relative z-20 flex items-center justify-between gap-3 px-4 py-3 bg-white border-b border-[#D8E0EA]/80">
+        <div className="min-w-0">
+          <p className="text-xs font-semibold text-[#10112A] truncate">
+            {frontPanel.label}
+          </p>
+          <p className="text-[11px] text-[#10112A]/60 truncate">
+            {extrusion.label}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          <div className="inline-flex rounded-lg border border-[#D8E0EA] bg-[#EEF2F6] p-0.5">
+            <button
+              type="button"
+              onClick={() => setStageMode('3d')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                stageMode === '3d'
+                  ? 'bg-[#10112A] text-white'
+                  : 'text-[#10112A]/75 hover:text-[#10112A]'
+              }`}
+            >
+              <Box className="w-3.5 h-3.5" />
+              3D
+            </button>
+            <button
+              type="button"
+              onClick={() => setStageMode('photo')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                stageMode === 'photo'
+                  ? 'bg-[#10112A] text-white'
+                  : 'text-[#10112A]/75 hover:text-[#10112A]'
+              }`}
+            >
+              <ImageIcon className="w-3.5 h-3.5" />
+              Photos ({galleryPhotos.length})
+            </button>
           </div>
 
-          <div className="flex items-center gap-1.5">
-            {/* 3D / Studio Photo Mode Toggle */}
-            <div className="inline-flex rounded-lg border border-[#D8E0EA] bg-[#EEF2F6] p-0.5">
+          {stageMode === '3d' && (
+            <button
+              type="button"
+              onClick={handleResetOrbit}
+              title="Reset camera angle"
+              aria-label="Reset camera angle"
+              className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white border border-[#D8E0EA] text-[#10112A]/75 hover:border-[#2490E3] hover:text-[#136EB4] transition-colors cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Viewport Container (Isolated WebGL Mount) */}
+      <div className="relative h-[470px] sm:h-[540px] w-full bg-[#F3F6FA] select-none">
+        {/* Dedicated Empty Ref Container for WebGLRenderer */}
+        <div
+          ref={mountRef}
+          className={`absolute inset-0 w-full h-full cursor-grab active:cursor-grabbing ${
+            stageMode === 'photo' ? 'invisible pointer-events-none' : ''
+          }`}
+        />
+
+        {/* Authentic Real Studio & Venue Photo Gallery Viewer */}
+        {stageMode === 'photo' && currentPhoto && (
+          <div className="absolute inset-0 z-10 bg-[#FDFDFE] flex flex-col items-center justify-center p-6 sm:p-8">
+            <div className="relative w-full h-full flex items-center justify-center">
+              <img
+                src={currentPhoto.url}
+                alt={currentPhoto.caption}
+                className={
+                  currentPhoto.kind === 'venue'
+                    ? 'max-h-full max-w-full rounded-xl object-contain shadow-sm'
+                    : 'max-h-full max-w-full object-contain mix-blend-multiply'
+                }
+              />
+
+              {galleryPhotos.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Previous real photo"
+                    onClick={() =>
+                      setActivePhotoIdx((i) => (i - 1 + galleryPhotos.length) % galleryPhotos.length)
+                    }
+                    className="absolute left-0 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 border border-[#D8E0EA] text-[#10112A] hover:border-[#136EB4] hover:text-[#136EB4] shadow-sm flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <ChevronLeft className="w-5 h-5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next real photo"
+                    onClick={() => setActivePhotoIdx((i) => (i + 1) % galleryPhotos.length)}
+                    className="absolute right-0 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 border border-[#D8E0EA] text-[#10112A] hover:border-[#136EB4] hover:text-[#136EB4] shadow-sm flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+                </>
+              )}
+            </div>
+
+            <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
+              <span className="px-3 py-1 rounded-md bg-white/95 border border-[#D8E0EA] text-xs font-semibold text-[#10112A] shadow-sm truncate">
+                {currentPhoto.caption} ({safePhotoIdx + 1}/{galleryPhotos.length})
+              </span>
               <button
                 type="button"
                 onClick={() => setStageMode('3d')}
-                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                  stageMode === '3d'
-                    ? 'bg-[#10112A] text-white'
-                    : 'text-[#10112A]/75 hover:text-[#10112A]'
-                }`}
+                className="pointer-events-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#10112A] text-white text-xs font-semibold hover:bg-[#136EB4] transition-colors shadow-sm cursor-pointer shrink-0"
               >
                 <Box className="w-3.5 h-3.5" />
-                3D Live
-              </button>
-              <button
-                type="button"
-                onClick={() => setStageMode('photo')}
-                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                  stageMode === 'photo'
-                    ? 'bg-[#10112A] text-white'
-                    : 'text-[#10112A]/75 hover:text-[#10112A]'
-                }`}
-              >
-                <ImageIcon className="w-3.5 h-3.5" />
-                Real Photos ({galleryPhotos.length})
+                Back to 3D
               </button>
             </div>
-
-            {stageMode === '3d' && (
-              <>
-                <button
-                  type="button"
-                  onClick={handleResetOrbit}
-                  title="Reset camera angle"
-                  className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white border border-[#D8E0EA] text-[#10112A] hover:border-[#2490E3] hover:text-[#136EB4] transition-colors cursor-pointer"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={handleDownloadPng}
-                  title="Download configured PNG mockup"
-                  className="inline-flex items-center gap-1.5 px-2.5 h-8 rounded-lg bg-white border border-[#D8E0EA] text-xs font-semibold text-[#10112A] hover:border-[#2490E3] hover:text-[#136EB4] transition-colors cursor-pointer"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Save PNG</span>
-                </button>
-              </>
-            )}
           </div>
-        </div>
+        )}
 
-        {/* Viewport Container (Isolated WebGL Mount) */}
-        <div className="relative h-[460px] sm:h-[520px] w-full bg-[#F3F6FA] select-none">
-          {/* Dedicated Empty Ref Container for WebGLRenderer */}
-          <div
-            ref={mountRef}
-            className={`absolute inset-0 w-full h-full cursor-grab active:cursor-grabbing ${
-              stageMode === 'photo' ? 'invisible pointer-events-none' : ''
-            }`}
-          />
+        {/* Drag-to-Orbit Hint */}
+        {stageMode === '3d' && (
+          <div className="absolute bottom-3 left-3 z-10 pointer-events-none px-2.5 py-1 rounded-md bg-white/90 border border-[#D8E0EA] text-[11px] font-medium text-[#10112A]/65">
+            Drag to rotate · Scroll to zoom
+          </div>
+        )}
 
-          {/* Authentic Real Studio & Venue Photo Gallery Viewer */}
-          {stageMode === 'photo' && currentPhoto && (
-            <div className="absolute inset-0 z-10 bg-[#FDFDFE] flex flex-col items-center justify-center p-6 sm:p-8">
-              <div className="relative w-full h-full flex items-center justify-center">
-                <img
-                  src={currentPhoto.url}
-                  alt={currentPhoto.caption}
-                  className={
-                    currentPhoto.kind === 'venue'
-                      ? 'max-h-full max-w-full rounded-xl object-contain shadow-sm'
-                      : 'max-h-full max-w-full object-contain mix-blend-multiply'
-                  }
-                />
-
-                {galleryPhotos.length > 1 && (
-                  <>
-                    <button
-                      type="button"
-                      aria-label="Previous real photo"
-                      onClick={() =>
-                        setActivePhotoIdx((i) => (i - 1 + galleryPhotos.length) % galleryPhotos.length)
-                      }
-                      className="absolute left-0 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 border border-[#D8E0EA] text-[#10112A] hover:border-[#136EB4] hover:text-[#136EB4] shadow-sm flex items-center justify-center transition-colors cursor-pointer"
-                    >
-                      <ChevronLeft className="w-5 h-5" />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label="Next real photo"
-                      onClick={() => setActivePhotoIdx((i) => (i + 1) % galleryPhotos.length)}
-                      className="absolute right-0 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 border border-[#D8E0EA] text-[#10112A] hover:border-[#136EB4] hover:text-[#136EB4] shadow-sm flex items-center justify-center transition-colors cursor-pointer"
-                    >
-                      <ChevronRight className="w-5 h-5" />
-                    </button>
-                  </>
-                )}
-              </div>
-
-              <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
-                <span className="px-3 py-1 rounded-md bg-white/95 border border-[#D8E0EA] text-xs font-semibold text-[#10112A] shadow-sm truncate">
-                  {currentPhoto.caption} ({safePhotoIdx + 1}/{galleryPhotos.length})
-                </span>
+        {/* 3D Projected Clickable Accessory Hotspots (Step 4) */}
+        {stageMode === '3d' && showHotspots && (
+          <div className="absolute inset-0 z-10 pointer-events-none">
+            {projectedPins.map(({ hotspot: hs, xPct, yPct }) => {
+              const isSelected = hs.included || selectedAccessoryIds.includes(hs.id);
+              return (
                 <button
+                  key={hs.id}
                   type="button"
-                  onClick={() => setStageMode('3d')}
-                  className="pointer-events-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#10112A] text-white text-xs font-semibold hover:bg-[#136EB4] transition-colors shadow-sm cursor-pointer shrink-0"
+                  onClick={() => onHotspotClick(hs)}
+                  style={{ left: `${xPct}%`, top: `${yPct}%` }}
+                  aria-label={`${hs.shortLabel} (${isSelected ? 'Selected' : 'Add'})`}
+                  className="group pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 focus:outline-none cursor-pointer"
                 >
-                  <Box className="w-3.5 h-3.5" />
-                  Back to 3D Live
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Drag-to-Orbit Hint (Bottom Left, Static, Clean) */}
-          {stageMode === '3d' && (
-            <div className="absolute bottom-3 left-3 z-10 pointer-events-none px-2.5 py-1 rounded-md bg-white/90 border border-[#D8E0EA] text-[11px] font-medium text-[#10112A]/70">
-              Drag to orbit 360° · Scroll to zoom
-            </div>
-          )}
-
-          {/* 3D Projected Clickable Accessory Hotspots (Step 4) */}
-          {stageMode === '3d' && showHotspots && (
-            <div className="absolute inset-0 z-10 pointer-events-none">
-              {projectedPins.map(({ hotspot: hs, xPct, yPct }) => {
-                const isSelected = hs.included || selectedAccessoryIds.includes(hs.id);
-                return (
-                  <button
-                    key={hs.id}
-                    type="button"
-                    onClick={() => onHotspotClick(hs)}
-                    style={{ left: `${xPct}%`, top: `${yPct}%` }}
-                    aria-label={`${hs.shortLabel} (${isSelected ? 'Selected' : 'Add'})`}
-                    className="group pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 focus:outline-none cursor-pointer"
+                  <span
+                    className={`flex items-center justify-center w-7 h-7 rounded-full border-2 border-white shadow-md transition-transform group-hover:scale-110 ${
+                      isSelected
+                        ? 'bg-[#136EB4] text-white'
+                        : 'bg-[#10112A] text-white hover:bg-[#2490E3]'
+                    }`}
                   >
-                    <span
-                      className={`flex items-center justify-center w-7 h-7 rounded-full border-2 border-white shadow-md transition-transform group-hover:scale-110 ${
-                        isSelected
-                          ? 'bg-[#136EB4] text-white'
-                          : 'bg-[#10112A] text-white hover:bg-[#2490E3]'
-                      }`}
-                    >
-                      {isSelected ? (
-                        <Check className="w-3.5 h-3.5" />
-                      ) : (
-                        <Plus className="w-3.5 h-3.5" />
-                      )}
-                    </span>
-                    <span className="pointer-events-none absolute left-1/2 -translate-x-1/2 -top-8 whitespace-nowrap rounded-md bg-[#10112A] text-white text-[11px] font-semibold px-2.5 py-1 opacity-0 group-hover:opacity-100 transition-opacity shadow-lg">
-                      {hs.shortLabel}
-                      {hs.included ? ' (Included)' : ` (+$${hs.priceCad})`}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </div>
+                    {isSelected ? (
+                      <Check className="w-3.5 h-3.5" />
+                    ) : (
+                      <Plus className="w-3.5 h-3.5" />
+                    )}
+                  </span>
+                  <span className="pointer-events-none absolute left-1/2 -translate-x-1/2 -top-8 whitespace-nowrap rounded-md bg-[#10112A] text-white text-[11px] font-semibold px-2.5 py-1 opacity-0 group-hover:opacity-100 transition-opacity shadow-lg">
+                    {hs.shortLabel}
+                    {hs.included ? ' (Included)' : ` (+$${hs.priceCad})`}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
 
-        {/* 3 Bottom View Buttons: Front, Top, Back (Client Commitment) */}
+      {/* Bottom Bar: Front / Top / Back Views in 3D mode, or Photo Thumbnails in Photos mode */}
+      {stageMode === '3d' ? (
         <div className="flex items-center justify-center gap-2 px-4 py-3 bg-white border-t border-[#D8E0EA]">
           {(['front', 'top', 'back'] as const).map((v) => (
             <button
               key={v}
               type="button"
-              onClick={() => {
-                setStageMode('3d');
-                onViewChange(v);
-              }}
-              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold capitalize transition-all cursor-pointer ${
-                view === v && stageMode === '3d'
+              onClick={() => onViewChange(v)}
+              className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold capitalize transition-all cursor-pointer ${
+                view === v
                   ? 'bg-[#10112A] text-[#F8F9FA] shadow-sm'
                   : 'bg-[#EEF2F6] text-[#10112A] hover:bg-[#D8E0EA]/70'
               }`}
             >
               <Camera className="w-3.5 h-3.5" />
-              {v} View
+              {v}
             </button>
           ))}
         </div>
-
-        {/* Always-Visible Real Product Photography Strip (Click Any Photo for Full Studio View) */}
+      ) : (
         <div className="px-4 py-3 bg-[#F8F9FA] border-t border-[#D8E0EA]">
-          <div className="flex items-center justify-between gap-2 mb-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#10112A]/75 flex items-center gap-1.5">
-              <ImageIcon className="w-3.5 h-3.5 text-[#136EB4]" />
-              Real Product Photography ({galleryPhotos.length})
-            </span>
-            <span className="text-[11px] text-[#10112A]/60">
-              {stageMode === 'photo' ? 'Viewing real studio photo' : 'Click any photo to inspect'}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2.5 overflow-x-auto pb-0.5">
-            {/* Quick 3D Live Thumbnail Tile */}
-            <button
-              type="button"
-              onClick={() => setStageMode('3d')}
-              className={`shrink-0 w-16 h-16 rounded-lg border flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
-                stageMode === '3d'
-                  ? 'bg-[#10112A] text-white border-[#10112A] ring-2 ring-[#136EB4]/40'
-                  : 'bg-white text-[#10112A] border-[#D8E0EA] hover:border-[#2490E3]'
-              }`}
-              title="Switch to Interactive 3D Visualiser"
-            >
-              <Box className="w-4 h-4" />
-              <span className="text-[10px] font-bold leading-none">3D Live</span>
-            </button>
-
+          <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
             {galleryPhotos.map((photo, idx) => {
-              const isSelected = stageMode === 'photo' && safePhotoIdx === idx;
+              const isSelected = safePhotoIdx === idx;
               return (
                 <button
                   key={`${photo.url}-${idx}`}
                   type="button"
-                  onClick={() => {
-                    setActivePhotoIdx(idx);
-                    setStageMode('photo');
-                  }}
+                  onClick={() => setActivePhotoIdx(idx)}
                   title={photo.caption}
-                  className={`relative shrink-0 w-16 h-16 rounded-lg bg-white border overflow-hidden p-1 transition-all cursor-pointer ${
+                  className={`relative shrink-0 w-14 h-14 rounded-lg bg-white border overflow-hidden p-1 transition-all cursor-pointer ${
                     isSelected
                       ? 'border-[#136EB4] ring-2 ring-[#136EB4]'
                       : 'border-[#D8E0EA] hover:border-[#2490E3]'
@@ -868,7 +823,7 @@ export const PodiumVisualiser3D: React.FC<PodiumVisualiser3DProps> = ({
             })}
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };
