@@ -28,6 +28,7 @@ export type ExtrusionId = 'black' | 'silver' | 'thermo-walnut' | 'thermo-mahogan
 
 export type BrandingStyleId =
   | 'dimensional'
+  | 'vinyl-direct'
   | 'vinyl-acrylic'
   | 'vinyl-magnetic'
   | 'vinyl-panel'
@@ -2634,13 +2635,16 @@ export function buildPodium3D(
               ? 0.036
               : style === 'vinyl-panel'
                 ? 0.025
-                : 0.018;
+                : style === 'vinyl-direct'
+                  ? 0.022
+                  : 0.018;
 
       const cancelLogo = buildLogoCanvasTexture(
         input.logoDataUrl,
         {
           removeWhiteBg:
             style === 'dimensional' ||
+            style === 'vinyl-direct' ||
             style === 'laser-engraved' ||
             style === 'vinyl-acrylic' ||
             hasBuiltInCsPlaque,

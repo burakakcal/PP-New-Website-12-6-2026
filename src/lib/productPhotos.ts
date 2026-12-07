@@ -144,6 +144,10 @@ export const BRANDING_STYLE_PHOTOS: Record<string, { url: string; alt: string }>
     url: '/images/catalog/cat-3c81366e1a45.jpg',
     alt: '3D Dimensional Raised Logo Signage on Lectern',
   },
+  'vinyl-direct': {
+    url: '/images/catalog/cat-4576a06e79e0.jpg',
+    alt: 'Direct Cut Vinyl Logo Applied to Lectern Front Panel',
+  },
   'vinyl-acrylic': {
     url: '/images/catalog/cat-b76a322037fd.jpg',
     alt: 'Clear Acrylic Plaque Mounted on Chrome Standoffs',
