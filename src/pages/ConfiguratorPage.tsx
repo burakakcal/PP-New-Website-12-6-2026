@@ -796,6 +796,7 @@ export const ConfiguratorPage: React.FC = () => {
               hotspots={hotspots}
               selectedAccessoryIds={selectedAccIds}
               showHotspots={step === 3}
+              activeStep={step}
               onHotspotClick={toggleHotspot}
               onRegisterExport={(getter) => {
                 getCanvasPngRef.current = getter;

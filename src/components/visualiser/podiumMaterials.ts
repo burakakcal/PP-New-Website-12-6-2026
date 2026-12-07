@@ -172,7 +172,7 @@ export function createPodiumMaterialLibrary(ctx: MaterialFactoryContext): Podium
     return t;
   };
 
-  const brushedPanelTex = createBrushedMetalTextures('#dfe6f0', 0.12, ctx.maxAnisotropy);
+  const brushedPanelTex = createBrushedMetalTextures('#ccd6e3', 0.18, ctx.maxAnisotropy);
   trackTex(brushedPanelTex.map);
   trackTex(brushedPanelTex.roughnessMap);
 
@@ -226,61 +226,62 @@ export function createPodiumMaterialLibrary(ctx: MaterialFactoryContext): Podium
 
   const brushedAluminumPanel = trackMat(
     new THREE.MeshPhysicalMaterial({
-      color: '#e4ebf4',
+      color: '#d4dde9',
       map: brushedPanelTex.map,
       roughnessMap: brushedPanelTex.roughnessMap,
-      roughness: 0.3,
-      metalness: 0.64,
-      clearcoat: 0.18,
-      clearcoatRoughness: 0.28,
-      envMapIntensity: 1.12,
+      roughness: 0.28,
+      metalness: 0.72,
+      clearcoat: 0.22,
+      clearcoatRoughness: 0.26,
+      envMapIntensity: 1.15,
     })
   );
 
   const matteBlackPanel = trackMat(
     new THREE.MeshStandardMaterial({
-      color: '#181b23',
-      roughness: 0.62,
-      metalness: 0.24,
-      envMapIntensity: 0.95,
+      color: '#14171f',
+      roughness: 0.65,
+      metalness: 0.2,
+      envMapIntensity: 0.9,
     })
   );
 
   const komotexBlackPanel = trackMat(
     new THREE.MeshStandardMaterial({
-      color: '#20232b',
+      color: '#181b22',
       map: komoBlackTex,
       bumpMap: komoBlackTex,
-      bumpScale: 0.008,
-      roughness: 0.86,
-      metalness: 0.08,
+      bumpScale: 0.01,
+      roughness: 0.88,
+      metalness: 0.06,
     })
   );
 
   const komotexGreyPanel = trackMat(
     new THREE.MeshStandardMaterial({
-      color: '#8e97a4',
+      color: '#9aa4b2',
       map: komoGreyTex,
       bumpMap: komoGreyTex,
-      bumpScale: 0.008,
+      bumpScale: 0.01,
       roughness: 0.84,
-      metalness: 0.08,
+      metalness: 0.06,
     })
   );
 
   const frostedAcrylic = trackMat(
     new THREE.MeshPhysicalMaterial({
-      color: '#f2f6fb',
-      transmission: ctx.isSoftwareGl ? 0 : 0.48,
+      color: '#d8e7f6',
+      transmission: ctx.isSoftwareGl ? 0 : 0.66,
       transparent: true,
-      opacity: ctx.isSoftwareGl ? 0.78 : 0.94,
-      roughness: 0.42,
+      opacity: ctx.isSoftwareGl ? 0.56 : 0.88,
+      roughness: 0.34,
       metalness: 0.02,
       ior: 1.49,
-      thickness: 0.16,
-      clearcoat: 0.26,
-      clearcoatRoughness: 0.32,
-      envMapIntensity: 1.1,
+      thickness: 0.14,
+      clearcoat: 0.3,
+      clearcoatRoughness: 0.28,
+      envMapIntensity: 1.12,
+      depthWrite: false,
     })
   );
 

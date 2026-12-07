@@ -65,6 +65,7 @@ interface PodiumVisualiser3DProps {
   hotspots: VisualHotspot[];
   selectedAccessoryIds: string[];
   showHotspots: boolean;
+  activeStep?: number;
   onHotspotClick: (hs: VisualHotspot) => void;
   onRegisterExport?: (fn: () => string | null) => void;
 }
@@ -182,6 +183,7 @@ export const PodiumVisualiser3D: React.FC<PodiumVisualiser3DProps> = ({
   hotspots,
   selectedAccessoryIds,
   showHotspots,
+  activeStep,
   onHotspotClick,
   onRegisterExport,
 }) => {
@@ -189,6 +191,7 @@ export const PodiumVisualiser3D: React.FC<PodiumVisualiser3DProps> = ({
   const [stageMode, setStageMode] = useState<'3d' | 'photo'>('3d');
   const [activePhotoIdx, setActivePhotoIdx] = useState(0);
   const [projectedPins, setProjectedPins] = useState<ProjectedPin[]>([]);
+  const hasMountedConfigEffectRef = useRef(false);
 
   const galleryPhotos: ProductRealPhoto[] =
     productPhotos && productPhotos.length > 0
@@ -201,6 +204,28 @@ export const PodiumVisualiser3D: React.FC<PodiumVisualiser3DProps> = ({
   useEffect(() => {
     setActivePhotoIdx(0);
   }, [sku]);
+
+  // Whenever the user advances/changes steps or modifies ANY configuration option,
+  // automatically return from static photo gallery back to the live 3D render!
+  const accessoryKey = selectedAccessoryIds.join('|');
+  useEffect(() => {
+    if (!hasMountedConfigEffectRef.current) {
+      hasMountedConfigEffectRef.current = true;
+      return;
+    }
+    setStageMode('3d');
+    runtimeRef.current?.requestRender();
+  }, [
+    activeStep,
+    sku,
+    frontPanel.id,
+    frontPanel.kind,
+    frontPanel.swatchColor,
+    extrusion.id,
+    brandingStyle,
+    logoDataUrl,
+    accessoryKey,
+  ]);
 
   // Persistent Three.js runtime refs (stable across React prop updates)
   const runtimeRef = useRef<{

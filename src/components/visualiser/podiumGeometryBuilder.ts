@@ -1328,13 +1328,16 @@ export function buildPodium3D(
     shroudMesh.receiveShadow = true;
     lecternRoot.add(shroudMesh);
 
-    // Customizable center front panel flush-mounted on the curved shroud face
+    // Customizable center front panel proud by 0.022 across the entire curved shroud arc (exact quadratic offset!)
+    const accPanelW = bodyW * 0.64;
+    const accRatio = accPanelW / shroudW;
+    const accEdgeFrac = 1 - accRatio * accRatio;
     const centerPanelGeo = createCurvedTaperedPanelGeometry(
-      bodyW * 0.64,
-      bodyW * 0.64,
-      shroudFrontZ - 0.025,
-      shroudBow * 0.72,
-      0.035,
+      accPanelW,
+      accPanelW,
+      shroudFrontZ - accEdgeFrac * shroudBow - 0.022,
+      accRatio * accRatio * shroudBow,
+      0.032,
       shroudBotY + 0.06,
       () => shroudTopY - 0.06
     );
@@ -1437,13 +1440,16 @@ export function buildPodium3D(
     lowerBarrel.receiveShadow = true;
     lecternRoot.add(lowerBarrel);
 
-    // Customizable flush curved front panel overlay on lower barrel
+    // Customizable curved Komotex front panel proud by 0.022 across the entire lower barrel arc!
+    const adjPanelW = bodyW * 0.88;
+    const adjRatio = adjPanelW / bodyW;
+    const adjEdgeFrac = 1 - adjRatio * adjRatio;
     const frontFaceGeo = createCurvedTaperedPanelGeometry(
-      bodyW * 0.86,
-      bodyW * 0.86,
-      frontZ - 0.012,
-      bow * 0.96,
-      0.025,
+      adjPanelW,
+      adjPanelW,
+      frontZ - adjEdgeFrac * bow - 0.022,
+      adjRatio * adjRatio * bow,
+      0.032,
       botY + 0.02,
       () => collarY - 0.01
     );
@@ -1524,7 +1530,7 @@ export function buildPodium3D(
     keypadGroup.position.set(upperW * 0.34, bodyH - 0.42, backZ);
     lecternRoot.add(keypadGroup);
 
-    brandZ = frontZ - bow - 0.025;
+    brandZ = frontZ - bow - 0.042;
     brandY = wheelY + bodyH * 0.45;
     brandMaxW = bodyW * 0.68;
     fullPanelW = bodyW * 0.84;
