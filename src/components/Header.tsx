@@ -85,21 +85,20 @@ export const Header: React.FC<HeaderProps> = ({ hasFullBleedHero }) => {
   const openTimerRef = useRef<number | null>(null);
   const closeTimerRef = useRef<number | null>(null);
   const restTimerRef = useRef<number | null>(null);
+  const photoTimerRef = useRef<number | null>(null);
 
   const clearMenuTimers = () => {
     if (openTimerRef.current) window.clearTimeout(openTimerRef.current);
     if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
     if (restTimerRef.current) window.clearTimeout(restTimerRef.current);
+    if (photoTimerRef.current) window.clearTimeout(photoTimerRef.current);
   };
 
-  // Keep last active mega menu rendered while closing so fade-out never flashes blank
-  useEffect(() => {
-    if (openMenu) setRenderedMenu(openMenu);
-  }, [openMenu]);
-
-  // Preload mega menu preview photos once so first hover swaps smoothly with zero blink
+  // Preload header logos + mega menu preview photos once so first hover has zero decode blink
   useEffect(() => {
     const urls = [
+      GLOBAL_CONTENT.brand.logoOnDark,
+      GLOBAL_CONTENT.brand.logoOnLight,
       ...NAVIGATION.products.map((p) => p.photo),
       ...NAVIGATION.industries.map((i) => i.photo),
       NAVIGATION.megaMenuDefaultPhoto,
@@ -154,33 +153,47 @@ export const Header: React.FC<HeaderProps> = ({ hasFullBleedHero }) => {
 
   const crossfadePhoto = (nextSrc: string) => {
     if (!nextSrc || nextSrc === megaPhoto) return;
+    if (photoTimerRef.current) window.clearTimeout(photoTimerRef.current);
     const pre = new Image();
     pre.onload = () => {
       setPhotoFading(true);
-      window.setTimeout(() => {
+      photoTimerRef.current = window.setTimeout(() => {
         setMegaPhoto(nextSrc);
         setPhotoFading(false);
       }, 90);
     };
-    pre.onerror = () => setMegaPhoto(nextSrc);
+    pre.onerror = () => {
+      setMegaPhoto(nextSrc);
+      setPhotoFading(false);
+    };
     pre.src = nextSrc;
   };
 
+  // Synchronously commit menu content + initial photo in the same render as opening
+  // so the first frame of the dropdown never flashes a previous menu or dims the photo.
+  const activateMegaMenu = (key: Exclude<MegaKey, null>) => {
+    if (photoTimerRef.current) window.clearTimeout(photoTimerRef.current);
+    setPhotoFading(false);
+    setRenderedMenu(key);
+    setOpenMenu(key);
+    if (key === 'products') {
+      setActiveProdCat(NAVIGATION.products[0].name);
+      setActiveLineName(null);
+      setMegaPhoto(NAVIGATION.products[0].photo);
+    } else if (key === 'industries') {
+      setMegaPhoto(NAVIGATION.industries[0].photo);
+    } else {
+      setMegaPhoto(NAVIGATION.megaMenuDefaultPhoto);
+    }
+  };
+
   const scheduleOpenMenu = (key: MegaKey) => {
+    if (!key) return;
     if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
     if (openTimerRef.current) window.clearTimeout(openTimerRef.current);
     const delay = openMenu && openMenu !== key ? 220 : 90;
     openTimerRef.current = window.setTimeout(() => {
-      setOpenMenu(key);
-      if (key === 'products') {
-        setActiveProdCat(NAVIGATION.products[0].name);
-        setActiveLineName(null);
-        crossfadePhoto(NAVIGATION.products[0].photo);
-      } else if (key === 'industries') {
-        crossfadePhoto(NAVIGATION.industries[0].photo);
-      } else {
-        crossfadePhoto(NAVIGATION.megaMenuDefaultPhoto);
-      }
+      activateMegaMenu(key);
     }, delay);
   };
 
@@ -203,19 +216,10 @@ export const Header: React.FC<HeaderProps> = ({ hasFullBleedHero }) => {
 
   const toggleMenuClick = (key: MegaKey) => {
     clearMenuTimers();
-    if (openMenu === key) {
+    if (!key || openMenu === key) {
       setOpenMenu(null);
     } else {
-      setOpenMenu(key);
-      if (key === 'products') {
-        setActiveProdCat(NAVIGATION.products[0].name);
-        setActiveLineName(null);
-        crossfadePhoto(NAVIGATION.products[0].photo);
-      } else if (key === 'industries') {
-        crossfadePhoto(NAVIGATION.industries[0].photo);
-      } else {
-        crossfadePhoto(NAVIGATION.megaMenuDefaultPhoto);
-      }
+      activateMegaMenu(key);
     }
   };
 
@@ -269,7 +273,7 @@ export const Header: React.FC<HeaderProps> = ({ hasFullBleedHero }) => {
       <div
         aria-hidden="true"
         onClick={closeAllMenus}
-        className={`hidden min-[1101px]:block fixed inset-0 z-40 bg-[#10112A]/20 transition-opacity duration-200 ease-out transform-gpu ${
+        className={`hidden min-[1101px]:block fixed inset-0 z-40 bg-[#10112A]/20 transition-opacity duration-[220ms] ease-out transform-gpu ${
           openMenu ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
       />
@@ -280,15 +284,13 @@ export const Header: React.FC<HeaderProps> = ({ hasFullBleedHero }) => {
           setHoveredHeader(false);
           scheduleCloseMenu();
         }}
-        className={`fixed top-0 left-0 right-0 z-50 transition-colors duration-200 ease-out transform-gpu [backface-visibility:hidden] ${
-          isSolid ? 'text-[#10112A]' : 'text-[#F8F9FA]'
-        }`}
+        className="fixed top-0 left-0 right-0 z-50"
         style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
       >
-        {/* GPU-composited transparent hero scrim layer (crossfades cleanly with solid bar, zero flicker over video) */}
+        {/* GPU-composited transparent hero scrim layer (exact same 220ms curve as solid bar) */}
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 -z-10 transition-opacity duration-300 ease-out transform-gpu ${
+          className={`pointer-events-none absolute inset-0 -z-20 transition-opacity duration-[220ms] ease-out transform-gpu will-change-[opacity] ${
             isSolid ? 'opacity-0' : 'opacity-100'
           }`}
           style={{
@@ -300,7 +302,7 @@ export const Header: React.FC<HeaderProps> = ({ hasFullBleedHero }) => {
         {/* GPU-composited solid header surface */}
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 -z-10 bg-[#EEF2F6] border-b border-[#D8E0EA]/80 transition-opacity duration-200 ease-out transform-gpu ${
+          className={`pointer-events-none absolute inset-0 -z-10 bg-[#EEF2F6] border-b border-[#D8E0EA]/80 transition-opacity duration-[220ms] ease-out transform-gpu will-change-[opacity] ${
             isSolid ? 'opacity-100' : 'opacity-0'
           }`}
         />
@@ -319,7 +321,9 @@ export const Header: React.FC<HeaderProps> = ({ hasFullBleedHero }) => {
               }}
               aria-label="Open menu"
               aria-expanded={drawerOpen}
-              className="min-[1101px]:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg hover:bg-black/5 transition-colors"
+              className={`min-[1101px]:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg hover:bg-black/5 transition-colors duration-[220ms] ease-out ${
+                isSolid ? 'text-[#10112A]' : 'text-[#F8F9FA]'
+              }`}
             >
               <Menu className="w-6 h-6" />
             </button>
@@ -333,7 +337,9 @@ export const Header: React.FC<HeaderProps> = ({ hasFullBleedHero }) => {
               <img
                 src={GLOBAL_CONTENT.brand.logoOnDark}
                 alt="Podium Pros"
-                className={`w-full max-h-[calc(var(--pp-header-h)-22px)] h-auto object-contain transition-opacity duration-200 ease-out ${
+                loading="eager"
+                decoding="sync"
+                className={`w-full max-h-[calc(var(--pp-header-h)-22px)] h-auto object-contain transition-opacity duration-[220ms] ease-out transform-gpu will-change-[opacity] ${
                   isSolid ? 'opacity-0' : 'opacity-100'
                 }`}
               />
@@ -341,20 +347,35 @@ export const Header: React.FC<HeaderProps> = ({ hasFullBleedHero }) => {
                 src={GLOBAL_CONTENT.brand.logoOnLight}
                 alt=""
                 aria-hidden="true"
-                className={`absolute inset-0 w-full h-full max-h-[calc(var(--pp-header-h)-22px)] object-contain transition-opacity duration-200 ease-out ${
+                loading="eager"
+                decoding="sync"
+                className={`absolute inset-0 w-full h-full max-h-[calc(var(--pp-header-h)-22px)] object-contain transition-opacity duration-[220ms] ease-out transform-gpu will-change-[opacity] ${
                   isSolid ? 'opacity-100' : 'opacity-0'
                 }`}
               />
             </Link>
           </div>
 
-          {/* Center: Desktop Nav (>1100px) */}
+          {/* Center: Desktop Nav (>1100px) — unified 220ms color/border/text-shadow transitions */}
           <nav
             aria-label="Main navigation"
             className="hidden min-[1101px]:flex items-center gap-[clamp(16px,2.3vw,46px)] min-w-0"
           >
-            {navItems.map((item) =>
-              item.key && item.href ? (
+            {navItems.map((item) => {
+              const isActive =
+                (item.key !== null && openMenu === item.key) ||
+                (item.href !== undefined && path === item.href);
+              const navToneClass = isActive
+                ? 'text-[#2490E3] border-[#2490E3]'
+                : isSolid
+                  ? 'text-[#10112A] border-transparent hover:text-[#2490E3]'
+                  : 'text-[#F8F9FA] border-transparent hover:text-[#2490E3]';
+              const navShadowClass = !isSolid
+                ? '[text-shadow:0_1px_6px_rgba(16,17,42,0.5)]'
+                : '[text-shadow:0_1px_6px_rgba(16,17,42,0)]';
+              const sharedNavClass = `flex items-center h-[var(--pp-header-h)] text-[clamp(16px,1.04vw,20px)] font-semibold whitespace-nowrap shrink-0 border-b-[3px] transition-[color,border-color,text-shadow] duration-[220ms] ease-out ${navToneClass} ${navShadowClass}`;
+
+              return item.key && item.href ? (
                 <Link
                   key={item.label}
                   href={item.href}
@@ -363,11 +384,7 @@ export const Header: React.FC<HeaderProps> = ({ hasFullBleedHero }) => {
                   onMouseEnter={() => scheduleOpenMenu(item.key)}
                   onFocus={() => scheduleOpenMenu(item.key)}
                   onNavigate={closeAllMenus}
-                  className={`flex items-center h-[var(--pp-header-h)] text-[clamp(16px,1.04vw,20px)] font-semibold whitespace-nowrap shrink-0 border-b-[3px] transition-colors ${
-                    openMenu === item.key || path === item.href
-                      ? 'text-[#2490E3] border-[#2490E3]'
-                      : 'border-transparent hover:text-[#2490E3]'
-                  } ${!isSolid ? 'drop-shadow-[0_1px_6px_rgba(16,17,42,0.55)]' : ''}`}
+                  className={sharedNavClass}
                 >
                   {item.label}
                 </Link>
@@ -380,11 +397,7 @@ export const Header: React.FC<HeaderProps> = ({ hasFullBleedHero }) => {
                   onMouseEnter={() => scheduleOpenMenu(item.key)}
                   onFocus={() => scheduleOpenMenu(item.key)}
                   onClick={() => toggleMenuClick(item.key)}
-                  className={`flex items-center h-[var(--pp-header-h)] text-[clamp(16px,1.04vw,20px)] font-semibold whitespace-nowrap shrink-0 border-b-[3px] transition-colors cursor-pointer ${
-                    openMenu === item.key
-                      ? 'text-[#2490E3] border-[#2490E3]'
-                      : 'border-transparent hover:text-[#2490E3]'
-                  } ${!isSolid ? 'drop-shadow-[0_1px_6px_rgba(16,17,42,0.55)]' : ''}`}
+                  className={`${sharedNavClass} cursor-pointer`}
                 >
                   {item.label}
                 </button>
@@ -396,19 +409,15 @@ export const Header: React.FC<HeaderProps> = ({ hasFullBleedHero }) => {
                     clearMenuTimers();
                     setOpenMenu(null);
                   }}
-                  className={`flex items-center h-[var(--pp-header-h)] text-[clamp(16px,1.04vw,20px)] font-semibold whitespace-nowrap shrink-0 border-b-[3px] transition-colors ${
-                    path === item.href
-                      ? 'text-[#2490E3] border-[#2490E3]'
-                      : 'border-transparent hover:text-[#2490E3]'
-                  } ${!isSolid ? 'drop-shadow-[0_1px_6px_rgba(16,17,42,0.55)]' : ''}`}
+                  className={sharedNavClass}
                 >
                   {item.label}
                 </Link>
-              )
-            )}
+              );
+            })}
           </nav>
 
-          {/* Right: Search + Utility tools (ensured spacing from Contact link on 1100–1240px) */}
+          {/* Right: Search + Utility tools (all synchronized to the exact same 220ms ease-out curve) */}
           <div className="flex items-center gap-[clamp(10px,1.25vw,24px)] shrink-0 ml-2 min-[1101px]:ml-4">
             {/* Desktop Search */}
             <div ref={searchBoxRef} className="relative hidden min-[1101px]:block">
@@ -419,7 +428,9 @@ export const Header: React.FC<HeaderProps> = ({ hasFullBleedHero }) => {
                 }}
               >
                 <Search
-                  className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none opacity-80"
+                  className={`w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors duration-[220ms] ease-out ${
+                    isSolid ? 'text-[#10112A]/75' : 'text-[#F8F9FA]/85'
+                  }`}
                   aria-hidden="true"
                 />
                 <input
@@ -447,7 +458,7 @@ export const Header: React.FC<HeaderProps> = ({ hasFullBleedHero }) => {
                   }}
                   placeholder={GLOBAL_CONTENT.header.searchPlaceholder}
                   aria-label="Search podiums and accessories"
-                  className={`w-[clamp(145px,13.5vw,268px)] h-9 rounded-full border pl-9 pr-4 text-sm transition-colors ${
+                  className={`w-[clamp(145px,13.5vw,268px)] h-9 rounded-full border pl-9 pr-4 text-sm transition-colors duration-[220ms] ease-out placeholder:transition-colors placeholder:duration-[220ms] placeholder:ease-out ${
                     isSolid
                       ? 'bg-[#F8F9FA] border-[#D8E0EA] text-[#10112A] placeholder:text-[#10112A]/60'
                       : 'bg-[#F8F9FA]/20 border-[#F8F9FA]/80 text-[#F8F9FA] placeholder:text-[#F8F9FA]/85'
@@ -495,7 +506,9 @@ export const Header: React.FC<HeaderProps> = ({ hasFullBleedHero }) => {
               href="/login/"
               aria-label={user ? `Account (${user.name})` : 'Account'}
               title={user ? `Signed in: ${user.name}` : 'Account & Saved Quotes'}
-              className="inline-flex items-center justify-center w-9 h-9 rounded-full hover:text-[#2490E3] transition-colors"
+              className={`inline-flex items-center justify-center w-9 h-9 rounded-full hover:text-[#2490E3] transition-colors duration-[220ms] ease-out ${
+                isSolid ? 'text-[#10112A]' : 'text-[#F8F9FA]'
+              }`}
             >
               <User className="w-5 h-5" />
             </Link>
@@ -505,7 +518,9 @@ export const Header: React.FC<HeaderProps> = ({ hasFullBleedHero }) => {
               type="button"
               onClick={() => setCartOpen(true)}
               aria-label={`Shopping cart (${cartCount} items)`}
-              className="relative inline-flex items-center justify-center w-9 h-9 rounded-full hover:text-[#2490E3] transition-colors cursor-pointer"
+              className={`relative inline-flex items-center justify-center w-9 h-9 rounded-full hover:text-[#2490E3] transition-colors duration-[220ms] ease-out cursor-pointer ${
+                isSolid ? 'text-[#10112A]' : 'text-[#F8F9FA]'
+              }`}
             >
               <ShoppingCart className="w-5 h-5" />
               {cartCount > 0 && (
@@ -521,7 +536,9 @@ export const Header: React.FC<HeaderProps> = ({ hasFullBleedHero }) => {
               onClick={toggleCurrency}
               aria-label={`Switch currency (currently ${currency})`}
               title={`Currency: ${currency} — click to switch to ${currency === 'CAD' ? 'USD' : 'CAD'}`}
-              className="inline-flex items-center gap-1.5 px-1.5 py-1 rounded-full hover:bg-black/5 transition-colors cursor-pointer shrink-0"
+              className={`inline-flex items-center gap-1.5 px-1.5 py-1 rounded-full hover:bg-black/5 transition-colors duration-[220ms] ease-out cursor-pointer shrink-0 ${
+                isSolid ? 'text-[#10112A]' : 'text-[#F8F9FA]'
+              }`}
             >
               {currency === 'CAD' ? <CanadaFlag /> : <UsFlag />}
               <span className="text-xs font-semibold tracking-wide hidden sm:inline tabular-nums">
@@ -534,7 +551,9 @@ export const Header: React.FC<HeaderProps> = ({ hasFullBleedHero }) => {
               href="tel:+18557396745"
               aria-label="Call Podium Pros 1-855-739-6745"
               title="1-855-739-6745"
-              className="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full hover:text-[#2490E3] transition-colors"
+              className={`hidden sm:inline-flex items-center justify-center w-9 h-9 rounded-full hover:text-[#2490E3] transition-colors duration-[220ms] ease-out ${
+                isSolid ? 'text-[#10112A]' : 'text-[#F8F9FA]'
+              }`}
             >
               <Phone className="w-5 h-5" />
             </a>
@@ -547,7 +566,7 @@ export const Header: React.FC<HeaderProps> = ({ hasFullBleedHero }) => {
           aria-hidden={!openMenu}
           onMouseEnter={cancelCloseMenu}
           onMouseLeave={scheduleCloseMenu}
-          className={`hidden min-[1101px]:block absolute left-0 right-0 top-full bg-[#EEF2F6] text-[#10112A] rounded-b-[var(--pp-radius)] shadow-[0_28px_40px_-22px_rgba(16,17,42,0.32)] border-t border-[#D8E0EA]/70 origin-top transform-gpu [backface-visibility:hidden] transition-[opacity,transform,visibility] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          className={`hidden min-[1101px]:block absolute left-0 right-0 top-full bg-[#EEF2F6] text-[#10112A] rounded-b-[var(--pp-radius)] shadow-[0_28px_40px_-22px_rgba(16,17,42,0.32)] border-t border-[#D8E0EA]/70 origin-top transform-gpu [backface-visibility:hidden] will-change-[opacity,transform] transition-[opacity,transform,visibility] duration-[220ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${
             openMenu
               ? 'opacity-100 translate-y-0 visible pointer-events-auto'
               : 'opacity-0 -translate-y-1.5 invisible pointer-events-none'
