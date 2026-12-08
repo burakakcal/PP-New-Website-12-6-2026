@@ -1,8 +1,8 @@
 {
   "brand": {
     "name": "Podium Pros",
-    "logoOnDark": "/images/brand/logo-white.webp",
-    "logoOnLight": "/images/brand/logo-navy.webp",
+    "logoOnDark": "/images/brand/logo-white.svg",
+    "logoOnLight": "/images/brand/logo-navy.svg",
     "footerWordmark": "/images/brand/footer-wordmark.webp",
     "googleReviewsBadge": "/images/brand/footer-google-reviews.webp"
   },
