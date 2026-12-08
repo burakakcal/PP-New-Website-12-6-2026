@@ -82,6 +82,7 @@ const AppShell: React.FC = () => {
           title="Best Sellers"
           subtitle="Our most-requested Canadian-made podiums across hotels, convention centres, universities, and AV production teams."
           heroImage="/images/nav/products/best-sellers.webp"
+          heroImagePosition="object-[50%_8%] scale-[1.04]"
         />
       );
     }
@@ -92,6 +93,7 @@ const AppShell: React.FC = () => {
           title="New Arrivals"
           subtitle="The latest additions to our catalog, featuring next-generation digital displays and motorized height-adjustable engineering."
           heroImage="/images/nav/products/new-arrivals.webp"
+          heroImagePosition="object-[50%_22%] scale-[1.04]"
         />
       );
     }
@@ -102,6 +104,7 @@ const AppShell: React.FC = () => {
           title="On Sale"
           subtitle="Featured stage-ready lecterns available at special promotional pricing in CAD and USD."
           heroImage="/images/nav/products/on-sale.webp"
+          heroImagePosition="object-[50%_10%] scale-[1.04]"
         />
       );
     }
