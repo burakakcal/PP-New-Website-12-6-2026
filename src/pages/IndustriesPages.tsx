@@ -696,25 +696,25 @@ export const IndustryDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
               <GalleryInfoPhoto
                 src={photos[0].image}
                 alt={`${industry.name} gallery 1`}
-                className="pp-radius"
+                className="pp-radius h-full"
               />
-              <div className="grid grid-rows-[1.12fr_1fr] gap-3.5">
-                <div className="grid grid-cols-2 gap-3.5">
+              <div className="grid grid-rows-[1.12fr_1fr] gap-3.5 min-h-0 h-full">
+                <div className="grid grid-cols-2 gap-3.5 min-h-0 h-full">
                   <GalleryInfoPhoto
                     src={photos[1].image}
                     alt={`${industry.name} gallery 2`}
-                    className="pp-radius"
+                    className="pp-radius h-full"
                   />
                   <GalleryInfoPhoto
                     src={photos[2].image}
                     alt={`${industry.name} gallery 3`}
-                    className="pp-radius"
+                    className="pp-radius h-full"
                   />
                 </div>
                 <GalleryInfoPhoto
                   src={photos[3].image}
                   alt={`${industry.name} gallery 4`}
-                  className="pp-radius"
+                  className="pp-radius h-full"
                 />
               </div>
             </div>
@@ -725,7 +725,7 @@ export const IndustryDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
                   key={p.image}
                   src={p.image}
                   alt={`${industry.name} gallery ${idx + 5}`}
-                  className="pp-radius"
+                  className="pp-radius h-full"
                 />
               ))}
             </div>

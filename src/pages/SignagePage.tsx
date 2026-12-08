@@ -202,19 +202,31 @@ const SignageMosaicBatch: React.FC<{
       <div className="hidden md:flex flex-col gap-3.5">
         {/* Row 1: Large left + right 2-up top / wide bottom */}
         <div className="grid grid-cols-2 gap-3.5 h-[clamp(360px,35vw,640px)]">
-          <GalleryInfoPhoto src={photos[0].src} alt={photos[0].alt} className="pp-radius" />
-          <div className="grid grid-rows-[1.12fr_1fr] gap-3.5">
-            <div className="grid grid-cols-2 gap-3.5">
-              <GalleryInfoPhoto src={photos[1].src} alt={photos[1].alt} className="pp-radius" />
-              <GalleryInfoPhoto src={photos[2].src} alt={photos[2].alt} className="pp-radius" />
+          <GalleryInfoPhoto src={photos[0].src} alt={photos[0].alt} className="pp-radius h-full" />
+          <div className="grid grid-rows-[1.12fr_1fr] gap-3.5 min-h-0 h-full">
+            <div className="grid grid-cols-2 gap-3.5 min-h-0 h-full">
+              <GalleryInfoPhoto
+                src={photos[1].src}
+                alt={photos[1].alt}
+                className="pp-radius h-full"
+              />
+              <GalleryInfoPhoto
+                src={photos[2].src}
+                alt={photos[2].alt}
+                className="pp-radius h-full"
+              />
             </div>
-            <GalleryInfoPhoto src={photos[3].src} alt={photos[3].alt} className="pp-radius" />
+            <GalleryInfoPhoto
+              src={photos[3].src}
+              alt={photos[3].alt}
+              className="pp-radius h-full"
+            />
           </div>
         </div>
         {/* Row 2: 3-column proportional row */}
         <div className="grid grid-cols-[1.25fr_2.3fr_1fr] gap-3.5 h-[clamp(220px,22vw,410px)]">
           {[photos[4], photos[5], photos[6]].map((p) => (
-            <GalleryInfoPhoto key={p.src} src={p.src} alt={p.alt} className="pp-radius" />
+            <GalleryInfoPhoto key={p.src} src={p.src} alt={p.alt} className="pp-radius h-full" />
           ))}
         </div>
       </div>

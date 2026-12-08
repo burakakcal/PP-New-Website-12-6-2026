@@ -70,14 +70,14 @@ export const GalleryInfoPhoto: React.FC<GalleryInfoPhotoProps> = ({
 
   return (
     <div
-      className={`group @container relative overflow-hidden bg-[#EEF2F6] ${className}`}
+      className={`group @container relative min-h-0 min-w-0 overflow-hidden bg-[#EEF2F6] ${className}`}
       onMouseLeave={handleContainerMouseLeave}
     >
       <img
         src={src}
         alt={alt}
         loading="lazy"
-        className={`w-full h-full object-cover ${focalPos} ${imgClassName}`}
+        className={`absolute inset-0 w-full h-full object-cover ${focalPos} ${imgClassName}`}
       />
 
       {children}
@@ -91,9 +91,14 @@ export const GalleryInfoPhoto: React.FC<GalleryInfoPhotoProps> = ({
           onFocus={() => setOpen(true)}
           aria-label={`View product details: ${info.productName}`}
           aria-expanded={open}
-          className={`absolute ${markerPosClass} z-10 w-9 h-9 rounded-t-full rounded-br-full rounded-bl-[4px] bg-[#2490E3] hover:bg-[#136EB4] text-white flex items-center justify-center shadow-md ring-2 ring-white/80 transition-transform duration-200 hover:scale-105 cursor-pointer`}
+          className={`absolute ${markerPosClass} z-10 w-9 h-9 flex items-center justify-center transition-transform duration-200 hover:scale-105 cursor-pointer drop-shadow-[0_2px_6px_rgba(16,17,42,0.28)]`}
         >
-          <InfoGlyph className="w-[18px] h-[18px]" />
+          <img
+            src="/assets/aistudio/Group_11720_63825ab9.png"
+            alt=""
+            aria-hidden="true"
+            className="w-full h-full object-contain pointer-events-none select-none"
+          />
         </button>
       )}
 
