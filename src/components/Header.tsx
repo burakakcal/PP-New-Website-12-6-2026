@@ -117,6 +117,20 @@ export const Header: React.FC<HeaderProps> = ({ hasFullBleedHero }) => {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  // Auto-dismiss open desktop mega menu as soon as the user scrolls the page
+  useEffect(() => {
+    if (!openMenu) return;
+    const startY = window.scrollY;
+    const onMenuScroll = () => {
+      if (Math.abs(window.scrollY - startY) > 6) {
+        clearMenuTimers();
+        setOpenMenu(null);
+      }
+    };
+    window.addEventListener('scroll', onMenuScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onMenuScroll);
+  }, [openMenu]);
+
   // Close menus on route change
   useEffect(() => {
     clearMenuTimers();
@@ -202,7 +216,7 @@ export const Header: React.FC<HeaderProps> = ({ hasFullBleedHero }) => {
     if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
     closeTimerRef.current = window.setTimeout(() => {
       setOpenMenu(null);
-    }, 450);
+    }, 200);
   };
 
   const cancelCloseMenu = () => {
@@ -273,7 +287,7 @@ export const Header: React.FC<HeaderProps> = ({ hasFullBleedHero }) => {
       <div
         aria-hidden="true"
         onClick={closeAllMenus}
-        className={`hidden min-[1101px]:block fixed inset-0 z-40 bg-[#10112A]/20 transition-opacity duration-[220ms] ease-out transform-gpu ${
+        className={`hidden min-[1101px]:block fixed inset-0 z-40 bg-[#10112A]/28 cursor-pointer transition-opacity duration-[220ms] ease-out transform-gpu ${
           openMenu ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
       />
@@ -572,9 +586,20 @@ export const Header: React.FC<HeaderProps> = ({ hasFullBleedHero }) => {
               : 'opacity-0 -translate-y-1.5 invisible pointer-events-none'
           }`}
         >
+          {/* Subtle top-right close button for clear desktop dismissal */}
+          <button
+            type="button"
+            onClick={closeAllMenus}
+            aria-label="Close menu"
+            title="Close menu (Esc)"
+            className="absolute top-4 right-4 z-20 inline-flex items-center justify-center w-9 h-9 rounded-full border border-[#D8E0EA] bg-[#F8F9FA]/95 text-[#10112A]/70 hover:bg-[#136EB4] hover:border-[#136EB4] hover:text-[#F8F9FA] transition-colors duration-150 cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+
           {/* PRODUCTS MEGA MENU — Single-column categories with balanced compact height */}
           {renderedMenu === 'products' && (
-            <div className="grid grid-cols-[26%_30%_1fr] gap-6 pp-gutter pt-[clamp(20px,1.8vw,34px)] pb-[clamp(24px,2.2vw,42px)] items-start">
+            <div className="grid grid-cols-[26%_30%_1fr] gap-6 pl-[var(--pp-gutter)] pr-[clamp(64px,5.6vw,96px)] pt-[clamp(20px,1.8vw,34px)] pb-[clamp(24px,2.2vw,42px)] items-start">
               {/* Col 1: Single-column Product categories */}
               <div>
                 <ul className="space-y-[clamp(7px,0.6vw,11px)]">
@@ -777,7 +802,7 @@ export const Header: React.FC<HeaderProps> = ({ hasFullBleedHero }) => {
 
           {/* INDUSTRIES MEGA MENU */}
           {renderedMenu === 'industries' && (
-            <div className="grid grid-cols-[31%_31%_1fr] gap-6 pp-gutter py-[clamp(16px,1.5vw,26px)] items-start">
+            <div className="grid grid-cols-[31%_31%_1fr] gap-6 pl-[var(--pp-gutter)] pr-[clamp(64px,5.6vw,96px)] py-[clamp(16px,1.5vw,26px)] items-start">
               <ul className="space-y-2">
                 {NAVIGATION.industries.slice(0, 4).map((ind) => (
                   <li key={ind.href}>
@@ -841,7 +866,7 @@ export const Header: React.FC<HeaderProps> = ({ hasFullBleedHero }) => {
 
           {/* RESOURCES MEGA MENU */}
           {renderedMenu === 'resources' && (
-            <div className="grid grid-cols-[1fr_1fr] gap-8 pp-gutter py-[clamp(16px,1.5vw,26px)] items-start">
+            <div className="grid grid-cols-[1fr_1fr] gap-8 pl-[var(--pp-gutter)] pr-[clamp(64px,5.6vw,96px)] py-[clamp(16px,1.5vw,26px)] items-start">
               <ul className="space-y-2">
                 {NAVIGATION.resources.map((res) => (
                   <li key={res.href}>
@@ -870,7 +895,7 @@ export const Header: React.FC<HeaderProps> = ({ hasFullBleedHero }) => {
 
           {/* WHY PODIUM PROS MEGA MENU */}
           {renderedMenu === 'why' && (
-            <div className="grid grid-cols-[1fr_1fr] gap-8 pp-gutter py-[clamp(16px,1.5vw,26px)] items-start">
+            <div className="grid grid-cols-[1fr_1fr] gap-8 pl-[var(--pp-gutter)] pr-[clamp(64px,5.6vw,96px)] py-[clamp(16px,1.5vw,26px)] items-start">
               <ul className="space-y-2">
                 {NAVIGATION.whyPodiumPros.map((item) => (
                   <li key={item.href}>

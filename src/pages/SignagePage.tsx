@@ -256,11 +256,11 @@ export const SignagePage: React.FC = () => {
       />
 
       {/* 2. Intro Statement */}
-      <section className="pp-inset pt-[clamp(44px,4.8vw,84px)] pb-[clamp(36px,4vw,72px)]">
-        <h2 className="text-pp-40 font-semibold text-[#10112A] leading-[1.3] max-w-[34ch] pp-balance">
+      <section className="pp-inset pt-[clamp(40px,3.6vw,70px)] pb-[clamp(30px,3vw,58px)]">
+        <p className="text-[clamp(20px,1.6vw,31px)] font-medium text-[#10112A] leading-[1.3] max-w-[40em]">
           Make every presentation an extension of your brand with custom signage designed to
           complement your podium, reflect your identity and create a lasting impression.
-        </h2>
+        </p>
       </section>
 
       {/* 3. Two-Column Brand Showcase Split */}
