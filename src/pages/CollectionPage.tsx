@@ -5,6 +5,7 @@ import {
   WOOD_FINISHES,
   getProductsByCollection,
 } from '../lib/catalog';
+import { ConfiguratorPromoBanner } from '../components/ConfiguratorPromoBanner';
 import { Link } from '../components/Link';
 import { ProductGrid, accessoryToCard, productToCard } from '../components/ProductGrid';
 import {
@@ -586,37 +587,8 @@ export const CuratedCollectionPage: React.FC<{
         />
       </section>
 
-      {/* Build Your Podium Configurator Promo Banner */}
-      <section className="pp-inset pb-[clamp(44px,5vw,84px)]">
-        <div className="relative pp-radius overflow-hidden bg-[#10112A] text-[#F8F9FA] min-h-[320px] sm:min-h-[400px] md:aspect-[2000/725] flex items-end p-[clamp(24px,3.6vw,64px)]">
-          <img
-            src="/images/signage/configurator-banner.webp"
-            alt="Build your own custom lectern with the Podium Pros configurator"
-            loading="lazy"
-            className="absolute inset-0 w-full h-full object-cover object-[50%_30%]"
-          />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(90deg, rgba(16,17,42,0.72) 0%, rgba(16,17,42,0.42) 48%, rgba(16,17,42,0.08) 78%)',
-            }}
-          />
-          <div className="relative z-10 max-w-2xl">
-            <h2 className="text-pp-45 font-semibold leading-tight pp-balance">
-              Create a podium as distinctive as your brand.
-            </h2>
-            <p className="mt-2.5 text-pp-20 font-medium text-[#F8F9FA]/95">
-              Try our configurator
-            </p>
-            <div className="mt-5">
-              <Link href={curatedConfigureHref} className="pp-btn-light">
-                Build Your Podium
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* Interactive Build Your Podium Configurator Promo Banner */}
+      <ConfiguratorPromoBanner href={curatedConfigureHref} />
 
       <TestimonialsSection />
       <UspRow />

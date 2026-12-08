@@ -2689,18 +2689,18 @@ export function buildPodium3D(
 
     if (input.logoDataUrl) {
       const zOffset = hasBuiltInCsPlaque
-        ? 0.025
+        ? 0.022
         : style === 'vinyl-acrylic'
           ? 0.082
           : style === 'dimensional'
-            ? 0.048
+            ? 0.026
             : style === 'vinyl-magnetic'
               ? 0.036
               : style === 'vinyl-panel'
-                ? 0.025
+                ? 0.022
                 : style === 'vinyl-direct'
-                  ? 0.022
-                  : 0.018;
+                  ? 0.014
+                  : 0.014;
 
       const cancelLogo = buildLogoCanvasTexture(
         input.logoDataUrl,
@@ -2739,13 +2739,13 @@ export function buildPodium3D(
               color: '#000000',
               map: texture,
               transparent: true,
-              opacity: 0.38,
+              opacity: 0.3,
               alphaTest: 0.04,
               depthWrite: false,
             });
             disposables.push(shadowMat);
             const shadowPlane = new THREE.Mesh(planeGeo, shadowMat);
-            shadowPlane.position.set(0.025, -0.028, zOffset - 0.032);
+            shadowPlane.position.set(0.011, -0.013, zOffset - 0.02);
             logoMeshGroup.add(shadowPlane);
 
             const extrudeMat = new THREE.MeshStandardMaterial({
@@ -2759,7 +2759,7 @@ export function buildPodium3D(
             disposables.push(extrudeMat);
             for (let step = 1; step <= 3; step++) {
               const layer = new THREE.Mesh(planeGeo, extrudeMat);
-              layer.position.set(0, 0, zOffset - step * 0.008);
+              layer.position.set(0, 0, zOffset - step * 0.005);
               logoMeshGroup.add(layer);
             }
           }
