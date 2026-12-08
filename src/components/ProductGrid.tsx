@@ -3,6 +3,7 @@ import { Check, Scale } from 'lucide-react';
 import { formatProductPrice } from '../lib/catalog';
 import { useApp } from '../lib/store';
 import type { AccessoryItem, Product } from '../types';
+import { ConfiguratorPromoCard } from './ConfiguratorPromoBanner';
 import { Link } from './Link';
 
 export interface GridCardItem {
@@ -116,39 +117,11 @@ export const ProductCard: React.FC<{ item: GridCardItem }> = ({ item }) => {
 
 /* ================= ConfiguratorTile (Spans 2 columns after 4th card) ================= */
 export const ConfiguratorTile: React.FC<{
-  image: string;
+  image?: string;
   href?: string;
   className?: string;
-}> = ({ image, href = '/configure/', className = '' }) => {
-  return (
-    <Link
-      href={href}
-      className={`group relative pp-radius overflow-hidden bg-[#10112A] text-[#F8F9FA] min-h-[340px] flex flex-col justify-end p-[clamp(24px,2.8vw,48px)] ${className}`}
-    >
-      <img
-        src={image}
-        alt="Create a podium as distinctive as your brand"
-        loading="lazy"
-        className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-      />
-      <div
-        className="absolute inset-0"
-        style={{
-          background:
-            'linear-gradient(90deg, rgba(16,17,42,0.82) 0%, rgba(16,17,42,0.52) 56%, rgba(16,17,42,0.12) 100%)',
-        }}
-      />
-      <div className="relative z-10 max-w-lg">
-        <h3 className="text-pp-35 font-semibold leading-[1.2] pp-balance">
-          Create a podium as distinctive as your brand.
-        </h3>
-        <p className="mt-2 text-[clamp(17px,1.25vw,23px)] text-[#F8F9FA]/90">
-          Try our configurator
-        </p>
-        <span className="mt-5 pp-btn-light inline-flex">Build Your Podium</span>
-      </div>
-    </Link>
-  );
+}> = ({ href = '/configure/', className = '' }) => {
+  return <ConfiguratorPromoCard compact href={href} className={className} />;
 };
 
 /* ================= ProductGrid (3-col, ConfiguratorTile after 4th card, Show All after 10) ================= */

@@ -460,14 +460,18 @@ const MiniPodium3D: React.FC<MiniPodium3DProps> = ({
   );
 };
 
-interface ConfiguratorPromoBannerProps {
+export interface ConfiguratorPromoCardProps {
   href?: string;
   initialFocus?: 'finish' | 'logo';
+  compact?: boolean;
+  className?: string;
 }
 
-export const ConfiguratorPromoBanner: React.FC<ConfiguratorPromoBannerProps> = ({
+export const ConfiguratorPromoCard: React.FC<ConfiguratorPromoCardProps> = ({
   href = '/configure/',
   initialFocus = 'finish',
+  compact = false,
+  className = '',
 }) => {
   const initialIndex = initialFocus === 'logo' ? 0 : 1;
 
@@ -521,175 +525,221 @@ export const ConfiguratorPromoBanner: React.FC<ConfiguratorPromoBannerProps> = (
   };
 
   return (
-    <section className="pp-inset pb-[clamp(44px,5vw,84px)]">
+    <div
+      className={`relative pp-radius overflow-hidden bg-[#136EB4] text-white grid grid-cols-1 ${
+        compact
+          ? 'md:grid-cols-[0.82fr_1.18fr] min-h-[340px]'
+          : 'md:aspect-[2000/725] md:grid-cols-[0.94fr_1.06fr]'
+      } ${className}`}
+      style={{
+        backgroundImage:
+          'radial-gradient(circle at 18% 0%, rgba(255,255,255,0.12) 0%, rgba(19,110,180,0) 56%), radial-gradient(circle at 82% 100%, rgba(16,17,42,0.22) 0%, rgba(19,110,180,0) 60%)',
+      }}
+    >
+      {/* Left: Editorial headline, plain-language value prop, and primary CTA */}
       <div
-        className="relative pp-radius overflow-hidden bg-[#10112A] text-[#F8F9FA] md:aspect-[2000/725] grid grid-cols-1 md:grid-cols-[0.94fr_1.06fr]"
-        style={{
-          backgroundImage:
-            'radial-gradient(circle at 26% 100%, rgba(19,110,180,0.42) 0%, rgba(16,17,42,0) 64%)',
-        }}
+        className={`relative z-10 flex flex-col justify-center md:justify-end ${
+          compact ? 'p-5 sm:p-7' : 'p-[clamp(24px,3.2vw,56px)]'
+        }`}
       >
-        {/* Left: Editorial headline, plain-language value prop, and primary CTA */}
-        <div className="relative z-10 flex flex-col justify-center md:justify-end p-[clamp(24px,3.2vw,56px)]">
-          <div className="max-w-lg">
-            <h2 className="text-pp-45 font-semibold leading-tight pp-balance">
-              Create a podium as distinctive as your brand.
-            </h2>
-            <p className="mt-2.5 text-pp-20 font-medium text-[#F8F9FA]/88">
-              Choose your finish, preview your logo, and add accessories in 3D.
-            </p>
-            <div className="mt-5">
-              <Link href={href} className="pp-btn-light">
-                Build Your Podium
-              </Link>
-            </div>
+        <div className="max-w-lg">
+          <h2
+            className={`${
+              compact ? 'text-[clamp(22px,2vw,32px)]' : 'text-pp-45'
+            } font-semibold leading-tight pp-balance text-white`}
+          >
+            Create a podium as distinctive as your brand.
+          </h2>
+          <p
+            className={`mt-2 ${
+              compact ? 'text-[14px] sm:text-[15px]' : 'text-pp-20'
+            } font-medium text-white/92`}
+          >
+            Choose your finish, preview your logo, and add accessories in 3D.
+          </p>
+          <div className={compact ? 'mt-4' : 'mt-5'}>
+            <Link href={href} className={`pp-btn-light ${compact ? 'text-sm px-5 py-2.5' : ''}`}>
+              Build Your Podium
+            </Link>
           </div>
         </div>
+      </div>
 
-        {/* Right: Self-explanatory inset 3D Configurator Preview inside exact banner height */}
-        <div className="relative flex items-stretch p-3 sm:p-4 md:p-5 md:pl-0 min-h-[290px] md:min-h-0">
-          <div className="w-full h-full rounded-[14px] overflow-hidden bg-white text-[#10112A] border border-white/15 shadow-[0_18px_40px_rgba(6,8,24,0.34)] grid grid-cols-1 sm:grid-cols-[1.02fr_0.98fr]">
-            {/* 3D Podium Studio Stage */}
-            <div className="relative bg-[#F5F7FA] h-[250px] sm:h-full min-h-0 min-w-0">
-              <MiniPodium3D
-                finish={activeFinish}
-                logoOn={current.logoOn}
-                accessoriesOn={current.accessoriesOn}
-                onUserInteract={pauseDemo}
-              />
-            </div>
+      {/* Right: Self-explanatory inset 3D Configurator Preview */}
+      <div
+        className={`relative flex items-stretch ${
+          compact ? 'p-3 sm:p-4 md:pl-0 min-h-[260px]' : 'p-3 sm:p-4 md:p-5 md:pl-0 min-h-[290px]'
+        } md:min-h-0`}
+      >
+        <div className="w-full h-full rounded-[14px] overflow-hidden bg-white text-[#10112A] border border-white/25 shadow-[0_18px_40px_rgba(10,38,71,0.28)] grid grid-cols-1 sm:grid-cols-[1.02fr_0.98fr]">
+          {/* 3D Podium Studio Stage */}
+          <div
+            className={`relative bg-[#F5F7FA] ${
+              compact ? 'h-[220px]' : 'h-[250px]'
+            } sm:h-full min-h-0 min-w-0`}
+          >
+            <MiniPodium3D
+              finish={activeFinish}
+              logoOn={current.logoOn}
+              accessoriesOn={current.accessoriesOn}
+              onUserInteract={pauseDemo}
+            />
+          </div>
 
-            {/* 3-Step Self-Explanatory Configurator Controls */}
-            <div className="flex flex-col justify-center divide-y divide-[#EEF2F6] px-4 sm:px-5 py-3.5 sm:py-4 bg-white min-w-0">
-              {/* Step 1: Finish */}
-              <div
-                className={`pb-3 transition-colors ${
-                  current.activeStep === 'finish' ? 'opacity-100' : 'opacity-90'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="text-[12px] font-semibold text-[#10112A] whitespace-nowrap">
-                    <span
-                      className={`mr-1.5 font-bold ${
-                        current.activeStep === 'finish' ? 'text-[#136EB4]' : 'text-[#10112A]/40'
+          {/* 3-Step Self-Explanatory Configurator Controls */}
+          <div
+            className={`flex flex-col justify-center divide-y divide-[#EEF2F6] ${
+              compact ? 'px-3.5 py-3' : 'px-4 sm:px-5 py-3.5 sm:py-4'
+            } bg-white min-w-0`}
+          >
+            {/* Step 1: Finish */}
+            <div
+              className={`${compact ? 'pb-2.5' : 'pb-3'} transition-colors ${
+                current.activeStep === 'finish' ? 'opacity-100' : 'opacity-90'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <span className="text-[12px] font-semibold text-[#10112A] whitespace-nowrap">
+                  <span
+                    className={`mr-1.5 font-bold ${
+                      current.activeStep === 'finish' ? 'text-[#136EB4]' : 'text-[#10112A]/40'
+                    }`}
+                  >
+                    1.
+                  </span>
+                  Finish
+                </span>
+                <span className="text-[11px] font-semibold text-[#136EB4]">
+                  {activeFinish.label}
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                {FINISH_PRESETS.map((preset) => {
+                  const selected = preset.id === activeFinish.id;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => selectFinish(preset.id)}
+                      aria-label={`Select ${preset.label} finish`}
+                      aria-pressed={selected}
+                      title={preset.label}
+                      className={`${
+                        compact ? 'w-7 h-7' : 'w-8 h-8'
+                      } rounded-full p-0.5 transition-all cursor-pointer ${
+                        selected
+                          ? 'ring-2 ring-[#136EB4] ring-offset-2 ring-offset-white scale-105'
+                          : 'ring-1 ring-[#D8E0EA] hover:ring-[#2490E3]'
                       }`}
                     >
-                      1.
+                      <span
+                        className="block w-full h-full rounded-full border border-black/10"
+                        style={preset.swatchStyle}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Step 2: Custom Logo */}
+            <div className={compact ? 'py-2.5' : 'py-3'}>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={current.logoOn}
+                onClick={toggleLogo}
+                className="w-full flex items-center justify-between gap-2 text-left cursor-pointer group"
+              >
+                <div className="min-w-0">
+                  <span className="block text-[12px] font-semibold text-[#10112A] group-hover:text-[#136EB4] transition-colors whitespace-nowrap">
+                    <span
+                      className={`mr-1.5 font-bold ${
+                        current.activeStep === 'logo' ? 'text-[#136EB4]' : 'text-[#10112A]/40'
+                      }`}
+                    >
+                      2.
                     </span>
-                    Finish
+                    Your Logo
                   </span>
-                  <span className="text-[11px] font-semibold text-[#136EB4]">
-                    {activeFinish.label}
+                  <span className="block text-[11px] text-[#10112A]/60 whitespace-nowrap">
+                    {current.logoOn ? 'Front logo on' : 'No logo'}
                   </span>
                 </div>
-                <div className="flex items-center gap-2.5">
-                  {FINISH_PRESETS.map((preset) => {
-                    const selected = preset.id === activeFinish.id;
-                    return (
-                      <button
-                        key={preset.id}
-                        type="button"
-                        onClick={() => selectFinish(preset.id)}
-                        aria-label={`Select ${preset.label} finish`}
-                        aria-pressed={selected}
-                        title={preset.label}
-                        className={`w-8 h-8 rounded-full p-0.5 transition-all cursor-pointer ${
-                          selected
-                            ? 'ring-2 ring-[#136EB4] ring-offset-2 ring-offset-white scale-105'
-                            : 'ring-1 ring-[#D8E0EA] hover:ring-[#2490E3]'
-                        }`}
-                      >
-                        <span
-                          className="block w-full h-full rounded-full border border-black/10"
-                          style={preset.swatchStyle}
-                        />
-                      </button>
-                    );
-                  })}
+                <span
+                  className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-200 ${
+                    current.logoOn ? 'bg-[#136EB4]' : 'bg-[#CBD5E1]'
+                  }`}
+                >
+                  <span
+                    className={`inline-block h-4 w-4 rounded-full bg-white shadow-xs transition-transform duration-200 ${
+                      current.logoOn ? 'translate-x-6' : 'translate-x-1'
+                    }`}
+                  />
+                </span>
+              </button>
+            </div>
+
+            {/* Step 3: Accessories */}
+            <div className={compact ? 'pt-2.5' : 'pt-3'}>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={current.accessoriesOn}
+                onClick={toggleAccessories}
+                className="w-full flex items-center justify-between gap-2 text-left cursor-pointer group"
+              >
+                <div className="min-w-0">
+                  <span className="block text-[12px] font-semibold text-[#10112A] group-hover:text-[#136EB4] transition-colors whitespace-nowrap">
+                    <span
+                      className={`mr-1.5 font-bold ${
+                        current.activeStep === 'accessories'
+                          ? 'text-[#136EB4]'
+                          : 'text-[#10112A]/40'
+                      }`}
+                    >
+                      3.
+                    </span>
+                    Accessories
+                  </span>
+                  <span className="block text-[11px] text-[#10112A]/60 whitespace-nowrap">
+                    {current.accessoriesOn ? 'Mic & light on' : 'Mic & light'}
+                  </span>
                 </div>
-              </div>
-
-              {/* Step 2: Custom Logo */}
-              <div className="py-3">
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={current.logoOn}
-                  onClick={toggleLogo}
-                  className="w-full flex items-center justify-between gap-2 text-left cursor-pointer group"
+                <span
+                  className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-200 ${
+                    current.accessoriesOn ? 'bg-[#136EB4]' : 'bg-[#CBD5E1]'
+                  }`}
                 >
-                  <div className="min-w-0">
-                    <span className="block text-[12px] font-semibold text-[#10112A] group-hover:text-[#136EB4] transition-colors whitespace-nowrap">
-                      <span
-                        className={`mr-1.5 font-bold ${
-                          current.activeStep === 'logo' ? 'text-[#136EB4]' : 'text-[#10112A]/40'
-                        }`}
-                      >
-                        2.
-                      </span>
-                      Your Logo
-                    </span>
-                    <span className="block text-[11px] text-[#10112A]/60 whitespace-nowrap">
-                      {current.logoOn ? 'Front logo on' : 'No logo'}
-                    </span>
-                  </div>
                   <span
-                    className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-200 ${
-                      current.logoOn ? 'bg-[#136EB4]' : 'bg-[#CBD5E1]'
+                    className={`inline-block h-4 w-4 rounded-full bg-white shadow-xs transition-transform duration-200 ${
+                      current.accessoriesOn ? 'translate-x-6' : 'translate-x-1'
                     }`}
-                  >
-                    <span
-                      className={`inline-block h-4 w-4 rounded-full bg-white shadow-xs transition-transform duration-200 ${
-                        current.logoOn ? 'translate-x-6' : 'translate-x-1'
-                      }`}
-                    />
-                  </span>
-                </button>
-              </div>
-
-              {/* Step 3: Accessories */}
-              <div className="pt-3">
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={current.accessoriesOn}
-                  onClick={toggleAccessories}
-                  className="w-full flex items-center justify-between gap-2 text-left cursor-pointer group"
-                >
-                  <div className="min-w-0">
-                    <span className="block text-[12px] font-semibold text-[#10112A] group-hover:text-[#136EB4] transition-colors whitespace-nowrap">
-                      <span
-                        className={`mr-1.5 font-bold ${
-                          current.activeStep === 'accessories'
-                            ? 'text-[#136EB4]'
-                            : 'text-[#10112A]/40'
-                        }`}
-                      >
-                        3.
-                      </span>
-                      Accessories
-                    </span>
-                    <span className="block text-[11px] text-[#10112A]/60 whitespace-nowrap">
-                      {current.accessoriesOn ? 'Mic & light on' : 'Mic & light'}
-                    </span>
-                  </div>
-                  <span
-                    className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-200 ${
-                      current.accessoriesOn ? 'bg-[#136EB4]' : 'bg-[#CBD5E1]'
-                    }`}
-                  >
-                    <span
-                      className={`inline-block h-4 w-4 rounded-full bg-white shadow-xs transition-transform duration-200 ${
-                        current.accessoriesOn ? 'translate-x-6' : 'translate-x-1'
-                      }`}
-                    />
-                  </span>
-                </button>
-              </div>
+                  />
+                </span>
+              </button>
             </div>
           </div>
         </div>
       </div>
+    </div>
+  );
+};
+
+interface ConfiguratorPromoBannerProps {
+  href?: string;
+  initialFocus?: 'finish' | 'logo';
+  sectionClassName?: string;
+}
+
+export const ConfiguratorPromoBanner: React.FC<ConfiguratorPromoBannerProps> = ({
+  href = '/configure/',
+  initialFocus = 'finish',
+  sectionClassName = 'pp-inset pb-[clamp(44px,5vw,84px)]',
+}) => {
+  return (
+    <section className={sectionClassName}>
+      <ConfiguratorPromoCard href={href} initialFocus={initialFocus} />
     </section>
   );
 };

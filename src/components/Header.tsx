@@ -718,11 +718,7 @@ export const Header: React.FC<HeaderProps> = ({ hasFullBleedHero }) => {
                                 ? '/configure/?category=digital'
                                 : selectedProdCatObj.href === '/accessible/'
                                   ? '/configure/?category=accessible'
-                                  : selectedProdCatObj.href === '/signage/'
-                                    ? '/configure/?step=logo'
-                                    : selectedProdCatObj.href === '/accessories/'
-                                      ? '/configure/?step=accessories'
-                                      : '/configure/'
+                                  : '/configure/'
                         }
                         onNavigate={closeAllMenus}
                         className="text-sm font-semibold text-[#136EB4] hover:text-[#2490E3]"

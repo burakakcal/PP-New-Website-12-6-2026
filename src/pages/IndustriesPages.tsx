@@ -6,6 +6,7 @@ import {
   PRODUCTS,
   findProductByName,
 } from '../lib/catalog';
+import { ConfiguratorPromoCard } from '../components/ConfiguratorPromoBanner';
 import { Link } from '../components/Link';
 import { GalleryInfoPhoto } from '../components/GalleryInfoPhoto';
 import { ProductGrid, productToCard } from '../components/ProductGrid';
@@ -353,37 +354,46 @@ export const IndustriesLandingPage: React.FC = () => {
           ref={detailsRef}
           className="flex gap-6 overflow-x-auto snap-x snap-mandatory pp-no-scrollbar pp-carousel-track"
         >
-          {data.detailsCarousel.slides.map((slide) => (
-            <div
-              key={slide.title}
-              className="relative snap-start shrink-0 w-[86vw] max-w-[920px] aspect-[1089/510] pp-radius overflow-hidden bg-[#10112A] text-[#F8F9FA] flex items-end p-[clamp(22px,3vw,52px)]"
-            >
-              <img
-                src={slide.image}
-                alt={slide.title}
-                loading="lazy"
-                className={`absolute inset-0 w-full h-full object-cover ${getIndustryImagePos(slide.image)}`}
+          {data.detailsCarousel.slides.map((slide) =>
+            slide.button.href === '/configure/' ? (
+              <ConfiguratorPromoCard
+                key={slide.title}
+                compact
+                href="/configure/"
+                className="snap-start shrink-0 w-[86vw] max-w-[920px] md:aspect-[1089/510]"
               />
+            ) : (
               <div
-                className="absolute inset-0"
-                style={{
-                  background:
-                    'linear-gradient(90deg, rgba(16,17,42,0.82) 0%, rgba(16,17,42,0.45) 55%, transparent 100%)',
-                }}
-              />
-              <div className="relative z-10 max-w-xl">
-                <h3 className="text-pp-35 font-semibold leading-tight pp-balance">
-                  {slide.title}
-                </h3>
-                <p className="mt-2 text-pp-20 text-[#F8F9FA]/90">{slide.subtitle}</p>
-                <div className="mt-5">
-                  <Link href={slide.button.href} className="pp-btn-light">
-                    {slide.button.label}
-                  </Link>
+                key={slide.title}
+                className="relative snap-start shrink-0 w-[86vw] max-w-[920px] aspect-[1089/510] pp-radius overflow-hidden bg-[#10112A] text-[#F8F9FA] flex items-end p-[clamp(22px,3vw,52px)]"
+              >
+                <img
+                  src={slide.image}
+                  alt={slide.title}
+                  loading="lazy"
+                  className={`absolute inset-0 w-full h-full object-cover ${getIndustryImagePos(slide.image)}`}
+                />
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    background:
+                      'linear-gradient(90deg, rgba(16,17,42,0.82) 0%, rgba(16,17,42,0.45) 55%, transparent 100%)',
+                  }}
+                />
+                <div className="relative z-10 max-w-xl">
+                  <h3 className="text-pp-35 font-semibold leading-tight pp-balance">
+                    {slide.title}
+                  </h3>
+                  <p className="mt-2 text-pp-20 text-[#F8F9FA]/90">{slide.subtitle}</p>
+                  <div className="mt-5">
+                    <Link href={slide.button.href} className="pp-btn-light">
+                      {slide.button.label}
+                    </Link>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            )
+          )}
         </div>
       </section>
 

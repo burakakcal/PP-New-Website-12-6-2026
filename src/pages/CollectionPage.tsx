@@ -29,7 +29,7 @@ function getCollectionConfigureHref(key: string): string {
     return `/configure/?category=${key}`;
   }
   if (key === 'accessories') {
-    return '/configure/?step=accessories';
+    return '/configure/';
   }
   if (
     key === 'cs-line' ||
@@ -582,13 +582,12 @@ export const CuratedCollectionPage: React.FC<{
         </p>
         <ProductGrid
           items={items}
-          configuratorImage="/images/collections/aluminum/configurator-tile.webp"
-          configuratorHref={curatedConfigureHref}
+          showConfiguratorTile={false}
         />
       </section>
 
       {/* Interactive Build Your Podium Configurator Promo Banner */}
-      <ConfiguratorPromoBanner href={curatedConfigureHref} />
+      <ConfiguratorPromoBanner href="/configure/" />
 
       <TestimonialsSection />
       <UspRow />

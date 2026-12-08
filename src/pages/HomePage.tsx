@@ -1,12 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { HOME_CONTENT, NAVIGATION } from '../lib/catalog';
+import { ConfiguratorPromoBanner } from '../components/ConfiguratorPromoBanner';
 import { GalleryInfoPhoto } from '../components/GalleryInfoPhoto';
 import { Link } from '../components/Link';
 import { TestimonialsSection, TrustedGrid, UspRow } from '../components/Sections';
 
 export const HomePage: React.FC = () => {
-  const { hero, finderBanner, categories, tiles, configBanner, industrySection, aboutBanner, instagram } =
+  const { hero, finderBanner, categories, tiles, industrySection, aboutBanner, instagram } =
     HOME_CONTENT;
 
   // Hero carousel state
@@ -236,37 +237,11 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 5. CONFIGURE YOUR PODIUM PHOTO BANNER (same height as other banners) */}
-      <section className="pp-inset pt-[clamp(44px,5vw,92px)]">
-        <div className="relative pp-radius overflow-hidden bg-[#10112A] text-[#F8F9FA] aspect-[16/9] md:aspect-[1640/660] flex items-end p-[clamp(24px,3.6vw,64px)]">
-          <img
-            src={configBanner.img}
-            alt={configBanner.alt}
-            loading="lazy"
-            className="absolute inset-0 w-full h-full object-cover"
-          />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(90deg, rgba(16,17,42,0.78) 0%, rgba(16,17,42,0.42) 52%, rgba(16,17,42,0.08) 100%)',
-            }}
-          />
-          <div className="relative z-10 max-w-xl">
-            <h2 className="text-pp-45 font-semibold leading-[1.2] pp-balance">
-              {configBanner.title}
-            </h2>
-            <p className="mt-2.5 text-pp-20 text-[#F8F9FA]/90">
-              Select your finish, upload your logo, and add integrated AV accessories in minutes.
-            </p>
-            <div className="mt-6">
-              <Link href={configBanner.button.href} className="pp-btn-primary">
-                {configBanner.button.label}
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* 5. INTERACTIVE 3D CONFIGURE YOUR PODIUM BANNER */}
+      <ConfiguratorPromoBanner
+        href="/configure/"
+        sectionClassName="pp-inset pt-[clamp(44px,5vw,92px)]"
+      />
 
       {/* 6. EXPLORE BY INDUSTRY (Left list spread to match tall photo right, 140ms hover rest) */}
       <section className="pp-inset py-[clamp(48px,5.5vw,100px)]">

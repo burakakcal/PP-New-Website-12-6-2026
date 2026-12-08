@@ -263,7 +263,7 @@ export const SignagePage: React.FC = () => {
         image="/images/signage/hero.webp"
         imagePosition="object-center"
         buttonLabel="Design Your Own Podium"
-        buttonHref="/configure/?step=logo"
+        buttonHref="/configure/"
         titleMaxWidth="max-w-[15ch]"
       />
 
@@ -334,7 +334,7 @@ export const SignagePage: React.FC = () => {
       </section>
 
       {/* 5. Interactive Configurator Promo Banner */}
-      <ConfiguratorPromoBanner href="/configure/?step=logo" initialFocus="logo" />
+      <ConfiguratorPromoBanner href="/configure/" initialFocus="logo" />
 
       {/* 6. Blue Feature Panel ("Make an Impression Before You Speak") */}
       <section className="pp-inset pb-[clamp(48px,5.2vw,88px)]">
