@@ -35,6 +35,7 @@ export const PageHero: React.FC<PageHeroProps> = ({
       <img
         src={image}
         alt={title}
+        referrerPolicy="no-referrer"
         className={`absolute inset-0 w-full h-full object-cover ${imagePosition}`}
       />
       <div
@@ -145,6 +146,7 @@ export const TrustedGrid: React.FC<{ title?: string }> = ({
                 src={partner.photo}
                 alt={partner.photoAlt}
                 loading="lazy"
+                referrerPolicy="no-referrer"
                 className={`w-full h-full object-cover object-center transition-transform duration-300 ${
                   isOpen ? 'scale-[1.04]' : 'group-hover:scale-[1.04] group-focus-visible:scale-[1.04]'
                 }`}

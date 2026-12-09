@@ -33,6 +33,7 @@ import {
 import { GalleryInfoPhoto } from '../components/GalleryInfoPhoto';
 import { Link } from '../components/Link';
 import { PageHero, UspRow } from '../components/Sections';
+import blogArchiveHero from '../assets/images/blog_archive_hero_1796794363408.jpg';
 
 /* ============================================================================
  * SHARED: Bottom "Let's create something exceptional" CTA Photo Banner
@@ -1352,8 +1353,8 @@ export const BlogPage: React.FC = () => {
       <PageHero
         eyebrow="Resources"
         title="Podium Pros Blog"
-        image="/assets/aistudio/Podium-Pros-March-Blog-2_bfb24c19.jpg"
-        imagePosition="object-[50%_18%]"
+        image={blogArchiveHero}
+        imagePosition="object-[68%_22%]"
         buttonLabel="Design Your Own Podium"
         buttonHref="/configure/"
       />
@@ -1429,7 +1430,7 @@ export const BlogPage: React.FC = () => {
         <section className="pp-inset pb-[clamp(36px,4vw,64px)]">
           <Link
             href={`/blog/${spotlightPost.slug}/`}
-            className="group grid grid-cols-1 lg:grid-cols-[1.25fr_1fr] bg-[#EEF2F6] pp-radius overflow-hidden items-stretch"
+            className="group grid grid-cols-1 lg:grid-cols-[1.08fr_1fr] bg-[#EEF2F6] pp-radius overflow-hidden items-stretch"
           >
             <div className="relative aspect-[16/10] lg:aspect-auto lg:h-full overflow-hidden bg-[#D8E0EA]">
               <img
@@ -1441,19 +1442,19 @@ export const BlogPage: React.FC = () => {
                 {spotlightPost.categoryLabel}
               </span>
             </div>
-            <div className="p-[clamp(24px,3.2vw,52px)] flex flex-col justify-center">
+            <div className="p-[clamp(24px,2.8vw,44px)] flex flex-col justify-center">
               <div className="flex flex-wrap items-center gap-2 text-xs text-[#10112A]/65 font-medium">
                 <span>{spotlightPost.date}</span>
                 <span aria-hidden="true">·</span>
                 <span>{spotlightPost.readTime}</span>
               </div>
-              <h3 className="mt-3 text-pp-35 font-semibold text-[#10112A] group-hover:text-[#136EB4] transition-colors leading-tight pp-balance">
+              <h3 className="mt-2.5 text-pp-30 font-semibold text-[#10112A] group-hover:text-[#136EB4] transition-colors leading-[1.25]">
                 {spotlightPost.title}
               </h3>
-              <p className="mt-4 text-base text-[#10112A]/80 leading-relaxed line-clamp-4">
+              <p className="mt-3.5 text-sm sm:text-[15px] text-[#10112A]/80 leading-relaxed line-clamp-3">
                 {spotlightPost.excerpt}
               </p>
-              <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#136EB4] group-hover:gap-3 transition-all">
+              <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#136EB4] group-hover:gap-3 transition-all">
                 <span>Read Featured Article</span>
                 <ArrowRight className="w-4 h-4" />
               </span>

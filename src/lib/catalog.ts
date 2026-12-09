@@ -6,6 +6,11 @@ import industriesLandingData from '../data/industries-landing.json';
 import industriesData from '../data/industries.json';
 import navigationData from '../data/navigation.json';
 import searchAndFinderData from '../data/search-and-finder.json';
+import collegeBeauboisPodium from '../assets/images/college_beaubois_podium_1796794844462.jpg';
+import augustaUniversityPodium from '../assets/images/augusta_university_podium_1796795011786.jpg';
+import fourSeasonsPodium from '../assets/images/four_seasons_podium_1796795250746.jpg';
+import ritzCarltonPodium from '../assets/images/ritz_carlton_podium_1796795256278.jpg';
+import hartHousePodium from '../assets/images/hart_house_podium_1796795253088.jpg';
 import type { AccessoryItem, Currency, FinderEvaluation, Product } from '../types';
 
 export const PRODUCTS: Product[] = enrichedData.products as Product[];
@@ -21,7 +26,30 @@ export const FINDER_INDEX: Record<
 
 export const COLLECTIONS = collectionsData;
 export const GLOBAL_CONTENT = globalData;
-export const HOME_CONTENT = homeData;
+export const HOME_CONTENT = {
+  ...homeData,
+  trusted: {
+    ...homeData.trusted,
+    items: homeData.trusted.items.map((item) => {
+      if (item.name === 'Collège Beaubois') {
+        return { ...item, photo: collegeBeauboisPodium };
+      }
+      if (item.name === 'Augusta University') {
+        return { ...item, photo: augustaUniversityPodium };
+      }
+      if (item.name === 'Four Seasons Hotels and Resorts') {
+        return { ...item, photo: fourSeasonsPodium };
+      }
+      if (item.name === 'The Ritz-Carlton, Toronto') {
+        return { ...item, photo: ritzCarltonPodium };
+      }
+      if (item.name === 'Hart House, University of Toronto') {
+        return { ...item, photo: hartHousePodium };
+      }
+      return item;
+    }),
+  },
+};
 export const INDUSTRIES_LANDING = industriesLandingData;
 export const INDUSTRIES = industriesData.industries;
 export const NAVIGATION = navigationData;
