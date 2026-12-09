@@ -263,7 +263,7 @@ export const Header: React.FC<HeaderProps> = ({ hasFullBleedHero }) => {
   const navItems: Array<{ label: string; key: MegaKey; href?: string }> = [
     { label: 'Products', key: 'products', href: '/products/' },
     { label: 'Industries', key: 'industries', href: '/industries/' },
-    { label: 'Resources', key: 'resources' },
+    { label: 'Resources', key: 'resources', href: '/resources/' },
     { label: 'Why Podium Pros', key: 'why' },
     { label: 'Contact', key: null, href: '/contact-us/' },
   ];
@@ -863,28 +863,43 @@ export const Header: React.FC<HeaderProps> = ({ hasFullBleedHero }) => {
           {/* RESOURCES MEGA MENU */}
           {renderedMenu === 'resources' && (
             <div className="grid grid-cols-[1fr_1fr] gap-8 pl-[var(--pp-gutter)] pr-[clamp(64px,5.6vw,96px)] py-[clamp(16px,1.5vw,26px)] items-start">
-              <ul className="space-y-2">
-                {NAVIGATION.resources.map((res) => (
-                  <li key={res.href}>
-                    <Link
-                      href={res.href}
-                      onNavigate={closeAllMenus}
-                      className="group inline-flex items-center gap-2 text-[clamp(15px,1.05vw,20px)] font-semibold text-[#10112A] hover:text-[#2490E3] transition-colors"
-                    >
-                      <span>{res.name}</span>
-                      <ChevronRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              <div className="justify-self-end w-full max-w-[clamp(290px,22vw,410px)]">
-                <div className="rounded-[var(--pp-radius)] overflow-hidden aspect-[16/10] bg-[#D8E0EA]">
-                  <img
-                    src={NAVIGATION.megaMenuDefaultPhoto}
-                    alt="Podium Pros Resources"
-                    className="w-full h-full object-cover"
-                  />
+              <div>
+                <ul className="space-y-2">
+                  {NAVIGATION.resources.map((res) => (
+                    <li key={res.href}>
+                      <Link
+                        href={res.href}
+                        onNavigate={closeAllMenus}
+                        className="group inline-flex items-center gap-2 text-[clamp(15px,1.05vw,20px)] font-semibold text-[#10112A] hover:text-[#2490E3] transition-colors"
+                      >
+                        <span>{res.name}</span>
+                        <ChevronRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-3.5 pt-2.5 border-t border-[#D8E0EA]">
+                  <Link
+                    href="/resources/"
+                    onNavigate={closeAllMenus}
+                    className="text-sm font-semibold text-[#136EB4] hover:text-[#2490E3]"
+                  >
+                    View all resources →
+                  </Link>
                 </div>
+              </div>
+              <div className="justify-self-end w-full max-w-[clamp(290px,22vw,410px)]">
+                <Link
+                  href="/resources/"
+                  onNavigate={closeAllMenus}
+                  className="block rounded-[var(--pp-radius)] overflow-hidden aspect-[16/10] bg-[#D8E0EA]"
+                >
+                  <img
+                    src="/assets/aistudio/Modern_Office_Meeting_with_PodiumPros_f215cecd.jpg"
+                    alt="Podium Pros Resources"
+                    className="w-full h-full object-cover object-[50%_20%]"
+                  />
+                </Link>
               </div>
             </div>
           )}
@@ -1184,6 +1199,15 @@ export const Header: React.FC<HeaderProps> = ({ hasFullBleedHero }) => {
                         </Link>
                       </li>
                     ))}
+                    <li className="pt-4">
+                      <Link
+                        href="/resources/"
+                        onNavigate={closeAllMenus}
+                        className="text-sm font-semibold text-[#136EB4]"
+                      >
+                        View all resources →
+                      </Link>
+                    </li>
                   </ul>
                 </div>
               )}

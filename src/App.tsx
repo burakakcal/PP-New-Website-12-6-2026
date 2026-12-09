@@ -17,6 +17,16 @@ import { SearchPage } from './pages/SearchPage';
 import { ConfiguratorPage } from './pages/ConfiguratorPage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
 import {
+  BlogDetailPage,
+  BlogPage,
+  BuyingGuidesPage,
+  CaseStudiesPage,
+  CaseStudyDetailPage,
+  PhotoGalleryPage,
+  ResourcesLandingPage,
+  VideoLibraryPage,
+} from './pages/ResourcesPages';
+import {
   AccountPage,
   CartPage,
   ContactPage,
@@ -129,12 +139,28 @@ const AppShell: React.FC = () => {
       return <ProductDetailPage slug={slug} isAccessory />;
     }
 
+    // Resources Section (Main, Buying Guides, Photo Gallery, Video Library, Case Studies, Blog)
+    if (path === '/resources/') return <ResourcesLandingPage />;
+    if (path === '/buying-guides/') return <BuyingGuidesPage />;
+    if (path === '/photo-gallery/') return <PhotoGalleryPage />;
+    if (path === '/video-library/' || path === '/video-gallery/') return <VideoLibraryPage />;
+    if (path === '/case-studies/') return <CaseStudiesPage />;
+    if (path.startsWith('/case-studies/')) {
+      const slug = path.replace('/case-studies/', '').replace(/\/$/, '');
+      return <CaseStudyDetailPage slug={slug} />;
+    }
+    if (path === '/blog/') return <BlogPage />;
+    if (path.startsWith('/blog/')) {
+      const slug = path.replace('/blog/', '').replace(/\/$/, '');
+      return <BlogDetailPage slug={slug} />;
+    }
+
     // Commerce & Support Pages
     if (path === '/contact-us/') return <ContactPage />;
     if (path === '/cart/') return <CartPage />;
     if (path === '/login/' || path === '/account/') return <AccountPage />;
 
-    // All Remaining Editorial, Resources, Why Podium Pros & Footer Routes
+    // All Remaining Editorial, Why Podium Pros & Footer Routes
     return <InfoContentPage slug={path} />;
   };
 

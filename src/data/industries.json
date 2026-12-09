@@ -161,7 +161,7 @@
             "logo": "/images/industries/audio-visual/case-logo-1.webp",
             "button": {
               "label": "View Case Study",
-              "href": "/case-studies/"
+              "href": "/case-studies/toronto-international-film-festival/"
             }
           },
           {
@@ -169,7 +169,7 @@
             "logo": "/images/industries/audio-visual/case-logo-2.webp",
             "button": {
               "label": "View Case Study",
-              "href": "/case-studies/"
+              "href": "/case-studies/soundbox/"
             }
           },
           {
@@ -177,7 +177,7 @@
             "logo": "/images/industries/audio-visual/case-logo-3.webp",
             "button": {
               "label": "View Case Study",
-              "href": "/case-studies/"
+              "href": "/case-studies/q-productions/"
             }
           },
           {
@@ -185,7 +185,7 @@
             "logo": "/images/industries/audio-visual/case-logo-4.webp",
             "button": {
               "label": "View Case Study",
-              "href": "/case-studies/"
+              "href": "/case-studies/encore/"
             }
           }
         ],

@@ -281,9 +281,11 @@ export const PodiumVisualiser3D: React.FC<PodiumVisualiser3DProps> = ({
     renderer.shadowMap.enabled = !isSoftwareGl;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-    const width = container.clientWidth || 640;
-    const height = container.clientHeight || 560;
-    renderer.setSize(width, height);
+    let lastWidth = Math.max(1, Math.round(container.clientWidth || 640));
+    let lastHeight = Math.max(1, Math.round(container.clientHeight || 560));
+    renderer.setSize(lastWidth, lastHeight, false);
+    renderer.domElement.style.position = 'absolute';
+    renderer.domElement.style.inset = '0';
     renderer.domElement.style.display = 'block';
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
@@ -300,7 +302,7 @@ export const PodiumVisualiser3D: React.FC<PodiumVisualiser3DProps> = ({
     scene.environment = envTex;
     pmrem.dispose();
 
-    const camera = new THREE.PerspectiveCamera(35, width / height, 0.1, 100);
+    const camera = new THREE.PerspectiveCamera(35, lastWidth / lastHeight, 0.1, 100);
     const initialPreset = getCameraPreset('front', 5.0);
     camera.position.set(...initialPreset.pos);
 
@@ -484,14 +486,24 @@ export const PodiumVisualiser3D: React.FC<PodiumVisualiser3DProps> = ({
     controls.addEventListener('start', onControlStart);
     controls.addEventListener('change', onControlChange);
 
-    const resizeObserver = new ResizeObserver(() => {
-      if (!container) return;
-      const w = container.clientWidth || 640;
-      const h = container.clientHeight || 560;
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
-      requestRender();
+    let resizeRafId = 0;
+    let disposed = false;
+    const resizeObserver = new ResizeObserver((entries) => {
+      const entry = entries[entries.length - 1];
+      if (!entry) return;
+      const w = Math.max(1, Math.round(entry.contentRect.width || container.clientWidth || 640));
+      const h = Math.max(1, Math.round(entry.contentRect.height || container.clientHeight || 560));
+      if (w === lastWidth && h === lastHeight) return;
+      cancelAnimationFrame(resizeRafId);
+      resizeRafId = requestAnimationFrame(() => {
+        if (disposed) return;
+        lastWidth = w;
+        lastHeight = h;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h, false);
+        requestRender();
+      });
     });
     resizeObserver.observe(container);
 
@@ -522,6 +534,8 @@ export const PodiumVisualiser3D: React.FC<PodiumVisualiser3DProps> = ({
     requestRender();
 
     return () => {
+      disposed = true;
+      cancelAnimationFrame(resizeRafId);
       cancelAnimationFrame(frameId);
       clearTimeout(frameId);
       resizeObserver.disconnect();
@@ -684,7 +698,7 @@ export const PodiumVisualiser3D: React.FC<PodiumVisualiser3DProps> = ({
         {/* Dedicated Empty Ref Container for WebGLRenderer */}
         <div
           ref={mountRef}
-          className={`absolute inset-0 w-full h-full cursor-grab active:cursor-grabbing ${
+          className={`absolute inset-0 w-full h-full overflow-hidden cursor-grab active:cursor-grabbing ${
             stageMode === 'photo' ? 'invisible pointer-events-none' : ''
           }`}
         />

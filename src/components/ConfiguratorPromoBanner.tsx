@@ -190,9 +190,11 @@ const MiniPodium3D: React.FC<MiniPodium3DProps> = ({
     renderer.shadowMap.enabled = !isSoftwareGl;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-    const width = container.clientWidth || 320;
-    const height = container.clientHeight || 280;
-    renderer.setSize(width, height);
+    let lastWidth = Math.max(1, Math.round(container.clientWidth || 320));
+    let lastHeight = Math.max(1, Math.round(container.clientHeight || 280));
+    renderer.setSize(lastWidth, lastHeight, false);
+    renderer.domElement.style.position = 'absolute';
+    renderer.domElement.style.inset = '0';
     renderer.domElement.style.display = 'block';
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
@@ -208,7 +210,7 @@ const MiniPodium3D: React.FC<MiniPodium3DProps> = ({
     scene.environment = envTex;
     pmrem.dispose();
 
-    const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 100);
+    const camera = new THREE.PerspectiveCamera(34, lastWidth / lastHeight, 0.1, 100);
     camera.position.set(-1.15, 3.1, -10.8);
     camera.lookAt(0, 2.75, 0);
 
@@ -290,15 +292,23 @@ const MiniPodium3D: React.FC<MiniPodium3DProps> = ({
       });
     };
 
+    let resizeRafId = 0;
     const resizeObserver = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        const w = Math.max(1, Math.round(entry.contentRect.width));
-        const h = Math.max(1, Math.round(entry.contentRect.height));
+      const entry = entries[entries.length - 1];
+      if (!entry) return;
+      const w = Math.max(1, Math.round(entry.contentRect.width));
+      const h = Math.max(1, Math.round(entry.contentRect.height));
+      if (w === lastWidth && h === lastHeight) return;
+      cancelAnimationFrame(resizeRafId);
+      resizeRafId = requestAnimationFrame(() => {
+        if (disposed) return;
+        lastWidth = w;
+        lastHeight = h;
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
         renderer.setSize(w, h, false);
         requestRender();
-      }
+      });
     });
     resizeObserver.observe(container);
 
@@ -314,6 +324,7 @@ const MiniPodium3D: React.FC<MiniPodium3DProps> = ({
 
     return () => {
       disposed = true;
+      cancelAnimationFrame(resizeRafId);
       cancelAnimationFrame(frameId);
       clearTimeout(frameId);
       resizeObserver.disconnect();
@@ -435,7 +446,7 @@ const MiniPodium3D: React.FC<MiniPodium3DProps> = ({
         aria-label={`Interactive 3D preview of ${finish.productName} in ${finish.label}${
           logoOn ? ' with custom logo' : ''
         }${accessoriesOn ? ' and microphone and light' : ''}`}
-        className="flex-1 min-h-0 w-full"
+        className="relative flex-1 min-h-0 w-full overflow-hidden"
       />
       <div className="shrink-0 py-1.5 px-2 flex items-center justify-center gap-1.5 text-[11px] font-medium text-[#10112A]/75 border-t border-[#E6ECF2]/80 bg-[#F5F7FA]">
         <svg

@@ -1,12 +1,16 @@
 {
   "resources": [
     {
+      "name": "Buying Guides",
+      "href": "/buying-guides/"
+    },
+    {
       "name": "Photo Gallery",
       "href": "/photo-gallery/"
     },
     {
-      "name": "Video Gallery",
-      "href": "/video-gallery/"
+      "name": "Video Library",
+      "href": "/video-library/"
     },
     {
       "name": "Case Studies",
@@ -17,7 +21,7 @@
       "href": "/blog/"
     },
     {
-      "name": "Find My Podium",
+      "name": "Find Your Podium",
       "href": "/find-your-podium/"
     }
   ],

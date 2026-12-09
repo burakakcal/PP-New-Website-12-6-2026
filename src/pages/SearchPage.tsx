@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
-import { SEARCH_AND_FINDER, SEARCH_SUGGESTIONS, searchCatalog } from '../lib/catalog';
+import { SEARCH_SUGGESTIONS, searchCatalog } from '../lib/catalog';
+import { BLOG_POSTS } from '../data/resources';
 import { useApp } from '../lib/store';
 import { Link } from '../components/Link';
 import { ProductCard } from '../components/ProductGrid';
@@ -16,7 +17,17 @@ export const SearchPage: React.FC = () => {
   }, [searchParams]);
 
   const results = useMemo(() => searchCatalog(inputValue), [inputValue]);
-  const articles = SEARCH_AND_FINDER.search.sections[2].articles || [];
+  const articles = useMemo(() => {
+    const q = inputValue.trim().toLowerCase();
+    if (!q) return BLOG_POSTS.slice(0, 3);
+    const matched = BLOG_POSTS.filter(
+      (p) =>
+        p.title.toLowerCase().includes(q) ||
+        p.excerpt.toLowerCase().includes(q) ||
+        p.categoryLabel.toLowerCase().includes(q)
+    );
+    return (matched.length > 0 ? matched : BLOG_POSTS).slice(0, 3);
+  }, [inputValue]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -123,17 +134,20 @@ export const SearchPage: React.FC = () => {
 
       {/* Related Blog Articles */}
       <section className="pp-inset py-[clamp(32px,4vw,64px)] border-t border-[#D8E0EA]/80">
-        <h2 className="text-pp-35 font-semibold text-[#10112A] mb-7">
-          Related Blog Articles
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div className="flex items-end justify-between gap-4 mb-7">
+          <h2 className="text-pp-35 font-semibold text-[#10112A]">Related Blog Articles</h2>
+          <Link href="/blog/" className="text-sm font-semibold text-[#136EB4] hover:underline">
+            Explore All Articles →
+          </Link>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
           {articles.map((art) => (
             <Link
-              key={art.title}
-              href="/blog/"
+              key={art.slug}
+              href={`/blog/${art.slug}/`}
               className="group bg-[#EEF2F6] pp-radius overflow-hidden flex flex-col hover:ring-2 hover:ring-[#2490E3] transition-all"
             >
-              <div className="aspect-[16/9] overflow-hidden bg-[#D8E0EA]">
+              <div className="aspect-[16/10] overflow-hidden bg-[#D8E0EA]">
                 <img
                   src={art.image}
                   alt={art.title}
@@ -143,10 +157,15 @@ export const SearchPage: React.FC = () => {
               </div>
               <div className="p-6 flex-1 flex flex-col justify-between">
                 <div>
-                  <h3 className="text-xl font-semibold text-[#136EB4] group-hover:text-[#2490E3] leading-snug">
+                  <p className="text-xs font-semibold text-[#136EB4] mb-1.5">
+                    {art.categoryLabel} · {art.readTime}
+                  </p>
+                  <h3 className="text-lg font-semibold text-[#10112A] group-hover:text-[#136EB4] leading-snug">
                     {art.title}
                   </h3>
-                  <p className="mt-2.5 text-sm text-[#10112A]/80 leading-relaxed">{art.excerpt}</p>
+                  <p className="mt-2 text-sm text-[#10112A]/80 leading-relaxed line-clamp-3">
+                    {art.excerpt}
+                  </p>
                 </div>
                 <span className="mt-4 text-sm font-semibold text-[#136EB4]">Read article →</span>
               </div>
