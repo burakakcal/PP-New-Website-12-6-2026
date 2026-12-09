@@ -105,13 +105,32 @@ export interface CaseStudyItem {
   featuredProductSummary?: string;
 }
 
+import blogPostsData from './blogPosts.json';
+
 export type BlogCategory =
   | 'all'
-  | 'buying-guides'
+  | 'product-advice'
   | 'events-venues'
   | 'digital-av'
   | 'accessibility'
-  | 'design-branding';
+  | 'design-branding'
+  | 'public-speaking';
+
+export interface BlogImageItem {
+  src: string;
+  alt: string;
+  href?: string;
+}
+
+export type BlogContentBlock =
+  | { type: 'heading'; level: 2 | 3 | 4; text: string }
+  | { type: 'paragraph'; text: string }
+  | { type: 'list'; ordered: boolean; items: string[] }
+  | { type: 'blockquote'; text: string }
+  | { type: 'image'; src: string; alt: string; href?: string }
+  | { type: 'gallery'; images: BlogImageItem[] }
+  | { type: 'video'; embedUrl: string; title: string }
+  | { type: 'hr' };
 
 export interface BlogPostItem {
   slug: string;
@@ -120,16 +139,13 @@ export interface BlogPostItem {
   category: Exclude<BlogCategory, 'all'>;
   categoryLabel: string;
   date: string;
+  isoDate: string;
   readTime: string;
   author: string;
   image: string;
   imagePos?: string;
   featured?: boolean;
-  sections: Array<{
-    heading: string;
-    paragraphs: string[];
-    bullets?: string[];
-  }>;
+  blocks: BlogContentBlock[];
   relatedGuideSlug?: string;
   relatedProductHref?: string;
   relatedProductLabel?: string;
@@ -1629,425 +1645,16 @@ export const CASE_STUDIES: CaseStudyItem[] = [
 
 /* ============================================================================
  * 6. BLOG CONTENT HUB (/blog/ & /blog/:slug/) — Cozey-inspired 3-Col Hub
- * Preserves existing Podium Pros articles + the 10 Buying Guide articles from PDF p.15
+ * 79 real migrated Podium Pros blog articles (Case Studies excluded)
  * ==========================================================================*/
 export const BLOG_CATEGORIES: Array<{ key: BlogCategory; label: string }> = [
   { key: 'all', label: 'All Articles' },
-  { key: 'buying-guides', label: 'Buying Guides' },
+  { key: 'product-advice', label: 'Product Advice' },
   { key: 'events-venues', label: 'Events & Venues' },
   { key: 'digital-av', label: 'Digital & AV' },
   { key: 'accessibility', label: 'Accessibility' },
   { key: 'design-branding', label: 'Design & Branding' },
+  { key: 'public-speaking', label: 'Public Speaking' },
 ];
 
-export const BLOG_POSTS: BlogPostItem[] = [
-  {
-    slug: 'why-acrylic-lecterns-are-the-top-choice-for-hotels-and-event-spaces',
-    title: 'Why Acrylic Lecterns Are the Top Choice for Hotels & Event Spaces in the U.S.',
-    excerpt:
-      'Hotels and event venues across the U.S. are evolving. From corporate conferences and weddings to media events and panel discussions, presentation spaces are becoming more design-conscious and technology-driven.',
-    category: 'events-venues',
-    categoryLabel: 'Events & Venues',
-    date: 'April 2026',
-    readTime: '5 min read',
-    author: 'Podium Pros Editorial Team',
-    image: '/images/articles/blog-acrylic-hotels.webp',
-    imagePos: 'object-center',
-    featured: true,
-    relatedProductHref: '/acrylic/',
-    relatedProductLabel: 'Explore Acrylic Lecterns',
-    sections: [
-      {
-        heading: 'Visual Lightness That Complements Any Ballroom Décor',
-        paragraphs: [
-          'Modern hospitality properties host an extraordinary variety of events under one roof—a morning financial conference, an afternoon press briefing, and an evening wedding reception all in the same ballroom. Heavy traditional wooden podiums can clash with contemporary lighting, floral installations, and minimalist stage backdrops.',
-          'Optical-grade clear acrylic lecterns solve that challenge effortlessly. By letting light and venue architecture flow straight through the lectern body, models like our Column Flare and Evening Gala frame the speaker without dominating the room.',
-        ],
-      },
-      {
-        heading: 'Integrated AV Without Visual Clutter',
-        paragraphs: [
-          'One historical drawback of generic clear podiums was exposed black microphone cables hanging visibly down the center column. Podium Pros engineers discreet internal wire paths and integrated shock-mounted XLR sockets directly into our acrylic columns so stages look spotless both in person and on camera.',
-        ],
-        bullets: [
-          'Hand-polished North American cast acrylic resists yellowing and hazing.',
-          'Optional frosted panels and custom dimensional plaques add crisp brand presence.',
-          'Tailored padded shrouds and ATA road cases keep acrylic crystal-clear between events.',
-        ],
-      },
-      {
-        heading: 'Designed for Five-Star Operations',
-        paragraphs: [
-          'Whether deployed in a luxury hotel atrium or rolled onto a ballroom riser for a keynote gala, a well-crafted acrylic lectern delivers unmistakable sophistication with effortless day-to-day maintenance.',
-        ],
-      },
-    ],
-  },
-  {
-    slug: 'best-podiums-for-spring-events-2026-aluminum-and-acrylic',
-    title: 'Best Podiums for Spring Events in 2026: Why Aluminum & Acrylic Lead the Way',
-    excerpt:
-      'Spring is one of the busiest seasons for event planners, municipalities, universities, and corporate teams. From outdoor ceremonies and garden fundraisers to conference kickoffs and spring galas, venues need podiums that are durable, lightweight, stylish, and functional.',
-    category: 'events-venues',
-    categoryLabel: 'Events & Venues',
-    date: 'March 2026',
-    readTime: '6 min read',
-    author: 'Podium Pros Editorial Team',
-    image: '/images/articles/blog-spring-events.webp',
-    imagePos: 'object-[50%_20%]',
-    relatedProductHref: '/aluminum/',
-    relatedProductLabel: 'Explore Aluminum Lecterns',
-    sections: [
-      {
-        heading: 'Why Mobility Matters During Peak Spring Season',
-        paragraphs: [
-          'From ribbon-cuttings and university convocations to outdoor charity lunches and corporate town halls, spring event calendars rarely stay inside a single room. Facilities teams need podiums that move smoothly from indoor halls to sunlit patios without requiring a two-person crew.',
-          'Anodized aluminum lecterns like the VH1 Standard and CS2 weigh a fraction of traditional millwork podiums while offering integrated tilt-back casters and commercial durability.',
-        ],
-      },
-      {
-        heading: 'Sunlit Clarity & Weather-Smart Finishes',
-        paragraphs: [
-          'Outdoors and in glass-walled atriums, glare and weather exposure test lower-grade finishes quickly. Brushed anodized aluminum and UV-stable acrylic maintain crisp, camera-friendly beauty under bright daylight.',
-        ],
-        bullets: [
-          'Pair aluminum frames with anti-glare acrylic sign pockets for rapid sponsor swaps.',
-          'Add dual shock-mounted gooseneck microphones with windscreens for outdoor clarity.',
-          'Protect your finish between venues with a tailored padded shroud.',
-        ],
-      },
-    ],
-  },
-  {
-    slug: 'a-guide-to-choosing-the-right-lectern',
-    title: 'A Complete Guide to Choosing the Right Lectern for Your Space',
-    excerpt:
-      'Explore expert advice, practical considerations, and side-by-side material comparisons to select a podium that elevates every speaker and stands the test of time.',
-    category: 'buying-guides',
-    categoryLabel: 'Buying Guides',
-    date: 'March 2026',
-    readTime: '8 min read',
-    author: 'Tony Montes, Founder',
-    image: '/assets/aistudio/Lobby_Conversation_Beside_the_Interior_Podium_d6bc2c4f.jpg',
-    imagePos: 'object-[50%_20%] scale-[1.05]',
-    relatedGuideSlug: 'choosing-the-right-podium',
-    relatedProductHref: '/find-your-podium/',
-    relatedProductLabel: 'Try the Product Finder',
-    sections: [
-      {
-        heading: 'Start With How Your Space Actually Operates',
-        paragraphs: [
-          'Before falling in love with a finish, map out the day-to-day reality of your venue. Will the podium stay anchored on one auditorium stage for ten years, or roll through four different conference rooms every week? Answering that single question narrows down the ideal material and frame architecture immediately.',
-        ],
-      },
-      {
-        heading: 'Comparing the Four Core Podium Families',
-        paragraphs: [
-          'Every material brings distinct operational strengths to the stage:',
-        ],
-        bullets: [
-          'Anodized Aluminum — The benchmark for mobility, clean modern lines, and multi-room durability.',
-          'Canadian Hardwood — Warm architectural permanence for council chambers, sanctuaries, and boardrooms.',
-          'Optical Acrylic — Airy transparency for luxury hotels, weddings, and broadcast studios.',
-          'Digital & Accessible — High-impact HD branding screens and motorized 27″–40″ inclusive height travel.',
-        ],
-      },
-      {
-        heading: 'Always Plan Branding & AV Before Production',
-        paragraphs: [
-          'Factory pre-wiring for XLR microphones, LED reading lights, and power outlets ensures your lectern arrives truly stage-ready—while interchangeable signage systems keep your investment flexible as your brand evolves.',
-        ],
-      },
-    ],
-  },
-  {
-    slug: 'why-hotels-and-conference-centres-are-upgrading-to-digital-display-lecterns',
-    title: 'Why Hotels and Conference Centres Are Upgrading to Digital Display Lecterns',
-    excerpt:
-      'Discover how front-facing commercial HD displays eliminate rush signage printing, streamline ballroom turnovers, and unlock high-margin sponsor branding.',
-    category: 'digital-av',
-    categoryLabel: 'Digital & AV',
-    date: 'February 2026',
-    readTime: '6 min read',
-    author: 'Podium Pros AV Team',
-    image: '/assets/aistudio/Digital_Lecterns_for_Hotels___Event_Venues_99e95872.png',
-    imagePos: 'object-[50%_20%]',
-    relatedGuideSlug: 'digital-lecterns-for-hotels-events',
-    relatedProductHref: '/digital/',
-    relatedProductLabel: 'Explore Digital Podiums',
-    sections: [
-      {
-        heading: 'From Print Turnaround Bottlenecks to Instant Branding',
-        paragraphs: [
-          'Event planners frequently submit final sponsor logos 24 hours before a keynote—leaving venues scrambling for local print shops and double-sided tape. Digital display lecterns like the CS2 Digital and H2W Digital replace physical prints with a vivid commercial front screen that updates in seconds via USB or HDMI.',
-        ],
-      },
-      {
-        heading: 'A Built-In Revenue Stream for Hospitality & AV Teams',
-        paragraphs: [
-          'Properties that add digital lecterns to their AV packages routinely recover the upgrade investment within a single conference season through client branding upgrades, dynamic sponsor loops, and custom wedding monograms.',
-        ],
-        bullets: [
-          'Anti-glare commercial panels photograph cleanly under ballroom spotlights.',
-          'Full concealed cabling maintains a refined front-of-house silhouette.',
-          'Display rotating sponsor slides, speaker titles, or session countdowns effortlessly.',
-        ],
-      },
-    ],
-  },
-  {
-    slug: 'what-makes-a-lectern-wheelchair-accessible-a-practical-guide-to-accessible-podiums',
-    title: 'What Makes a Lectern Wheelchair Accessible? A Practical Guide',
-    excerpt:
-      'True stage inclusivity requires more than lowering a shelf. Learn the key clearance dimensions, motorized travel ranges, and ergonomic details behind accessible podium design.',
-    category: 'accessibility',
-    categoryLabel: 'Accessibility',
-    date: 'February 2026',
-    readTime: '7 min read',
-    author: 'Podium Pros Engineering',
-    image: '/assets/aistudio/accessible-podiums_d9f8efd4.png',
-    imagePos: 'object-[50%_20%]',
-    relatedGuideSlug: 'accessible-podium-buying-guide',
-    relatedProductHref: '/accessible/',
-    relatedProductLabel: 'Explore Accessible Lecterns',
-    sections: [
-      {
-        heading: 'Cantilevered Knee Clearance Is Non-Negotiable',
-        paragraphs: [
-          'Many so-called adjustable podiums only shorten a central pedestal—leaving a solid base plate that prevents wheelchair users from pulling close enough to read notes or reach the microphone comfortably. True wheelchair-accessible lecterns feature an open cantilevered lower profile that provides generous knee and footrest clearance.',
-        ],
-      },
-      {
-        heading: 'Whisper-Quiet Motorized Adjustment (27″ to 40″)',
-        paragraphs: [
-          'An inclusive lectern serves every speaker on the roster—from seated presenters and youth speakers to 6′4″ keynote hosts—with smooth vertical travel controlled via integrated buttons or Bluetooth remote.',
-        ],
-        bullets: [
-          'Supports AODA and ADA stage accessibility initiatives across municipalities, schools, and hospitals.',
-          'Preserves full front branding space and integrated microphone wiring.',
-          'Adjusts smoothly in seconds between presenters without interrupting event pacing.',
-        ],
-      },
-    ],
-  },
-  {
-    slug: 'how-to-future-proof-your-presentation-space-7-features-every-modern-lectern-should-have',
-    title: 'How to Future-Proof Your Presentation Space: 7 Features Every Modern Lectern Should Have',
-    excerpt:
-      'From concealed XLR channels and modular front panels to commercial tilt-back casters, here are the seven engineering features that protect your podium investment for decades.',
-    category: 'digital-av',
-    categoryLabel: 'Digital & AV',
-    date: 'January 2026',
-    readTime: '7 min read',
-    author: 'Tony Montes, Founder',
-    image: '/assets/aistudio/Modern_Lecterns_7_Essential_Features_80a6582e.png',
-    imagePos: 'object-center',
-    relatedGuideSlug: 'modern-lecterns-7-essential-features',
-    relatedProductHref: '/configure/',
-    relatedProductLabel: 'Launch 3D Configurator',
-    sections: [
-      {
-        heading: 'Why Engineering Details Outlast Trends',
-        paragraphs: [
-          'Audio-visual technology evolves rapidly, yet the core mechanics of a great stage lectern remain rooted in smart structural design. A modular podium built from precision aluminum extrusions can accept new microphones, updated brand panels, and refreshed accessories for more than a decade—just like the fleet serving TIFF year after year.',
-        ],
-      },
-      {
-        heading: 'The 7 Essential Modern Lectern Features',
-        paragraphs: [
-          'When evaluating lecterns for a corporate auditorium, school, or event fleet, verify these seven essentials:',
-        ],
-        bullets: [
-          '1. Internal concealed cable raceways for microphones, HDMI, and AC power.',
-          '2. Dual shock-mounted XLR microphone readiness for primary and backup audio.',
-          '3. Glare-free dimmable LED reading light that stays invisible to the audience.',
-          '4. Interchangeable front signage system (magnetic, acrylic pocket, or digital).',
-          '5. Integrated tilt-back wheels that never show on stage.',
-          '6. Angled reading deck with lip stop and laptop/tablet shelf stability.',
-          '7. Replaceable modular panels backed by North American manufacturing.',
-        ],
-      },
-    ],
-  },
-  {
-    slug: 'what-to-measure-before-buying-a-lectern',
-    title: 'What to Measure Before Buying a Lectern: The Essential Sizing Guide',
-    excerpt:
-      'Avoid doorway bottlenecks and cramped reading decks. Use these quick measurements for speaking height, reading top width, stage proportion, and storage clearance.',
-    category: 'buying-guides',
-    categoryLabel: 'Buying Guides',
-    date: 'January 2026',
-    readTime: '5 min read',
-    author: 'Podium Pros Editorial Team',
-    image: '/assets/aistudio/Lectern_Sizing___Measurement_Guide_43846836.png',
-    imagePos: 'object-center',
-    relatedGuideSlug: 'lectern-sizing-measurement-guide',
-    relatedProductHref: '/products/',
-    relatedProductLabel: 'Compare Lectern Models',
-    sections: [
-      {
-        heading: 'Reading Surface Width & Presenter Ergonomics',
-        paragraphs: [
-          'A comfortable lectern fits both the speaker and their materials. Single-presenter venues typically love a 24″–27″ reading surface, while panel moderators, award co-hosts, and AV-heavy conferences benefit from 34″+ wide-format models like our H2W line.',
-        ],
-      },
-      {
-        heading: 'Doorways, Freight Elevators & Back-of-House Storage',
-        paragraphs: [
-          'Before finalizing a wide-format lectern or ATA road case, double-check the clear opening of every door, ramp, and storage closet along your venue’s transit path.',
-        ],
-      },
-    ],
-  },
-  {
-    slug: 'digital-podium-vs-traditional-lectern-which-is-right-for-your-organization',
-    title: 'Digital Podium vs. Traditional Lectern: Which Is Right for Your Organization?',
-    excerpt:
-      'Should you invest in a commercial front-facing digital screen or timeless physical signage? Compare total cost, setup speed, and visual impact side by side.',
-    category: 'digital-av',
-    categoryLabel: 'Digital & AV',
-    date: 'December 2025',
-    readTime: '6 min read',
-    author: 'Podium Pros AV Team',
-    image: '/assets/aistudio/digital_podium_ddd00200.png',
-    imagePos: 'object-[50%_20%]',
-    relatedGuideSlug: 'digital-vs-traditional-podium',
-    relatedProductHref: '/digital/',
-    relatedProductLabel: 'Compare Digital Models',
-    sections: [
-      {
-        heading: 'When Traditional Custom Signage Wins',
-        paragraphs: [
-          'If your venue represents a single enduring identity—such as a city council chamber, corporate headquarters, university chapel, or private boardroom—a dimensional acrylic logo or custom wood seal requires zero power, zero setup, and delivers classic architectural permanence.',
-        ],
-      },
-      {
-        heading: 'When a Digital Display Pays for Itself',
-        paragraphs: [
-          'If you host dozens of outside corporate groups, sponsors, or wedding clients each year, a digital podium removes recurring print costs and lets your team deliver custom stage visuals on demand.',
-        ],
-      },
-    ],
-  },
-  {
-    slug: 'how-to-choose-a-lectern-for-a-boardroom-a-complete-buyers-guide',
-    title: "How to Choose a Lectern for a Boardroom: A Complete Buyer's Guide",
-    excerpt:
-      'From hand-rubbed Canadian hardwood stains to compact aluminum silhouettes, learn how to select an executive lectern that harmonizes with boardroom architecture.',
-    category: 'design-branding',
-    categoryLabel: 'Design & Branding',
-    date: 'December 2025',
-    readTime: '6 min read',
-    author: 'Podium Pros Design Team',
-    image: '/assets/aistudio/North_Albion_Collegiate_Podium_Presentation_decab475.jpg',
-    imagePos: 'object-[50%_20%] scale-[1.05]',
-    relatedGuideSlug: 'boardroom-lectern-buying-guide',
-    relatedProductHref: '/wood/',
-    relatedProductLabel: 'Explore Wood Lecterns',
-    sections: [
-      {
-        heading: 'Harmonizing With Architectural Finishes',
-        paragraphs: [
-          'Executive boardrooms are carefully composed environments of millwork, glass, and acoustic stone. Choosing a lectern with custom wood stain matching or subtle anodized aluminum lets the piece feel built into the room rather than wheeled in as an afterthought.',
-        ],
-      },
-      {
-        heading: 'Quiet Power & Hybrid Readiness',
-        paragraphs: [
-          'Discreet power and USB connections on the inner shelf keep executive tablets and laptops charged during board meetings and investor webcasts without trailing cords across the carpet.',
-        ],
-      },
-    ],
-  },
-  {
-    slug: 'choosing-the-right-lectern-for-colleges-universities',
-    title: 'Choosing the Right Lectern for Colleges & Universities',
-    excerpt:
-      'How campus facilities and AV teams select durable, accessible, crest-ready lecterns for lecture halls, student centers, and annual convocations.',
-    category: 'accessibility',
-    categoryLabel: 'Accessibility',
-    date: 'November 2025',
-    readTime: '7 min read',
-    author: 'Podium Pros Editorial Team',
-    image: '/assets/aistudio/Lectern_Buying_Guide_for_Education_434d8079.jpg',
-    imagePos: 'object-[50%_18%]',
-    relatedGuideSlug: 'lectern-buying-guide-for-education',
-    relatedProductHref: '/industries/schools/',
-    relatedProductLabel: 'Explore School Solutions',
-    sections: [
-      {
-        heading: 'Balancing Daily Classroom Duty With Convocation Prestige',
-        paragraphs: [
-          'Higher education spaces work hard—supporting back-to-back lectures Monday through Friday and formal donor or graduation ceremonies on weekends. Interchangeable faculty signage lets a single fleet serve every department seamlessly.',
-        ],
-      },
-      {
-        heading: 'Building Inclusive Lecture Stages',
-        paragraphs: [
-          'Standardizing on motorized height-adjustable accessible lecterns across new auditoriums guarantees every faculty member, guest scholar, and graduating student can present comfortably.',
-        ],
-      },
-    ],
-  },
-  {
-    slug: 'how-to-choose-the-right-podium-for-awards-ceremonies-year-end-events',
-    title: 'How to Choose the Right Podium for Awards Ceremonies & Year-End Events',
-    excerpt:
-      'Make every trophy presentation and acceptance speech camera-ready with the right podium width, glare-free branding, and dual-microphone spacing.',
-    category: 'design-branding',
-    categoryLabel: 'Design & Branding',
-    date: 'November 2025',
-    readTime: '5 min read',
-    author: 'Podium Pros Editorial Team',
-    image: '/assets/aistudio/Award_Ceremonies_6b74cbb8.png',
-    imagePos: 'object-[50%_20%]',
-    relatedGuideSlug: 'podiums-for-award-ceremonies',
-    relatedProductHref: '/signage/',
-    relatedProductLabel: 'Explore Custom Signage',
-    sections: [
-      {
-        heading: 'Designing for Press Cameras & Highlight Reels',
-        paragraphs: [
-          'At awards galas, the podium sits center frame in nearly every photograph shared online the next morning. Dimensional raised acrylic logos, matte anti-glare finishes, and clean stage proportions ensure your event identity looks razor-sharp under flash photography.',
-        ],
-      },
-      {
-        heading: 'Dual Presenters & Smooth Transitions',
-        paragraphs: [
-          'When co-hosts present awards together, dual gooseneck microphones and an uncluttered reading top keep scripts, envelopes, and water glasses neatly out of camera view.',
-        ],
-      },
-    ],
-  },
-  {
-    slug: 'what-information-should-you-have-before-requesting-a-lectern-quote',
-    title: 'What Information Should You Have Before Requesting a Lectern Quote?',
-    excerpt:
-      'A quick five-point checklist to help your team receive an accurate quote, branding proof, and delivery schedule on the very first call.',
-    category: 'buying-guides',
-    categoryLabel: 'Buying Guides',
-    date: 'October 2025',
-    readTime: '4 min read',
-    author: 'Podium Pros Sales Team',
-    image: '/assets/aistudio/Your_Lectern_Purchasing_Checklist_f7639df4.jpg',
-    imagePos: 'object-[50%_18%]',
-    relatedGuideSlug: 'your-lectern-purchasing-checklist',
-    relatedProductHref: '/contact-us/',
-    relatedProductLabel: 'Request a Custom Quote',
-    sections: [
-      {
-        heading: 'Five Details That Fast-Track Your Custom Proof',
-        paragraphs: [
-          'Our Barrie, Ontario team can turn around formal quotes and custom branding mockups rapidly when you share five straightforward details upfront:',
-        ],
-        bullets: [
-          'Preferred material or model style (or let our team recommend options for your room).',
-          'Target event or installation date so we align Canadian production and freight.',
-          'Vector logo artwork (.AI, .EPS, or vector .PDF) plus brand Pantone or hex colours.',
-          'Required AV add-ons: single or dual gooseneck microphones, LED light, power/USB.',
-          'Delivery address and whether loading dock or liftgate service is required.',
-        ],
-      },
-    ],
-  },
-];
+export const BLOG_POSTS: BlogPostItem[] = blogPostsData as BlogPostItem[];

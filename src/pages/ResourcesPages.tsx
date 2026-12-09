@@ -24,6 +24,7 @@ import {
   RESOURCES_LANDING,
   VIDEO_LIBRARY_ITEMS,
   type BlogCategory,
+  type BlogContentBlock,
   type BuyingGuideItem,
   type PhotoGalleryCategory,
   type VideoCategory,
@@ -1291,10 +1292,22 @@ export const CaseStudyDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
 
 /* ============================================================================
  * 7. BLOG CONTENT HUB (/blog/) — Cozey-inspired 3-Column Filterable Hub
+ * 79 migrated Podium Pros blog articles with category tabs, live search & Load More
  * ==========================================================================*/
+const BLOG_PAGE_SIZE = 12;
+
 export const BlogPage: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<BlogCategory>('all');
   const [searchTerm, setSearchTerm] = useState('');
+  const [visibleCount, setVisibleCount] = useState(BLOG_PAGE_SIZE);
+
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = { all: BLOG_POSTS.length };
+    for (const post of BLOG_POSTS) {
+      counts[post.category] = (counts[post.category] || 0) + 1;
+    }
+    return counts;
+  }, []);
 
   const filteredPosts = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
@@ -1302,17 +1315,36 @@ export const BlogPage: React.FC = () => {
       const catMatch = selectedCategory === 'all' || post.category === selectedCategory;
       if (!catMatch) return false;
       if (!q) return true;
-      return (
+      if (
         post.title.toLowerCase().includes(q) ||
         post.excerpt.toLowerCase().includes(q) ||
         post.categoryLabel.toLowerCase().includes(q)
-      );
+      ) {
+        return true;
+      }
+      return post.blocks.some((b) => {
+        if ('text' in b && b.text.toLowerCase().includes(q)) return true;
+        if ('items' in b && b.items.some((it) => it.toLowerCase().includes(q))) return true;
+        return false;
+      });
     });
   }, [selectedCategory, searchTerm]);
 
   const showSpotlight = selectedCategory === 'all' && !searchTerm.trim();
   const spotlightPost = showSpotlight ? filteredPosts[0] : null;
-  const gridPosts = showSpotlight ? filteredPosts.slice(1) : filteredPosts;
+  const allGridPosts = showSpotlight ? filteredPosts.slice(1) : filteredPosts;
+  const visibleGridPosts = allGridPosts.slice(0, visibleCount);
+  const remainingCount = Math.max(0, allGridPosts.length - visibleGridPosts.length);
+
+  const handleCategoryChange = (cat: BlogCategory) => {
+    setSelectedCategory(cat);
+    setVisibleCount(BLOG_PAGE_SIZE);
+  };
+
+  const handleSearchChange = (value: string) => {
+    setSearchTerm(value);
+    setVisibleCount(BLOG_PAGE_SIZE);
+  };
 
   return (
     <div>
@@ -1320,8 +1352,8 @@ export const BlogPage: React.FC = () => {
       <PageHero
         eyebrow="Resources"
         title="Podium Pros Blog"
-        image="/images/articles/blog-spring-events.webp"
-        imagePosition="object-[50%_20%]"
+        image="/assets/aistudio/Podium-Pros-March-Blog-2_bfb24c19.jpg"
+        imagePosition="object-[50%_18%]"
         buttonLabel="Design Your Own Podium"
         buttonHref="/configure/"
       />
@@ -1348,7 +1380,7 @@ export const BlogPage: React.FC = () => {
             <input
               type="search"
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={(e) => handleSearchChange(e.target.value)}
               placeholder="Search articles & topics..."
               aria-label="Search blog articles"
               className="w-full h-11 pl-11 pr-4 rounded-full bg-[#EEF2F6] border border-[#D8E0EA] text-sm text-[#10112A] placeholder:text-[#10112A]/55 focus:bg-[#F8F9FA] focus:border-[#2490E3] focus:outline-none transition-colors"
@@ -1364,25 +1396,30 @@ export const BlogPage: React.FC = () => {
         >
           {BLOG_CATEGORIES.map((cat) => {
             const isActive = selectedCategory === cat.key;
+            const count = categoryCounts[cat.key] || 0;
             return (
               <button
                 key={cat.key}
                 type="button"
                 role="tab"
                 aria-selected={isActive}
-                onClick={() => setSelectedCategory(cat.key)}
+                onClick={() => handleCategoryChange(cat.key)}
                 className={`px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                   isActive
                     ? 'bg-[#136EB4] text-[#F8F9FA]'
                     : 'bg-[#EEF2F6] text-[#10112A] hover:bg-[#DCE8F3] hover:text-[#136EB4]'
                 }`}
               >
-                {cat.label}
+                {cat.label}{' '}
+                <span className={isActive ? 'text-[#F8F9FA]/80' : 'text-[#10112A]/50'}>
+                  ({count})
+                </span>
               </button>
             );
           })}
           <span className="ml-auto text-xs font-medium text-[#10112A]/60 tabular-nums">
-            {filteredPosts.length} {filteredPosts.length === 1 ? 'article' : 'articles'}
+            Showing {filteredPosts.length}{' '}
+            {filteredPosts.length === 1 ? 'article' : 'articles'}
           </span>
         </div>
       </section>
@@ -1394,25 +1431,26 @@ export const BlogPage: React.FC = () => {
             href={`/blog/${spotlightPost.slug}/`}
             className="group grid grid-cols-1 lg:grid-cols-[1.25fr_1fr] bg-[#EEF2F6] pp-radius overflow-hidden items-stretch"
           >
-            <div className="aspect-[16/10] lg:aspect-auto lg:h-full overflow-hidden bg-[#D8E0EA]">
+            <div className="relative aspect-[16/10] lg:aspect-auto lg:h-full overflow-hidden bg-[#D8E0EA]">
               <img
                 src={spotlightPost.image}
                 alt={spotlightPost.title}
-                className={`w-full h-full object-cover ${spotlightPost.imagePos || 'object-center'} group-hover:scale-[1.07] transition-transform duration-300`}
+                className={`w-full h-full object-cover ${spotlightPost.imagePos || 'object-center'} group-hover:scale-[1.05] transition-transform duration-300`}
               />
+              <span className="absolute top-4 left-4 z-10 inline-flex items-center px-3.5 py-1 rounded-full bg-[#1E75C4] text-[#F8F9FA] border border-white/85 text-[11px] font-semibold uppercase tracking-[0.06em] shadow-sm">
+                {spotlightPost.categoryLabel}
+              </span>
             </div>
             <div className="p-[clamp(24px,3.2vw,52px)] flex flex-col justify-center">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#136EB4]">
-                <span>{spotlightPost.categoryLabel}</span>
+              <div className="flex flex-wrap items-center gap-2 text-xs text-[#10112A]/65 font-medium">
+                <span>{spotlightPost.date}</span>
                 <span aria-hidden="true">·</span>
-                <span className="text-[#10112A]/65 font-medium">{spotlightPost.date}</span>
-                <span aria-hidden="true">·</span>
-                <span className="text-[#10112A]/65 font-medium">{spotlightPost.readTime}</span>
+                <span>{spotlightPost.readTime}</span>
               </div>
               <h3 className="mt-3 text-pp-35 font-semibold text-[#10112A] group-hover:text-[#136EB4] transition-colors leading-tight pp-balance">
                 {spotlightPost.title}
               </h3>
-              <p className="mt-4 text-base text-[#10112A]/80 leading-relaxed">
+              <p className="mt-4 text-base text-[#10112A]/80 leading-relaxed line-clamp-4">
                 {spotlightPost.excerpt}
               </p>
               <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#136EB4] group-hover:gap-3 transition-all">
@@ -1426,19 +1464,21 @@ export const BlogPage: React.FC = () => {
 
       {/* 3-Column Editorial Article Grid */}
       <section className="pp-inset pb-[clamp(44px,5vw,88px)]">
-        {gridPosts.length === 0 ? (
+        {visibleGridPosts.length === 0 ? (
           <div className="bg-[#EEF2F6] pp-radius p-12 text-center space-y-4">
             <p className="text-lg font-semibold text-[#10112A]">
               No articles matched your search.
             </p>
             <p className="text-sm text-[#10112A]/70">
-              Try another keyword or clear your category filter to browse all Podium Pros guides.
+              Try another keyword or clear your category filter to browse all {BLOG_POSTS.length}{' '}
+              Podium Pros articles.
             </p>
             <button
               type="button"
               onClick={() => {
                 setSelectedCategory('all');
                 setSearchTerm('');
+                setVisibleCount(BLOG_PAGE_SIZE);
               }}
               className="pp-btn-primary text-sm cursor-pointer"
             >
@@ -1446,49 +1486,64 @@ export const BlogPage: React.FC = () => {
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12">
-            {gridPosts.map((post) => (
-              <article key={post.slug} className="group flex flex-col">
-                <Link
-                  href={`/blog/${post.slug}/`}
-                  className="block aspect-[16/10] pp-radius overflow-hidden bg-[#EEF2F6]"
-                >
-                  <img
-                    src={post.image}
-                    alt={post.title}
-                    loading="lazy"
-                    className={`w-full h-full object-cover ${post.imagePos || 'object-center'} group-hover:scale-[1.08] transition-transform duration-300`}
-                  />
-                </Link>
-
-                <div className="mt-4 flex-1 flex flex-col">
-                  <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#10112A]/65">
-                    <span className="font-semibold text-[#136EB4]">{post.categoryLabel}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{post.date}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{post.readTime}</span>
-                  </div>
-
-                  <h3 className="mt-2 text-xl font-semibold text-[#10112A] group-hover:text-[#136EB4] transition-colors leading-snug">
-                    <Link href={`/blog/${post.slug}/`}>{post.title}</Link>
-                  </h3>
-
-                  <p className="mt-2.5 text-sm text-[#10112A]/75 leading-relaxed line-clamp-3 flex-1">
-                    {post.excerpt}
-                  </p>
-
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12">
+              {visibleGridPosts.map((post) => (
+                <article key={post.slug} className="group flex flex-col">
                   <Link
                     href={`/blog/${post.slug}/`}
-                    className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#136EB4] group-hover:gap-2.5 transition-all"
+                    className="relative block aspect-[16/10] pp-radius overflow-hidden bg-[#EEF2F6]"
                   >
-                    <span>Read Article</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <img
+                      src={post.image}
+                      alt={post.title}
+                      loading="lazy"
+                      className={`w-full h-full object-cover ${post.imagePos || 'object-center'} group-hover:scale-[1.05] transition-transform duration-300`}
+                    />
+                    <span className="absolute top-3.5 left-3.5 z-10 inline-flex items-center px-3.5 py-1 rounded-full bg-[#1E75C4] text-[#F8F9FA] border border-white/85 text-[11px] font-semibold uppercase tracking-[0.06em] shadow-sm">
+                      {post.categoryLabel}
+                    </span>
                   </Link>
-                </div>
-              </article>
-            ))}
-          </div>
+
+                  <div className="mt-4 flex-1 flex flex-col">
+                    <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#10112A]/65">
+                      <span>{post.date}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{post.readTime}</span>
+                    </div>
+
+                    <h3 className="mt-2 text-xl font-semibold text-[#10112A] group-hover:text-[#136EB4] transition-colors leading-snug">
+                      <Link href={`/blog/${post.slug}/`}>{post.title}</Link>
+                    </h3>
+
+                    <p className="mt-2.5 text-sm text-[#10112A]/75 leading-relaxed line-clamp-3 flex-1">
+                      {post.excerpt}
+                    </p>
+
+                    <Link
+                      href={`/blog/${post.slug}/`}
+                      className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#136EB4] group-hover:gap-2.5 transition-all"
+                    >
+                      <span>Read Article</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </Link>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            {remainingCount > 0 && (
+              <div className="mt-14 text-center">
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount((c) => c + BLOG_PAGE_SIZE)}
+                  className="pp-btn-outline cursor-pointer"
+                >
+                  Load More Articles ({remainingCount} remaining)
+                </button>
+              </div>
+            )}
+          </>
         )}
       </section>
 
@@ -1499,13 +1554,251 @@ export const BlogPage: React.FC = () => {
 };
 
 /* ============================================================================
+ * SAFE INLINE MARKDOWN RENDERER FOR MIGRATED BLOG CONTENT
+ * Supports [label](href), **bold**, and *italic* using React elements (no raw HTML)
+ * ==========================================================================*/
+const RichInlineText: React.FC<{ text: string }> = ({ text }) => {
+  const tokenRegex = /(\[[^\]]+\]\([^)]+\)|\*\*[^*]+\*\*|\*[^*]+\*)/g;
+  const parts = text.split(tokenRegex);
+
+  return (
+    <>
+      {parts.map((part, idx) => {
+        if (!part) return null;
+
+        // Markdown link: [label](href)
+        const linkMatch = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+        if (linkMatch) {
+          const [, rawLabel, href] = linkMatch;
+          const isInternal = href.startsWith('/');
+          const cleanLabel = rawLabel.replace(/^\*\*|\*\*$/g, '');
+          const isBoldLink = rawLabel.startsWith('**') && rawLabel.endsWith('**');
+          const linkClass = `text-[#136EB4] underline decoration-[#136EB4]/35 underline-offset-2 hover:text-[#2490E3] hover:decoration-[#2490E3] transition-colors ${
+            isBoldLink ? 'font-semibold' : 'font-medium'
+          }`;
+          if (isInternal) {
+            return (
+              <Link key={idx} href={href} className={linkClass}>
+                {cleanLabel}
+              </Link>
+            );
+          }
+          return (
+            <a
+              key={idx}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={linkClass}
+            >
+              {cleanLabel}
+            </a>
+          );
+        }
+
+        // Bold: **text**
+        const boldMatch = part.match(/^\*\*([^*]+)\*\*$/);
+        if (boldMatch) {
+          return (
+            <strong key={idx} className="font-semibold text-[#10112A]">
+              {boldMatch[1]}
+            </strong>
+          );
+        }
+
+        // Italic: *text*
+        const italicMatch = part.match(/^\*([^*]+)\*$/);
+        if (italicMatch) {
+          return (
+            <em key={idx} className="italic">
+              {italicMatch[1]}
+            </em>
+          );
+        }
+
+        return <React.Fragment key={idx}>{part}</React.Fragment>;
+      })}
+    </>
+  );
+};
+
+const BlogBlockRenderer: React.FC<{ block: BlogContentBlock }> = ({ block }) => {
+  switch (block.type) {
+    case 'heading': {
+      if (block.level === 2) {
+        return (
+          <h2 className="pt-4 text-pp-30 font-semibold text-[#10112A] leading-snug pp-balance">
+            <RichInlineText text={block.text} />
+          </h2>
+        );
+      }
+      if (block.level === 3) {
+        return (
+          <h3 className="pt-2 text-xl sm:text-2xl font-semibold text-[#10112A] leading-snug">
+            <RichInlineText text={block.text} />
+          </h3>
+        );
+      }
+      return (
+        <h4 className="pt-1 text-lg font-semibold text-[#136EB4] leading-snug">
+          <RichInlineText text={block.text} />
+        </h4>
+      );
+    }
+
+    case 'paragraph':
+      return (
+        <p className="text-base sm:text-[17px] text-[#10112A]/85 leading-[1.78]">
+          <RichInlineText text={block.text} />
+        </p>
+      );
+
+    case 'list':
+      if (block.ordered) {
+        return (
+          <ol className="space-y-3 bg-[#EEF2F6] pp-radius p-6">
+            {block.items.map((item, idx) => (
+              <li
+                key={idx}
+                className="flex items-start gap-3 text-sm sm:text-base text-[#10112A]/85 leading-relaxed"
+              >
+                <span className="w-6 h-6 rounded-full bg-[#136EB4] text-[#F8F9FA] text-xs font-semibold flex items-center justify-center shrink-0 mt-0.5 tabular-nums">
+                  {idx + 1}
+                </span>
+                <span className="flex-1">
+                  <RichInlineText text={item} />
+                </span>
+              </li>
+            ))}
+          </ol>
+        );
+      }
+      return (
+        <ul className="space-y-2.5 bg-[#EEF2F6] pp-radius p-6">
+          {block.items.map((item, idx) => (
+            <li
+              key={idx}
+              className="flex items-start gap-3 text-sm sm:text-base text-[#10112A]/85 leading-relaxed"
+            >
+              <Check className="w-4 h-4 text-[#136EB4] mt-1 shrink-0" />
+              <span className="flex-1">
+                <RichInlineText text={item} />
+              </span>
+            </li>
+          ))}
+        </ul>
+      );
+
+    case 'blockquote':
+      return (
+        <blockquote className="bg-[#EEF2F6] pp-radius px-6 sm:px-8 py-6 text-lg sm:text-xl font-medium text-[#10112A] leading-relaxed italic">
+          <RichInlineText text={block.text} />
+        </blockquote>
+      );
+
+    case 'image': {
+      const figure = (
+        <figure className="my-2">
+          <div className="pp-radius overflow-hidden bg-[#EEF2F6] border border-[#D8E0EA]/60">
+            <img
+              src={block.src}
+              alt={block.alt || 'Podium Pros lectern photo'}
+              loading="lazy"
+              className="w-full max-h-[540px] object-contain mx-auto bg-[#F8F9FA]"
+            />
+          </div>
+          {block.alt && block.alt.length > 3 && (
+            <figcaption className="mt-2.5 text-xs sm:text-sm text-[#10112A]/60 text-center">
+              {block.alt}
+            </figcaption>
+          )}
+        </figure>
+      );
+      if (block.href && block.href.startsWith('/')) {
+        return (
+          <Link href={block.href} className="block hover:opacity-95 transition-opacity">
+            {figure}
+          </Link>
+        );
+      }
+      return figure;
+    }
+
+    case 'gallery':
+      return (
+        <div
+          className={`grid grid-cols-1 gap-4 my-2 ${
+            block.images.length === 2
+              ? 'sm:grid-cols-2'
+              : 'sm:grid-cols-2 lg:grid-cols-3'
+          }`}
+        >
+          {block.images.map((img, idx) => {
+            const card = (
+              <figure key={idx} className="flex flex-col">
+                <div className="aspect-[4/3] pp-radius overflow-hidden bg-[#EEF2F6] border border-[#D8E0EA]/60">
+                  <img
+                    src={img.src}
+                    alt={img.alt || `Gallery image ${idx + 1}`}
+                    loading="lazy"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                {img.alt && img.alt.length > 3 && (
+                  <figcaption className="mt-2 text-xs text-[#10112A]/60 text-center">
+                    {img.alt}
+                  </figcaption>
+                )}
+              </figure>
+            );
+            if (img.href && img.href.startsWith('/')) {
+              return (
+                <Link
+                  key={idx}
+                  href={img.href}
+                  className="block hover:opacity-95 transition-opacity"
+                >
+                  {card}
+                </Link>
+              );
+            }
+            return card;
+          })}
+        </div>
+      );
+
+    case 'video':
+      return (
+        <div className="aspect-video pp-radius overflow-hidden bg-[#10112A] my-2 shadow-sm">
+          <iframe
+            src={block.embedUrl}
+            title={block.title}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+            className="w-full h-full border-0"
+          />
+        </div>
+      );
+
+    case 'hr':
+      return <hr className="border-t border-[#D8E0EA] my-6" />;
+
+    default:
+      return null;
+  }
+};
+
+/* ============================================================================
  * 8. SINGLE BLOG ARTICLE PAGE (/blog/:slug/)
  * Treats hero image like the single Case Study, full structured article body
  * underneath, plus 3 Suggested Articles below!
  * ==========================================================================*/
 export const BlogDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
   const clean = slug.replace(/^\/+|\/+$/g, '').toLowerCase();
-  const post = BLOG_POSTS.find((p) => p.slug === clean) || BLOG_POSTS[0];
+  const post =
+    BLOG_POSTS.find((p) => p.slug === clean) ||
+    BLOG_POSTS.find((p) => p.slug.startsWith(clean) || clean.startsWith(p.slug)) ||
+    BLOG_POSTS[0];
 
   const suggested = useMemo(() => {
     const sameCat = BLOG_POSTS.filter((p) => p.slug !== post.slug && p.category === post.category);
@@ -1520,7 +1813,7 @@ export const BlogDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
         eyebrow={post.categoryLabel}
         title={post.title}
         image={post.image}
-        imagePosition={post.imagePos || 'object-center'}
+        imagePosition={post.imagePos || 'object-[50%_20%]'}
         buttonLabel="Design Your Own Podium"
         buttonHref="/configure/"
         titleMaxWidth="max-w-[24ch]"
@@ -1548,35 +1841,9 @@ export const BlogDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
             </div>
           </div>
 
-          <p className="mt-8 text-pp-25 font-medium text-[#10112A] leading-relaxed">
-            {post.excerpt}
-          </p>
-
-          <div className="mt-10 space-y-10">
-            {post.sections.map((sec) => (
-              <section key={sec.heading}>
-                <h2 className="text-pp-30 font-semibold text-[#10112A] leading-snug">
-                  {sec.heading}
-                </h2>
-                <div className="mt-4 space-y-4 text-base sm:text-[17px] text-[#10112A]/85 leading-[1.75]">
-                  {sec.paragraphs.map((p) => (
-                    <p key={p}>{p}</p>
-                  ))}
-                </div>
-                {sec.bullets && (
-                  <ul className="mt-5 space-y-2.5 bg-[#EEF2F6] pp-radius p-6">
-                    {sec.bullets.map((b) => (
-                      <li
-                        key={b}
-                        className="flex items-start gap-3 text-sm sm:text-base text-[#10112A]/85 leading-relaxed"
-                      >
-                        <Check className="w-4 h-4 text-[#136EB4] mt-1 shrink-0" />
-                        <span>{b}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
+          <div className="mt-8 space-y-5">
+            {post.blocks.map((block, idx) => (
+              <BlogBlockRenderer key={`${post.slug}-b-${idx}`} block={block} />
             ))}
           </div>
 
@@ -1647,18 +1914,21 @@ export const BlogDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
               <article key={item.slug} className="group flex flex-col">
                 <Link
                   href={`/blog/${item.slug}/`}
-                  className="block aspect-[16/10] pp-radius overflow-hidden bg-[#EEF2F6]"
+                  className="relative block aspect-[16/10] pp-radius overflow-hidden bg-[#EEF2F6]"
                 >
                   <img
                     src={item.image}
                     alt={item.title}
                     loading="lazy"
-                    className={`w-full h-full object-cover ${item.imagePos || 'object-center'} group-hover:scale-[1.08] transition-transform duration-300`}
+                    className={`w-full h-full object-cover ${item.imagePos || 'object-center'} group-hover:scale-[1.05] transition-transform duration-300`}
                   />
+                  <span className="absolute top-3.5 left-3.5 z-10 inline-flex items-center px-3.5 py-1 rounded-full bg-[#1E75C4] text-[#F8F9FA] border border-white/85 text-[11px] font-semibold uppercase tracking-[0.06em] shadow-sm">
+                    {item.categoryLabel}
+                  </span>
                 </Link>
                 <div className="mt-4 flex-1 flex flex-col">
                   <div className="flex items-center gap-1.5 text-xs text-[#10112A]/65">
-                    <span className="font-semibold text-[#136EB4]">{item.categoryLabel}</span>
+                    <span>{item.date}</span>
                     <span aria-hidden="true">·</span>
                     <span>{item.readTime}</span>
                   </div>
