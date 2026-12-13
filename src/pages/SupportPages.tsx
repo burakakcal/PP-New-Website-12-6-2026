@@ -27,8 +27,8 @@ const SupportHero: React.FC<{
   imagePosition?: string;
 }> = ({ title, subtitle, image, imagePosition = 'object-center' }) => (
   <section
-    className="relative overflow-hidden bg-[#10112A] text-[#F8F9FA] pp-inset pb-[clamp(44px,5vw,84px)]"
-    style={{ paddingTop: 'calc(var(--pp-header-h) + clamp(36px, 4.2vw, 72px))' }}
+    className="relative overflow-hidden bg-[#10112A] text-[#F8F9FA] pp-inset flex flex-col justify-end min-h-[clamp(280px,24vw,420px)] pb-[clamp(36px,4vw,64px)]"
+    style={{ paddingTop: 'calc(var(--pp-header-h) + clamp(32px, 3.5vw, 60px))' }}
   >
     {image && (
       <>
@@ -48,9 +48,9 @@ const SupportHero: React.FC<{
         />
       </>
     )}
-    <div className="relative z-10 max-w-3xl">
-      <h1 className="text-pp-hero-57 font-semibold leading-[1.15] pp-balance">{title}</h1>
-      <p className="mt-4 text-pp-20 text-[#F8F9FA]/88 leading-relaxed">{subtitle}</p>
+    <div className="relative z-10 max-w-5xl">
+      <h1 className="text-pp-hero-57 font-semibold leading-[1.15]">{title}</h1>
+      <p className="mt-3.5 text-pp-20 text-[#F8F9FA]/88 leading-relaxed max-w-[44em]">{subtitle}</p>
     </div>
   </section>
 );
@@ -334,12 +334,12 @@ export const ShippingPage: React.FC = () => {
       </section>
 
       {/* Carefully packed for the journey */}
-      <section className="pp-inset pb-[clamp(44px,5vw,88px)]">
-        <div className="max-w-3xl mb-[clamp(24px,2.8vw,44px)]">
-          <h2 className="text-pp-45 font-semibold text-[#10112A] pp-balance">
+      <section className="pp-inset pb-[clamp(36px,4.2vw,72px)]">
+        <div className="mb-[clamp(20px,2.2vw,36px)]">
+          <h2 className="text-pp-40 font-semibold text-[#10112A] leading-[1.18]">
             Carefully packed for the journey
           </h2>
-          <p className="mt-3 text-pp-20 text-[#10112A]/75 leading-relaxed">
+          <p className="mt-2.5 text-pp-20 text-[#10112A]/75 leading-relaxed max-w-[48em]">
             Our packaging is selected to suit your product and shipping method, helping protect your
             lectern during transportation.
           </p>
@@ -369,12 +369,12 @@ export const ShippingPage: React.FC = () => {
       </section>
 
       {/* Freight delivery options — Interactive Tabs */}
-      <section className="pp-inset pb-[clamp(48px,5.2vw,92px)]">
-        <div className="max-w-3xl mb-[clamp(24px,2.8vw,40px)]">
-          <h2 className="text-pp-45 font-semibold text-[#10112A] pp-balance">
+      <section className="pp-inset pb-[clamp(36px,4.2vw,72px)]">
+        <div className="mb-[clamp(20px,2.2vw,34px)]">
+          <h2 className="text-pp-40 font-semibold text-[#10112A] leading-[1.18]">
             Freight delivery options
           </h2>
-          <p className="mt-3 text-pp-20 text-[#10112A]/75 leading-relaxed">
+          <p className="mt-2.5 text-pp-20 text-[#10112A]/75 leading-relaxed max-w-[48em]">
             Selecting the appropriate freight service helps ensure your order arrives at a location
             equipped to receive it.
           </p>
@@ -435,9 +435,9 @@ export const ShippingPage: React.FC = () => {
       </section>
 
       {/* Before your order arrives — 4 Steps */}
-      <section className="pp-inset pb-[clamp(48px,5.2vw,92px)]">
-        <div className="max-w-3xl mb-[clamp(24px,2.8vw,44px)]">
-          <h2 className="text-pp-45 font-semibold text-[#10112A] pp-balance">
+      <section className="pp-inset pb-[clamp(36px,4.2vw,72px)]">
+        <div className="mb-[clamp(20px,2.2vw,36px)]">
+          <h2 className="text-pp-40 font-semibold text-[#10112A] leading-[1.18]">
             Before your order arrives
           </h2>
         </div>
@@ -459,9 +459,9 @@ export const ShippingPage: React.FC = () => {
       </section>
 
       {/* Shipping FAQs — 3 Grouped Accordions */}
-      <section className="pp-inset pb-[clamp(48px,5.2vw,92px)]">
-        <div className="max-w-3xl mb-[clamp(24px,2.8vw,44px)]">
-          <h2 className="text-pp-45 font-semibold text-[#10112A] pp-balance">
+      <section className="pp-inset pb-[clamp(36px,4.2vw,72px)]">
+        <div className="mb-[clamp(20px,2.2vw,36px)]">
+          <h2 className="text-pp-40 font-semibold text-[#10112A] leading-[1.18]">
             Frequently Asked Questions
           </h2>
         </div>
@@ -1018,9 +1018,9 @@ export const InstallationGuidesPage: React.FC = () => {
       </section>
 
       {/* Explore more installation guides */}
-      <section className="pp-inset pb-[clamp(48px,5.2vw,92px)]">
-        <div className="max-w-3xl mb-[clamp(24px,2.8vw,44px)]">
-          <h2 className="text-pp-45 font-semibold text-[#10112A] pp-balance">
+      <section className="pp-inset pb-[clamp(36px,4.2vw,72px)]">
+        <div className="mb-[clamp(20px,2.2vw,36px)]">
+          <h2 className="text-pp-40 font-semibold text-[#10112A] leading-[1.18]">
             Explore more installation guides
           </h2>
         </div>
@@ -1188,12 +1188,12 @@ export const CareInstructionsPage: React.FC = () => {
       />
 
       {/* Cleaning Your Lectern */}
-      <section className="pp-inset py-[clamp(44px,5vw,88px)]">
-        <div className="max-w-3xl mb-[clamp(28px,3vw,48px)]">
-          <h2 className="text-pp-45 font-semibold text-[#10112A] pp-balance">
+      <section className="pp-inset py-[clamp(36px,4.2vw,72px)]">
+        <div className="mb-[clamp(22px,2.4vw,38px)]">
+          <h2 className="text-pp-40 font-semibold text-[#10112A] leading-[1.18]">
             Cleaning Your Lectern
           </h2>
-          <p className="mt-3 text-pp-20 text-[#10112A]/75 leading-relaxed">
+          <p className="mt-2.5 text-pp-20 text-[#10112A]/75 leading-relaxed max-w-[48em]">
             Follow our recommended cleaning and care instructions to help preserve its appearance,
             finish and functionality for years to come.
           </p>
@@ -1245,12 +1245,12 @@ export const CareInstructionsPage: React.FC = () => {
       </section>
 
       {/* Simple Care. Lasting Quality. */}
-      <section className="pp-inset pb-[clamp(48px,5.2vw,92px)]">
-        <div className="max-w-3xl mb-[clamp(28px,3vw,48px)]">
-          <h2 className="text-pp-45 font-semibold text-[#10112A] pp-balance">
+      <section className="pp-inset pb-[clamp(36px,4.2vw,72px)]">
+        <div className="mb-[clamp(22px,2.4vw,38px)]">
+          <h2 className="text-pp-40 font-semibold text-[#10112A] leading-[1.18]">
             Simple Care. Lasting Quality.
           </h2>
-          <p className="mt-3 text-pp-20 text-[#10112A]/75 leading-relaxed">
+          <p className="mt-2.5 text-pp-20 text-[#10112A]/75 leading-relaxed max-w-[48em]">
             Proper placement, environmental conditions and careful handling can help protect your
             lectern from unnecessary wear and damage.
           </p>

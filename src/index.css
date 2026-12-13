@@ -226,6 +226,42 @@
   text-wrap: balance;
 }
 
+/* World Stage Map scroll-triggered animations (Made in Canada) */
+@keyframes pp-map-ripple {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.72;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+@keyframes pp-map-hq-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  70% {
+    transform: scale(2.35);
+    opacity: 0;
+  }
+}
+
+.pp-map-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pp-map-ripple 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.pp-map-hq-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pp-map-hq-pulse 2.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
 /* Reduced motion compliance */
 @media (prefers-reduced-motion: reduce) {
   html {

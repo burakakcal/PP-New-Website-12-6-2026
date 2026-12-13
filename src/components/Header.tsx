@@ -264,7 +264,7 @@ export const Header: React.FC<HeaderProps> = ({ hasFullBleedHero }) => {
     { label: 'Products', key: 'products', href: '/products/' },
     { label: 'Industries', key: 'industries', href: '/industries/' },
     { label: 'Resources', key: 'resources', href: '/resources/' },
-    { label: 'Why Podium Pros', key: 'why' },
+    { label: 'Why Podium Pros', key: 'why', href: '/about-us/' },
     { label: 'Contact', key: null, href: '/contact-us/' },
   ];
 

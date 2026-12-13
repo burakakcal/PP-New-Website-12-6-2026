@@ -154,16 +154,16 @@ export const ContactPage: React.FC = () => {
         image="/images/contact/hero-acrylic-office.png"
         imagePosition="object-[55%_center]"
         buttonLabel=""
-        titleMaxWidth="max-w-[16ch]"
+        titleMaxWidth="max-w-none"
       />
 
       {/* Get in Touch — 5 Direct Contact Cards */}
-      <section className="pp-inset py-[clamp(44px,5vw,88px)]">
-        <div className="max-w-3xl mb-[clamp(28px,3vw,48px)]">
-          <h2 className="text-pp-45 font-semibold text-[#10112A] pp-balance">
+      <section className="pp-inset py-[clamp(36px,4.2vw,72px)]">
+        <div className="mb-[clamp(22px,2.4vw,38px)]">
+          <h2 className="text-pp-40 font-semibold text-[#10112A] leading-[1.18]">
             Get in Touch.
           </h2>
-          <p className="mt-3 text-pp-20 text-[#10112A]/75 leading-relaxed">
+          <p className="mt-2.5 text-pp-20 text-[#10112A]/75 leading-relaxed max-w-[46em]">
             Connect directly with our team. We&apos;re happy to answer your questions and help you
             find the right solution.
           </p>
@@ -506,12 +506,12 @@ export const ContactPage: React.FC = () => {
       </section>
 
       {/* Find what you're looking for — 4 Resource Cards */}
-      <section className="pp-inset pb-[clamp(48px,5.2vw,96px)]">
-        <div className="max-w-3xl mb-[clamp(24px,2.8vw,44px)]">
-          <h2 className="text-pp-45 font-semibold text-[#10112A] pp-balance">
+      <section className="pp-inset pb-[clamp(36px,4.2vw,72px)]">
+        <div className="mb-[clamp(20px,2.2vw,36px)]">
+          <h2 className="text-pp-40 font-semibold text-[#10112A] leading-[1.18]">
             Find what you&apos;re looking for.
           </h2>
-          <p className="mt-3 text-pp-20 text-[#10112A]/75 leading-relaxed">
+          <p className="mt-2.5 text-pp-20 text-[#10112A]/75 leading-relaxed max-w-[48em]">
             Explore our helpful resources for answers to common questions, product information and
             purchasing guidance.
           </p>
@@ -554,12 +554,12 @@ export const ContactPage: React.FC = () => {
       </section>
 
       {/* Canadian roots. Worldwide connections. */}
-      <section className="pp-inset pb-[clamp(48px,5.2vw,96px)]">
-        <div className="max-w-3xl mb-[clamp(24px,2.8vw,44px)]">
-          <h2 className="text-pp-45 font-semibold text-[#10112A] pp-balance">
+      <section className="pp-inset pb-[clamp(36px,4.2vw,72px)]">
+        <div className="mb-[clamp(20px,2.2vw,36px)]">
+          <h2 className="text-pp-40 font-semibold text-[#10112A] leading-[1.18]">
             Canadian roots. Worldwide connections.
           </h2>
-          <p className="mt-3 text-pp-20 text-[#10112A]/75 leading-relaxed">
+          <p className="mt-2.5 text-pp-20 text-[#10112A]/75 leading-relaxed max-w-[48em]">
             Based in Barrie, Ontario, our Canadian manufacturing facility serves customers across
             North America and around the world.
           </p>
@@ -588,7 +588,7 @@ export const ContactPage: React.FC = () => {
 
       {/* CTA Banner: Let's create something exceptional */}
       <section className="pp-inset pb-[clamp(24px,3vw,48px)]">
-        <div className="relative overflow-hidden pp-radius bg-[#10112A] text-[#F8F9FA] px-[clamp(28px,4vw,64px)] py-[clamp(44px,5.2vw,84px)]">
+        <div className="relative overflow-hidden pp-radius bg-[#10112A] text-[#F8F9FA] px-[clamp(24px,4vw,64px)] py-[clamp(36px,4.2vw,68px)]">
           <img
             src="/assets/aistudio/podium-in-office-meeting-5_3ebdd13f.jpg"
             alt=""
@@ -603,11 +603,11 @@ export const ContactPage: React.FC = () => {
                 'linear-gradient(90deg, rgba(16,17,42,0.92) 0%, rgba(16,17,42,0.75) 55%, rgba(16,17,42,0.45) 100%)',
             }}
           />
-          <div className="relative z-10 max-w-2xl">
-            <h2 className="text-pp-45 font-semibold leading-tight pp-balance">
+          <div className="relative z-10 max-w-3xl">
+            <h2 className="text-pp-40 font-semibold leading-[1.16] pp-balance">
               Let&apos;s create something exceptional
             </h2>
-            <p className="mt-4 text-pp-20 text-[#F8F9FA]/88 leading-relaxed">
+            <p className="mt-3.5 text-pp-20 text-[#F8F9FA]/88 leading-relaxed max-w-[36em]">
               Trust Podium Pros lecterns to provide integrated design options for your polished,
               professional events.
             </p>

@@ -39,6 +39,12 @@ import {
   ShippingPage,
   WarrantyPage,
 } from './pages/SupportPages';
+import {
+  AboutUsPage,
+  GivingBackPage,
+  InnovationPage,
+  MadeInCanadaPage,
+} from './pages/AboutPages';
 
 const AppShell: React.FC = () => {
   const { path } = useApp();
@@ -171,6 +177,12 @@ const AppShell: React.FC = () => {
     if (path === '/care-instructions/') return <CareInstructionsPage />;
     if (path === '/cart/') return <CartPage />;
     if (path === '/login/' || path === '/account/') return <AccountPage />;
+
+    // Why Podium Pros / About Us Section
+    if (path === '/about-us/') return <AboutUsPage />;
+    if (path === '/made-in-canada/') return <MadeInCanadaPage />;
+    if (path === '/innovation/') return <InnovationPage />;
+    if (path === '/giving-back/') return <GivingBackPage />;
 
     // All Remaining Editorial, Why Podium Pros & Footer Routes
     return <InfoContentPage slug={path} />;
