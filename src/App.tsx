@@ -32,6 +32,13 @@ import {
   ContactPage,
   InfoContentPage,
 } from './pages/SupportAndInfoPages';
+import {
+  CareInstructionsPage,
+  InstallationGuidesPage,
+  ReturnsPage,
+  ShippingPage,
+  WarrantyPage,
+} from './pages/SupportPages';
 
 const AppShell: React.FC = () => {
   const { path } = useApp();
@@ -157,6 +164,11 @@ const AppShell: React.FC = () => {
 
     // Commerce & Support Pages
     if (path === '/contact-us/') return <ContactPage />;
+    if (path === '/shipping/') return <ShippingPage />;
+    if (path === '/returns/') return <ReturnsPage />;
+    if (path === '/warranty/') return <WarrantyPage />;
+    if (path === '/installation-guides/') return <InstallationGuidesPage />;
+    if (path === '/care-instructions/') return <CareInstructionsPage />;
     if (path === '/cart/') return <CartPage />;
     if (path === '/login/' || path === '/account/') return <AccountPage />;
 

@@ -1,13 +1,16 @@
 import React, { useState } from 'react';
 import {
+  ArrowUpRight,
   CheckCircle2,
   Clock,
   FileText,
   LogOut,
+  Mail,
   MapPin,
   MessageSquare,
   Phone,
   Send,
+  Share2,
   ShieldCheck,
   Trash2,
 } from 'lucide-react';
@@ -25,16 +28,115 @@ import { Link } from '../components/Link';
 import { GalleryInfoPhoto } from '../components/GalleryInfoPhoto';
 import { FAQGrid, PageHero, TrustedGrid, UspRow } from '../components/Sections';
 
+const PRODUCT_OF_INTEREST_OPTIONS = [
+  'Aluminum',
+  'Wood',
+  'Acrylic',
+  'Digital',
+  'Accessible',
+  'Accessories',
+  'Signage',
+  'Not Sure Yet',
+  'Other',
+];
+
+const HOW_CAN_WE_HELP_OPTIONS = [
+  'General Inquiry',
+  'Product Information',
+  'Customization & Branding',
+  'Order Status',
+  'Shipping & Delivery',
+  'Product Support',
+  'Warranty & Returns',
+  'Other',
+];
+
+const CONTACT_RESOURCES = [
+  {
+    title: 'Frequently Asked Questions',
+    description:
+      'Find answers to common questions about our products, customization and ordering.',
+    cta: 'View FAQs',
+    href: '/faqs/',
+    iconSrc: '/images/contact/card-faqs.png',
+  },
+  {
+    title: 'Warranty & Returns',
+    description:
+      'Find information about our manufacturer warranty and return policies.',
+    cta: 'View Warranty & Returns',
+    href: '/warranty/',
+    iconSrc: '/images/contact/card-warranty.png',
+  },
+  {
+    title: 'Shipping Information',
+    description:
+      'Learn more about shipping options, packaging and international delivery.',
+    cta: 'View Shipping Information',
+    href: '/shipping/',
+    iconSrc: '/images/contact/card-shipping.png',
+  },
+  {
+    title: 'Buying Guides',
+    description:
+      'Explore expert advice to help you choose the right podium for your presentation space.',
+    cta: 'Explore Buying Guides',
+    href: '/buying-guides/',
+    iconSrc: '/images/contact/card-buying-guides.png',
+  },
+];
+
+const SOCIAL_LINKS: Array<{ label: string; href: string; svg: React.ReactNode }> = [
+  {
+    label: 'LinkedIn',
+    href: 'https://www.linkedin.com/company/podium-pros-inc',
+    svg: (
+      <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" aria-hidden="true">
+        <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z" />
+      </svg>
+    ),
+  },
+  {
+    label: 'Instagram',
+    href: 'https://www.instagram.com/podiumpros/',
+    svg: (
+      <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" aria-hidden="true">
+        <path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3Z" />
+      </svg>
+    ),
+  },
+  {
+    label: 'Facebook',
+    href: 'https://www.facebook.com/podiumproslecterns/',
+    svg: (
+      <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" aria-hidden="true">
+        <path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5Z" />
+      </svg>
+    ),
+  },
+  {
+    label: 'YouTube',
+    href: 'https://www.youtube.com/channel/UCqfmDSW2EyABjkO0d9uK9FQ/featured',
+    svg: (
+      <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" aria-hidden="true">
+        <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+      </svg>
+    ),
+  },
+];
+
 /* ================= CONTACT PAGE (/contact-us/) ================= */
 export const ContactPage: React.FC = () => {
   const { showToast } = useApp();
   const [submitted, setSubmitted] = useState(false);
   const [form, setForm] = useState({
-    name: '',
+    firstName: '',
+    lastName: '',
+    company: '',
     email: '',
     phone: '',
-    org: '',
-    topic: 'Custom Podium Quote',
+    productOfInterest: '',
+    inquiryType: '',
     message: '',
   });
 
@@ -45,185 +147,484 @@ export const ContactPage: React.FC = () => {
   };
 
   return (
-    <div style={{ paddingTop: 'var(--pp-header-h)' }}>
-      <section className="bg-[#10112A] text-[#F8F9FA] pp-inset py-[clamp(44px,5vw,84px)]">
-        <p className="text-sm font-semibold text-[#2490E3] mb-2">Sales &amp; Custom Engineering</p>
-        <h1 className="text-pp-hero-57 font-semibold leading-tight max-w-2xl pp-balance">
-          Talk To Our Podium Specialists
-        </h1>
-        <p className="mt-3 text-pp-20 text-[#F8F9FA]/85 max-w-2xl">
-          Whether you need custom branding proofs, CAD drawings, AV integration advice, or volume
-          pricing in CAD or USD, our Canadian team responds quickly.
-        </p>
-      </section>
+    <div>
+      {/* Hero */}
+      <PageHero
+        title="Contact Us"
+        image="/images/contact/hero-acrylic-office.png"
+        imagePosition="object-[55%_center]"
+        buttonLabel=""
+        titleMaxWidth="max-w-[16ch]"
+      />
 
-      <section className="pp-inset py-[clamp(40px,4.8vw,84px)]">
-        <div className="grid grid-cols-1 lg:grid-cols-[1.25fr_1fr] gap-10 lg:gap-14 items-start">
-          {/* Form */}
-          <div className="bg-[#EEF2F6] pp-radius p-[clamp(24px,3vw,48px)] border border-[#D8E0EA]">
-            {submitted ? (
-              <div className="py-8 text-center space-y-4">
-                <CheckCircle2 className="w-12 h-12 text-[#136EB4] mx-auto" />
-                <h2 className="text-2xl font-semibold text-[#10112A]">
-                  Thank you, {form.name || 'partner'}!
-                </h2>
-                <p className="text-base text-[#10112A]/80 max-w-md mx-auto leading-relaxed">
-                  Our sales and customer service team in Barrie, Ontario has received your inquiry
-                  and will respond within one business day.
-                </p>
-                <div className="pt-2 flex flex-wrap justify-center gap-3">
-                  <Link href="/configure/" className="pp-btn-primary">
-                    Try the Configurator
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => setSubmitted(false)}
-                    className="pp-btn-outline cursor-pointer"
-                  >
-                    Send Another Inquiry
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <h2 className="text-2xl font-semibold text-[#10112A] mb-2">
-                  Send Us Your Project Details
-                </h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-[#10112A] mb-1.5">
-                      Full Name *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={form.name}
-                      onChange={(e) => setForm({ ...form, name: e.target.value })}
-                      className="w-full h-11 px-4 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] text-sm focus:border-[#2490E3] focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-[#10112A] mb-1.5">
-                      Work Email *
-                    </label>
-                    <input
-                      type="email"
-                      required
-                      value={form.email}
-                      onChange={(e) => setForm({ ...form, email: e.target.value })}
-                      className="w-full h-11 px-4 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] text-sm focus:border-[#2490E3] focus:outline-none"
-                    />
-                  </div>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-[#10112A] mb-1.5">
-                      Phone Number
-                    </label>
-                    <input
-                      type="tel"
-                      value={form.phone}
-                      onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                      className="w-full h-11 px-4 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] text-sm focus:border-[#2490E3] focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-[#10112A] mb-1.5">
-                      Organization / Venue
-                    </label>
-                    <input
-                      type="text"
-                      value={form.org}
-                      onChange={(e) => setForm({ ...form, org: e.target.value })}
-                      className="w-full h-11 px-4 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] text-sm focus:border-[#2490E3] focus:outline-none"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-[#10112A] mb-1.5">
-                    How can we help?
-                  </label>
-                  <select
-                    value={form.topic}
-                    onChange={(e) => setForm({ ...form, topic: e.target.value })}
-                    className="w-full h-11 px-4 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] text-sm focus:border-[#2490E3] focus:outline-none"
-                  >
-                    <option>Custom Podium Quote</option>
-                    <option>AV &amp; Digital Integration</option>
-                    <option>Wheelchair Accessible Lecterns</option>
-                    <option>Distributor / Dealer Inquiry</option>
-                    <option>Order Support &amp; Warranty</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-[#10112A] mb-1.5">
-                    Project Details *
-                  </label>
-                  <textarea
-                    required
-                    rows={4}
-                    value={form.message}
-                    onChange={(e) => setForm({ ...form, message: e.target.value })}
-                    placeholder="Tell us about your event space, timeline, finishes, or AV requirements..."
-                    className="w-full p-4 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] text-sm focus:border-[#2490E3] focus:outline-none"
-                  />
-                </div>
-                <button type="submit" className="pp-btn-primary cursor-pointer">
-                  Submit Inquiry
-                </button>
-              </form>
-            )}
-          </div>
+      {/* Get in Touch — 5 Direct Contact Cards */}
+      <section className="pp-inset py-[clamp(44px,5vw,88px)]">
+        <div className="max-w-3xl mb-[clamp(28px,3vw,48px)]">
+          <h2 className="text-pp-45 font-semibold text-[#10112A] pp-balance">
+            Get in Touch.
+          </h2>
+          <p className="mt-3 text-pp-20 text-[#10112A]/75 leading-relaxed">
+            Connect directly with our team. We&apos;re happy to answer your questions and help you
+            find the right solution.
+          </p>
+        </div>
 
-          {/* Direct Contact Info */}
-          <div className="space-y-6">
-            <div className="bg-[#EEF2F6] pp-radius p-6 sm:p-8 space-y-5">
-              <h2 className="text-xl font-semibold text-[#10112A]">Canadian Headquarters</h2>
-              <div className="flex items-start gap-3.5">
-                <Phone className="w-5 h-5 text-[#136EB4] mt-0.5 shrink-0" />
-                <div>
-                  <p className="text-xs font-semibold text-[#10112A]/65">
-                    {GLOBAL_CONTENT.footer.phone.label}
-                  </p>
-                  <a
-                    href={GLOBAL_CONTENT.footer.phone.href}
-                    className="text-xl font-bold text-[#136EB4] hover:underline tabular-nums"
-                  >
-                    {GLOBAL_CONTENT.footer.phone.number}
-                  </a>
-                </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {/* Call Us */}
+          <div className="bg-[#EEF2F6] border border-[#D8E0EA] pp-radius p-6 sm:p-7 flex flex-col justify-between">
+            <div>
+              <div className="w-11 h-11 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] text-[#136EB4] flex items-center justify-center mb-4">
+                <Phone className="w-5 h-5" />
               </div>
-              <div className="flex items-start gap-3.5">
-                <MapPin className="w-5 h-5 text-[#136EB4] mt-0.5 shrink-0" />
-                <div className="text-sm text-[#10112A]/85 leading-relaxed">
-                  {GLOBAL_CONTENT.footer.address.map((line) => (
-                    <p key={line}>{line}</p>
-                  ))}
-                </div>
-              </div>
-              <div className="flex items-start gap-3.5">
-                <Clock className="w-5 h-5 text-[#136EB4] mt-0.5 shrink-0" />
-                <div className="text-sm text-[#10112A]/85">
-                  <p className="font-semibold text-[#10112A]">{GLOBAL_CONTENT.footer.hours.label}</p>
-                  <p>{GLOBAL_CONTENT.footer.hours.text}</p>
-                </div>
+              <h3 className="text-lg font-semibold text-[#10112A]">Call Us</h3>
+              <div className="mt-3 space-y-1.5">
+                <a
+                  href="tel:+18557396745"
+                  className="block text-base font-semibold text-[#136EB4] hover:text-[#2490E3] hover:underline tabular-nums"
+                >
+                  1-855-739-6745
+                </a>
+                <a
+                  href="tel:+17057396745"
+                  className="block text-base font-medium text-[#10112A]/85 hover:text-[#136EB4] hover:underline tabular-nums"
+                >
+                  705-739-6745
+                </a>
               </div>
             </div>
+          </div>
 
-            <div className="pp-radius overflow-hidden aspect-[16/10] bg-[#EEF2F6]">
-              <img
-                src="/images/finder/ask-an-expert.webp"
-                alt="Podium Pros team"
-                className="w-full h-full object-cover"
-              />
+          {/* Email Us */}
+          <div className="bg-[#EEF2F6] border border-[#D8E0EA] pp-radius p-6 sm:p-7 flex flex-col justify-between">
+            <div>
+              <div className="w-11 h-11 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] text-[#136EB4] flex items-center justify-center mb-4">
+                <Mail className="w-5 h-5" />
+              </div>
+              <h3 className="text-lg font-semibold text-[#10112A]">Email Us</h3>
+              <div className="mt-3">
+                <a
+                  href="mailto:info@podiumpros.com"
+                  className="text-base font-semibold text-[#136EB4] hover:text-[#2490E3] hover:underline break-all"
+                >
+                  info@podiumpros.com
+                </a>
+              </div>
+            </div>
+          </div>
+
+          {/* Head Office */}
+          <div className="bg-[#EEF2F6] border border-[#D8E0EA] pp-radius p-6 sm:p-7 flex flex-col justify-between">
+            <div>
+              <div className="w-11 h-11 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] text-[#136EB4] flex items-center justify-center mb-4">
+                <MapPin className="w-5 h-5" />
+              </div>
+              <h3 className="text-lg font-semibold text-[#10112A]">Head Office</h3>
+              <address className="not-italic mt-3 text-sm sm:text-base text-[#10112A]/80 leading-relaxed">
+                353 Saunders Road, Unit 10
+                <br />
+                Barrie, ON L4N 9A3 Canada
+              </address>
+            </div>
+            <div className="mt-4">
+              <a
+                href="https://www.google.com/maps/search/?api=1&query=353+Saunders+Road+Unit+10+Barrie+ON+L4N+9A3+Canada"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#136EB4] hover:text-[#2490E3] hover:underline"
+              >
+                Get Directions
+                <ArrowUpRight className="w-4 h-4" />
+              </a>
+            </div>
+          </div>
+
+          {/* Business Hours */}
+          <div className="bg-[#EEF2F6] border border-[#D8E0EA] pp-radius p-6 sm:p-7 flex flex-col justify-between">
+            <div>
+              <div className="w-11 h-11 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] text-[#136EB4] flex items-center justify-center mb-4">
+                <Clock className="w-5 h-5" />
+              </div>
+              <h3 className="text-lg font-semibold text-[#10112A]">Business Hours</h3>
+              <p className="mt-3 text-sm sm:text-base text-[#10112A]/85 leading-relaxed">
+                Monday – Friday
+                <br />
+                <span className="tabular-nums">8:00 AM – 5:00 PM ET</span>
+              </p>
+            </div>
+          </div>
+
+          {/* Connect With Us */}
+          <div className="bg-[#EEF2F6] border border-[#D8E0EA] pp-radius p-6 sm:p-7 flex flex-col justify-between sm:col-span-2 lg:col-span-2">
+            <div>
+              <div className="w-11 h-11 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] text-[#136EB4] flex items-center justify-center mb-4">
+                <Share2 className="w-5 h-5" />
+              </div>
+              <h3 className="text-lg font-semibold text-[#10112A]">Connect With Us</h3>
+              <p className="mt-2 text-sm text-[#10112A]/75 max-w-md">
+                Follow our latest lectern installations, customization highlights, and product updates.
+              </p>
+            </div>
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              {SOCIAL_LINKS.map((s) => (
+                <a
+                  key={s.label}
+                  href={s.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={s.label}
+                  className="inline-flex items-center gap-2 h-11 px-4 rounded-full bg-[#F8F9FA] border border-[#D8E0EA] text-sm font-medium text-[#10112A] hover:border-[#2490E3] hover:text-[#136EB4] transition-colors"
+                >
+                  {s.svg}
+                  <span>{s.label}</span>
+                </a>
+              ))}
             </div>
           </div>
         </div>
       </section>
+
+      {/* Contact Form: "How Can We Help?" */}
+      <section className="pp-inset pb-[clamp(48px,5.2vw,96px)]">
+        <div className="bg-[#EEF2F6] border border-[#D8E0EA] pp-radius p-[clamp(24px,3.6vw,56px)]">
+          <div className="max-w-3xl mb-8">
+            <h2 className="text-pp-40 font-semibold text-[#10112A] pp-balance">
+              How Can We Help?
+            </h2>
+            <p className="mt-2.5 text-pp-18 text-[#10112A]/75 leading-relaxed">
+              Tell us a little about what you&apos;re looking for, and a member of our team will be
+              in touch.
+            </p>
+          </div>
+
+          {submitted ? (
+            <div className="bg-[#F8F9FA] border border-[#D8E0EA] pp-radius py-12 px-6 text-center space-y-4">
+              <CheckCircle2 className="w-12 h-12 text-[#136EB4] mx-auto" />
+              <h3 className="text-2xl font-semibold text-[#10112A]">
+                Thank you, {form.firstName || 'friend'}!
+              </h3>
+              <p className="text-base text-[#10112A]/80 max-w-lg mx-auto leading-relaxed">
+                Our team in Barrie, Ontario has received your message and will respond during
+                business hours (Monday – Friday, 8:00 AM – 5:00 PM ET).
+              </p>
+              <div className="pt-2 flex flex-wrap justify-center gap-3">
+                <Link href="/products/" className="pp-btn-primary">
+                  Explore Collections
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSubmitted(false);
+                    setForm({
+                      firstName: '',
+                      lastName: '',
+                      company: '',
+                      email: '',
+                      phone: '',
+                      productOfInterest: '',
+                      inquiryType: '',
+                      message: '',
+                    });
+                  }}
+                  className="pp-btn-outline cursor-pointer"
+                >
+                  Send Another Message
+                </button>
+              </div>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-5">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                  <label
+                    htmlFor="contact-first-name"
+                    className="block text-sm font-semibold text-[#10112A] mb-1.5"
+                  >
+                    First Name <span className="text-[#136EB4]">*</span>
+                  </label>
+                  <input
+                    id="contact-first-name"
+                    type="text"
+                    required
+                    value={form.firstName}
+                    onChange={(e) => setForm({ ...form, firstName: e.target.value })}
+                    className="w-full h-12 px-4 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] text-sm text-[#10112A] focus:border-[#2490E3] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="contact-last-name"
+                    className="block text-sm font-semibold text-[#10112A] mb-1.5"
+                  >
+                    Last Name <span className="text-[#136EB4]">*</span>
+                  </label>
+                  <input
+                    id="contact-last-name"
+                    type="text"
+                    required
+                    value={form.lastName}
+                    onChange={(e) => setForm({ ...form, lastName: e.target.value })}
+                    className="w-full h-12 px-4 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] text-sm text-[#10112A] focus:border-[#2490E3] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div>
+                  <label
+                    htmlFor="contact-company"
+                    className="block text-sm font-semibold text-[#10112A] mb-1.5"
+                  >
+                    Company / Organization
+                  </label>
+                  <input
+                    id="contact-company"
+                    type="text"
+                    value={form.company}
+                    onChange={(e) => setForm({ ...form, company: e.target.value })}
+                    className="w-full h-12 px-4 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] text-sm text-[#10112A] focus:border-[#2490E3] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="contact-email"
+                    className="block text-sm font-semibold text-[#10112A] mb-1.5"
+                  >
+                    Email <span className="text-[#136EB4]">*</span>
+                  </label>
+                  <input
+                    id="contact-email"
+                    type="email"
+                    required
+                    value={form.email}
+                    onChange={(e) => setForm({ ...form, email: e.target.value })}
+                    className="w-full h-12 px-4 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] text-sm text-[#10112A] focus:border-[#2490E3] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="contact-phone"
+                    className="block text-sm font-semibold text-[#10112A] mb-1.5"
+                  >
+                    Phone
+                  </label>
+                  <input
+                    id="contact-phone"
+                    type="tel"
+                    value={form.phone}
+                    onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                    className="w-full h-12 px-4 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] text-sm text-[#10112A] focus:border-[#2490E3] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                  <label
+                    htmlFor="contact-product"
+                    className="block text-sm font-semibold text-[#10112A] mb-1.5"
+                  >
+                    Product of Interest <span className="text-[#136EB4]">*</span>
+                  </label>
+                  <select
+                    id="contact-product"
+                    required
+                    value={form.productOfInterest}
+                    onChange={(e) => setForm({ ...form, productOfInterest: e.target.value })}
+                    className="w-full h-12 px-4 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] text-sm text-[#10112A] focus:border-[#2490E3] focus:outline-none"
+                  >
+                    <option value="" disabled>
+                      Select One
+                    </option>
+                    {PRODUCT_OF_INTEREST_OPTIONS.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {opt}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label
+                    htmlFor="contact-inquiry"
+                    className="block text-sm font-semibold text-[#10112A] mb-1.5"
+                  >
+                    How Can We Help? <span className="text-[#136EB4]">*</span>
+                  </label>
+                  <select
+                    id="contact-inquiry"
+                    required
+                    value={form.inquiryType}
+                    onChange={(e) => setForm({ ...form, inquiryType: e.target.value })}
+                    className="w-full h-12 px-4 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] text-sm text-[#10112A] focus:border-[#2490E3] focus:outline-none"
+                  >
+                    <option value="" disabled>
+                      Select One
+                    </option>
+                    {HOW_CAN_WE_HELP_OPTIONS.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {opt}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="contact-message"
+                  className="block text-sm font-semibold text-[#10112A] mb-1.5"
+                >
+                  Message
+                </label>
+                <textarea
+                  id="contact-message"
+                  rows={5}
+                  value={form.message}
+                  onChange={(e) => setForm({ ...form, message: e.target.value })}
+                  placeholder="Share details about your space, timeline, finishes, or questions..."
+                  className="w-full p-4 rounded-xl bg-[#F8F9FA] border border-[#D8E0EA] text-sm text-[#10112A] focus:border-[#2490E3] focus:outline-none"
+                />
+              </div>
+
+              <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <p className="text-xs sm:text-sm text-[#10112A]/70">
+                  By submitting this form, you acknowledge our{' '}
+                  <Link
+                    href="/privacy-policy/"
+                    className="font-semibold text-[#136EB4] hover:underline"
+                  >
+                    Privacy Policy
+                  </Link>
+                  .
+                </p>
+                <button type="submit" className="pp-btn-primary cursor-pointer self-start sm:self-auto">
+                  Send Message
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
+      </section>
+
+      {/* Find what you're looking for — 4 Resource Cards */}
+      <section className="pp-inset pb-[clamp(48px,5.2vw,96px)]">
+        <div className="max-w-3xl mb-[clamp(24px,2.8vw,44px)]">
+          <h2 className="text-pp-45 font-semibold text-[#10112A] pp-balance">
+            Find what you&apos;re looking for.
+          </h2>
+          <p className="mt-3 text-pp-20 text-[#10112A]/75 leading-relaxed">
+            Explore our helpful resources for answers to common questions, product information and
+            purchasing guidance.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {CONTACT_RESOURCES.map((item) => (
+            <div
+              key={item.title}
+              className="bg-[#EEF2F6] border border-[#D8E0EA] pp-radius p-6 sm:p-7 flex flex-col justify-between"
+            >
+              <div>
+                <div className="w-12 h-12 rounded-xl bg-[#136EB4] flex items-center justify-center mb-5 p-2.5">
+                  <img
+                    src={item.iconSrc}
+                    alt=""
+                    aria-hidden="true"
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+                <h3 className="text-lg font-semibold text-[#10112A] leading-snug">
+                  {item.title}
+                </h3>
+                <p className="mt-2.5 text-sm text-[#10112A]/75 leading-relaxed">
+                  {item.description}
+                </p>
+              </div>
+              <div className="mt-6 pt-4 border-t border-[#D8E0EA]">
+                <Link
+                  href={item.href}
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#136EB4] hover:text-[#2490E3] hover:underline"
+                >
+                  {item.cta}
+                  <ArrowUpRight className="w-4 h-4 shrink-0" />
+                </Link>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Canadian roots. Worldwide connections. */}
+      <section className="pp-inset pb-[clamp(48px,5.2vw,96px)]">
+        <div className="max-w-3xl mb-[clamp(24px,2.8vw,44px)]">
+          <h2 className="text-pp-45 font-semibold text-[#10112A] pp-balance">
+            Canadian roots. Worldwide connections.
+          </h2>
+          <p className="mt-3 text-pp-20 text-[#10112A]/75 leading-relaxed">
+            Based in Barrie, Ontario, our Canadian manufacturing facility serves customers across
+            North America and around the world.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+          <div className="pp-radius overflow-hidden border border-[#D8E0EA] bg-[#EEF2F6] min-h-[300px] lg:min-h-[380px]">
+            <img
+              src="/images/contact/storefront-and-van.jpg"
+              alt="Podium Pros storefront and delivery van in Barrie, Ontario"
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover"
+            />
+          </div>
+          <div className="pp-radius overflow-hidden border border-[#D8E0EA] bg-[#EEF2F6] min-h-[320px] lg:min-h-[380px]">
+            <iframe
+              title="Podium Pros Head Office — 353 Saunders Road, Unit 10, Barrie, ON"
+              src="https://maps.google.com/maps?q=353%20Saunders%20Road%20Unit%2010%20Barrie%20ON%20L4N%209A3%20Canada&t=&z=14&ie=UTF8&iwloc=&output=embed"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              className="w-full h-full min-h-[320px] border-0"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Banner: Let's create something exceptional */}
+      <section className="pp-inset pb-[clamp(24px,3vw,48px)]">
+        <div className="relative overflow-hidden pp-radius bg-[#10112A] text-[#F8F9FA] px-[clamp(28px,4vw,64px)] py-[clamp(44px,5.2vw,84px)]">
+          <img
+            src="/assets/aistudio/podium-in-office-meeting-5_3ebdd13f.jpg"
+            alt=""
+            aria-hidden="true"
+            referrerPolicy="no-referrer"
+            className="absolute inset-0 w-full h-full object-cover opacity-35"
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(90deg, rgba(16,17,42,0.92) 0%, rgba(16,17,42,0.75) 55%, rgba(16,17,42,0.45) 100%)',
+            }}
+          />
+          <div className="relative z-10 max-w-2xl">
+            <h2 className="text-pp-45 font-semibold leading-tight pp-balance">
+              Let&apos;s create something exceptional
+            </h2>
+            <p className="mt-4 text-pp-20 text-[#F8F9FA]/88 leading-relaxed">
+              Trust Podium Pros lecterns to provide integrated design options for your polished,
+              professional events.
+            </p>
+            <div className="mt-7">
+              <Link href="/products/" className="pp-btn-primary">
+                Explore Collections
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <UspRow />
     </div>
   );
 };
+
 
 /* ================= FULL CART PAGE (/cart/) ================= */
 export const CartPage: React.FC = () => {
