@@ -360,6 +360,66 @@ function makeCurvedExtrusionContour(
 }
 
 /**
+ * Generates the authentic Podium Pros VH1 9"-deep fluted aluminum side extrusion cross-section [x, z].
+ * Features a flat inner channel face, crisp front/rear stiles, gentle outward architectural crown,
+ * and 5 parallel vertical flutes matching the official VH1 CAD elevation & isometric drawing.
+ */
+function makeVh1FlutedExtrusionContour(
+  innerX: number,
+  outerX: number,
+  frontZ: number,
+  backZ: number,
+  side: -1 | 1
+): { contour: Pt2[]; fluteGrooves: Array<{ x: number; z: number }> } {
+  const pts: Pt2[] = [];
+  const fluteGrooves: Array<{ x: number; z: number }> = [];
+  const colW = Math.abs(outerX - innerX);
+  const edgeX = innerX + side * (colW * 0.56);
+  const crown = colW * 0.44;
+  const depth = backZ - frontZ;
+
+  // Flat inner wall facing the front panel & 20" x 9" interior water shelf
+  pts.push([innerX, backZ]);
+  pts.push([innerX, frontZ]);
+
+  // Smooth crown curve evaluated at normalized z fraction t in [0, 1]
+  const crownXAt = (t: number) => edgeX + side * crown * Math.sin(t * Math.PI);
+
+  // 5 evenly spaced architectural flutes across the 9" extrusion depth
+  const fluteCenters = [0.16, 0.33, 0.5, 0.67, 0.84];
+  const halfFlute = 0.024;
+  const fluteDepth = 0.017;
+
+  // Build outer profile from frontZ (t=0) to backZ (t=1)
+  const samples: Array<{ t: number; recess: number; isCenter?: boolean }> = [{ t: 0, recess: 0 }];
+  for (let i = 0; i < fluteCenters.length; i++) {
+    const fc = fluteCenters[i];
+    const prevEnd = i === 0 ? 0 : fluteCenters[i - 1] + halfFlute;
+    const midFlat = (prevEnd + (fc - halfFlute)) / 2;
+    if (midFlat > prevEnd + 0.01 && midFlat < fc - halfFlute - 0.01) {
+      samples.push({ t: midFlat, recess: 0 });
+    }
+    samples.push({ t: fc - halfFlute, recess: 0 });
+    samples.push({ t: fc, recess: fluteDepth, isCenter: true });
+    samples.push({ t: fc + halfFlute, recess: 0 });
+  }
+  const lastEnd = fluteCenters[fluteCenters.length - 1] + halfFlute;
+  samples.push({ t: (lastEnd + 1) / 2, recess: 0 });
+  samples.push({ t: 1, recess: 0 });
+
+  for (const s of samples) {
+    const z = frontZ + s.t * depth;
+    const x = crownXAt(s.t) - side * s.recess;
+    pts.push([x, z]);
+    if (s.isCenter) {
+      fluteGrooves.push({ x: x + side * 0.002, z });
+    }
+  }
+
+  return { contour: pts, fluteGrooves };
+}
+
+/**
  * Generates a unified curved-front barrel / D-cabinet contour [x, z] (exact footprint
  * for Motorized Adjustable, Motorized Accessible shroud, and Curved-Front Wood Executive).
  */
@@ -729,6 +789,15 @@ export function buildPodium3D(
   const isWaterTable =
     archetype === 'water-table-aluminum' || archetype === 'water-table-acrylic';
 
+  const isVh1 = archetype === 'vh1';
+  // Official VH1 CAD dimensions (VH1_Dimensions_99931084.pdf; 1 unit = 10 inches):
+  // Front H = 47" (4.70), Rear H = 44.5" (4.45), Top = 28" x 19" (2.80 x 1.90),
+  // Base = 24" x 16" (2.40 x 1.60), Side Extrusion Depth = 9" (0.90),
+  // Front Panel = 40" H (4.00) tapering from 21" (2.10) top to 15" (1.50) bottom,
+  // Interior Water Shelf = 20" x 9" (2.00 x 0.90).
+  const vh1TopThickness = 0.095;
+  const vh1Slope = Math.asin(0.25 / 1.9); // 2.5" drop over 19" sloped depth (~7.56 deg)
+
   const bodyW = isWaterTable
     ? 1.95
     : archetype === 'ada-accessible'
@@ -741,8 +810,8 @@ export function buildPodium3D(
             ? 2.85
             : archetype === 'wood-empire'
               ? 2.55
-              : archetype === 'vh1'
-                ? 2.18
+              : isVh1
+                ? 2.54 // Outer extrusion span at underside of top (21.6" inner + 2 x 1.9" fluted columns)
                 : archetype === 'vh3'
                   ? 2.48
                   : archetype === 'cs1'
@@ -759,40 +828,53 @@ export function buildPodium3D(
                               ? 2.2
                               : 2.38;
 
-  const bodyH = isWaterTable ? 3.2 : archetype === 'ada-accessible' ? 4.4 : 4.78;
+  const bodyH = isWaterTable
+    ? 3.2
+    : archetype === 'ada-accessible'
+      ? 4.4
+      : isVh1
+        ? 4.481 - 0.08 // Underside midpoint so top surface hits exact 47.0" front / 44.5" rear!
+        : 4.78;
   const bodyD = isWaterTable
     ? 1.4
     : archetype === 'ada-accessible'
       ? 1.72
-      : archetype === 'cs1' || archetype === 'cs2' || archetype === 'digital-cs2'
-        ? 1.32
-        : archetype === 'acrylic-column' || archetype === 'acrylic-flare' || archetype === 'acrylic-fs'
-          ? 1.05
-          : isWide
-            ? 1.56
-            : 1.42;
+      : isVh1
+        ? 0.9 // Exact 9" front-to-back fluted aluminum side extrusion depth
+        : archetype === 'cs1' || archetype === 'cs2' || archetype === 'digital-cs2'
+          ? 1.32
+          : archetype === 'acrylic-column' || archetype === 'acrylic-flare' || archetype === 'acrylic-fs'
+            ? 1.05
+            : isWide
+              ? 1.56
+              : 1.42;
 
   const topW = isWaterTable
     ? 2.2
     : archetype === 'ada-accessible'
       ? 4.15
-      : archetype === 'octopod'
-        ? 2.95
-        : archetype === 'acrylic-column' || archetype === 'acrylic-fs'
-          ? 2.45
-          : archetype === 'acrylic-flare' || archetype === 'acrylic-gala'
-            ? 2.65
-            : bodyW + 0.68;
+      : isVh1
+        ? 2.8 // Exact 28" reading surface width
+        : archetype === 'octopod'
+          ? 2.95
+          : archetype === 'acrylic-column' || archetype === 'acrylic-fs'
+            ? 2.45
+            : archetype === 'acrylic-flare' || archetype === 'acrylic-gala'
+              ? 2.65
+              : bodyW + 0.68;
 
-  const topD = isWaterTable ? 1.55 : isWide ? 2.15 : 1.95;
-  const topSlope = isWaterTable ? 0 : 0.2; // ~11.5 deg real ergonomic reading desk tilt
+  const topD = isWaterTable ? 1.55 : isVh1 ? 1.9 : isWide ? 2.15 : 1.95;
+  const topSlope = isWaterTable ? 0 : isVh1 ? vh1Slope : 0.2;
 
   // Exact Reading-Top Center & Plane Equation (so every column/wall miters flush into underside!)
   const hasFourCasters = input.accessories.lockingCasters || archetype === 'ada-accessible';
   const wheelY = hasFourCasters ? 0.16 : 0.08;
-  const topCenterZ = archetype === 'ada-accessible' ? 0.12 : 0.05;
-  const topCenterY = wheelY + bodyH;
-  const topUndersideYAtZ = (z: number) => topCenterY - (z - topCenterZ) * Math.tan(topSlope) + 0.015;
+  const topCenterZ = archetype === 'ada-accessible' ? 0.12 : isVh1 ? 0.1 : 0.05;
+  const topCenterY = isVh1
+    ? (4.7 + 4.45) / 2 - vh1TopThickness * Math.cos(vh1Slope) + (wheelY - 0.08)
+    : wheelY + bodyH;
+  const topUndersideYAtZ = (z: number) =>
+    topCenterY - (z - topCenterZ) * Math.tan(topSlope) + (isVh1 ? 0.005 : 0.015);
 
   // Front branding anchor defaults
   let brandZ = -bodyD * 0.45;
@@ -810,15 +892,19 @@ export function buildPodium3D(
   // 1. WHEELS / CASTERS & LEVELING GLIDES
   // =========================================================================
   if (input.materialCategory !== 'acrylic' && !isWaterTable) {
-    const wheelSpanX =
-      archetype === 'octopod' ? 1.05 : Math.max(0.85, bodyW * 0.44);
-    const wheelZ = bodyD * 0.46;
+    const wheelSpanX = isVh1
+      ? 0.96
+      : archetype === 'octopod'
+        ? 1.05
+        : Math.max(0.85, bodyW * 0.44);
+    const wheelZ = isVh1 ? 0.64 : bodyD * 0.46;
 
     if (hasFourCasters) {
+      const casterZSpan = isVh1 ? 0.58 : bodyD * 0.38;
       for (const sx of [-1, 1]) {
         for (const sz of [-1, 1]) {
           const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.07, 0.08), mats.chrome);
-          bracket.position.set(sx * wheelSpanX, 0.13, sz * (bodyD * 0.38));
+          bracket.position.set(sx * wheelSpanX, 0.13, sz * casterZSpan);
           lecternRoot.add(bracket);
 
           const wheel = new THREE.Mesh(
@@ -826,7 +912,7 @@ export function buildPodium3D(
             mats.darkRubber
           );
           wheel.rotation.z = Math.PI / 2;
-          wheel.position.set(sx * wheelSpanX, 0.095, sz * (bodyD * 0.38));
+          wheel.position.set(sx * wheelSpanX, 0.095, sz * casterZSpan);
           wheel.castShadow = true;
           lecternRoot.add(wheel);
         }
@@ -861,7 +947,7 @@ export function buildPodium3D(
           new THREE.CylinderGeometry(0.055, 0.055, 0.075, 14),
           mats.darkRubber
         );
-        foot.position.set(sx * wheelSpanX, 0.038, -bodyD * 0.42);
+        foot.position.set(sx * wheelSpanX, 0.038, isVh1 ? -0.56 : -bodyD * 0.42);
         lecternRoot.add(foot);
       }
 
@@ -869,7 +955,7 @@ export function buildPodium3D(
         new THREE.CylinderGeometry(0.055, 0.055, 0.075, 14),
         mats.darkRubber
       );
-      centerFoot.position.set(0, 0.038, -bodyD * 0.56);
+      centerFoot.position.set(0, 0.038, isVh1 ? -0.68 : -bodyD * 0.56);
       lecternRoot.add(centerFoot);
     }
   } else if (archetype === 'water-table-aluminum') {
@@ -2159,29 +2245,50 @@ export function buildPodium3D(
     const isH2WFamily =
       archetype === 'h2w' || archetype === 'h2w-media' || archetype === 'digital-h2w';
     const hasSideCenterSeam =
-      archetype === 'h2' || archetype === 'vh3' || isH2WFamily || archetype === 'vh1';
+      archetype === 'h2' || archetype === 'vh3' || isH2WFamily;
 
-    const topBodyW = bodyW;
-    const botBodyW = archetype === 'vh1' ? bodyW * 0.74 : archetype === 'vh3' ? bodyW * 0.78 : bodyW;
-    const colW = isH2WFamily ? 0.34 : archetype === 'vh1' ? 0.26 : 0.32;
-    const colD =
+    const baseThickness = isVh1 ? 0.1 : 0.085;
+    const colStartY = wheelY + (isVh1 ? 0.1 : 0.08);
+    const colFrontZ = isVh1 ? -0.48 : -(
       archetype === 'vh3' || isH2WFamily
         ? bodyD * 0.88
         : archetype === 'h2'
           ? bodyD * 0.84
-          : bodyD * 0.76;
+          : bodyD * 0.76
+    ) / 2;
+    const colBackZ = isVh1 ? 0.42 : -colFrontZ;
+    const colD = colBackZ - colFrontZ; // Exact 0.90 (9") for VH1!
 
-    // Base Plate: Rounded rectangle on H2W family; arched-front crescent base on VH1 / H2 / VH3
+    // VH1 exact tapered extrusion widths:
+    // Inner panel width = 15" (1.50) at base top (colStartY) -> 21" (2.10) at +40" (+4.00) -> 21.57" at underside of top.
+    const vh1ColW = 0.19; // ~1.9" visible side extrusion thickness per side
+    const vh1PanelTopAtFront = topUndersideYAtZ(colFrontZ);
+    const vh1InnerWAtY = (y: number) => 1.5 + ((2.1 - 1.5) / 4.0) * (y - colStartY);
+    const vh1BotInnerW = 1.5; // Exact 15"
+    const vh1TopInnerW = vh1InnerWAtY(vh1PanelTopAtFront); // ~2.157 (hits exact 21.0" at 40" below crescent valance!)
+
+    const topBodyW = isVh1 ? vh1TopInnerW + vh1ColW * 2 : bodyW;
+    const botBodyW = isVh1
+      ? vh1BotInnerW + vh1ColW * 2 // 18.8" outer width seated cleanly inside 24" base
+      : archetype === 'vh3'
+        ? bodyW * 0.78
+        : bodyW;
+    const colW = isVh1 ? vh1ColW : isH2WFamily ? 0.34 : 0.32;
+
+    // Base Plate:
+    // VH1 = Exact 24" W (2.40) x 16" D (1.60 = 1.48 shape + 0.12 front arch peak) with concave presenter rear cutout!
     const baseShape = isH2WFamily
       ? createRoundedRectShape(bodyW + 0.42, bodyD + 0.28, 0.14)
-      : createArchedFrontBaseShape(
-          botBodyW + 0.48,
-          bodyD + 0.22,
-          isWaterTable ? 0.12 : 0.26,
-          0.05
-        );
+      : isVh1
+        ? createArchedFrontBaseShape(2.4, 1.48, 0.24, 0.34)
+        : createArchedFrontBaseShape(
+            botBodyW + 0.48,
+            bodyD + 0.22,
+            isWaterTable ? 0.12 : 0.26,
+            0.05
+          );
     const baseGeo = new THREE.ExtrudeGeometry(baseShape, {
-      depth: 0.085,
+      depth: baseThickness,
       bevelEnabled: true,
       bevelSegments: 3,
       bevelSize: 0.014,
@@ -2189,97 +2296,132 @@ export function buildPodium3D(
     });
     disposables.push(baseGeo);
     const baseMesh = new THREE.Mesh(baseGeo, topBaseMat);
-    baseMesh.position.set(0, wheelY + 0.085, 0);
+    // Shift VH1 base +0.06 in Z so total 1.60 depth spans exact [-0.80, +0.80]
+    baseMesh.position.set(0, wheelY + baseThickness, isVh1 ? 0.06 : 0);
     baseMesh.rotation.x = Math.PI / 2;
     baseMesh.castShadow = true;
     baseMesh.receiveShadow = true;
     lecternRoot.add(baseMesh);
 
-    const colStartY = wheelY + 0.08;
-    const colFrontZ = -colD / 2;
-    const colBackZ = colD / 2;
-
-    // Precision Lofted Curved-Outward Aluminum Side Extrusions (tapered on VH1/VH3, parallel on H2/H2W, mitered FLUSH into sloped reading top!)
+    // Precision Lofted Side Extrusions (5-flute 9"-deep CAD profile on VH1; smooth D-curved on H2/VH3/H2W)
     for (const side of [-1, 1] as const) {
       const botOuterX = side * (botBodyW / 2);
       const botInnerX = side * (botBodyW / 2 - colW);
       const topOuterX = side * (topBodyW / 2);
       const topInnerX = side * (topBodyW / 2 - colW);
 
-      const botContour = makeCurvedExtrusionContour(botInnerX, botOuterX, colFrontZ, colBackZ, side);
-      const topContour = makeCurvedExtrusionContour(topInnerX, topOuterX, colFrontZ, colBackZ, side);
+      if (isVh1) {
+        const botFluted = makeVh1FlutedExtrusionContour(botInnerX, botOuterX, colFrontZ, colBackZ, side);
+        const topFluted = makeVh1FlutedExtrusionContour(topInnerX, topOuterX, colFrontZ, colBackZ, side);
 
-      const colGeo = createLoftedSolidGeometry(botContour, topContour, colStartY, topUndersideYAtZ);
-      disposables.push(colGeo);
-      const col = new THREE.Mesh(colGeo, frameMat);
-      col.castShadow = true;
-      col.receiveShadow = true;
-      lecternRoot.add(col);
+        const colGeo = createLoftedSolidGeometry(
+          botFluted.contour,
+          topFluted.contour,
+          colStartY,
+          topUndersideYAtZ
+        );
+        disposables.push(colGeo);
+        const col = new THREE.Mesh(colGeo, frameMat);
+        col.castShadow = true;
+        col.receiveShadow = true;
+        lecternRoot.add(col);
 
-      // Authentic crisp vertical mid-side seam groove (matches H2, VH3, H2W, VH1 real studio photos!)
-      if (hasSideCenterSeam) {
-        const seamZ = archetype === 'vh1' ? colD * 0.1 : 0;
-        const seamTopY = topUndersideYAtZ(seamZ);
-        // Curve X at seamZ (at z=0, curve hits exact bodyW/2; at vh1 z=0.1*colD, slightly inward)
-        const zFrac = (seamZ - colFrontZ) / Math.max(0.01, colBackZ - colFrontZ);
-        const uS = 1 - zFrac;
-        const botEdgeX = side * (botBodyW / 2 - colW + colW * 0.42);
-        const topEdgeX = side * (topBodyW / 2 - colW + colW * 0.42);
-        const botCx = 2 * side * (botBodyW / 2) - botEdgeX;
-        const topCx = 2 * side * (topBodyW / 2) - topEdgeX;
-        const sBotX = uS * uS * botEdgeX + 2 * uS * zFrac * botCx + zFrac * zFrac * botEdgeX + side * 0.003;
-        const sTopX = uS * uS * topEdgeX + 2 * uS * zFrac * topCx + zFrac * zFrac * topEdgeX + side * 0.003;
-        const sPtsBot: Pt2[] = [
-          [sBotX - 0.008, seamZ - 0.01],
-          [sBotX + 0.008, seamZ - 0.01],
-          [sBotX + 0.008, seamZ + 0.01],
-          [sBotX - 0.008, seamZ + 0.01],
-        ];
-        const sPtsTop: Pt2[] = [
-          [sTopX - 0.008, seamZ - 0.01],
-          [sTopX + 0.008, seamZ - 0.01],
-          [sTopX + 0.008, seamZ + 0.01],
-          [sTopX - 0.008, seamZ + 0.01],
-        ];
-        const seamGeo = createLoftedSolidGeometry(sPtsBot, sPtsTop, colStartY, () => seamTopY);
-        disposables.push(seamGeo);
-        lecternRoot.add(new THREE.Mesh(seamGeo, seamMat));
+        // Crisp recessed vertical flute shadow lines matching the VH1 CAD side & isometric views
+        for (let fi = 0; fi < botFluted.fluteGrooves.length; fi++) {
+          const bg = botFluted.fluteGrooves[fi];
+          const tg = topFluted.fluteGrooves[fi];
+          const grooveTopY = topUndersideYAtZ(bg.z);
+          const gBot: Pt2[] = [
+            [bg.x - 0.005, bg.z - 0.007],
+            [bg.x + 0.005, bg.z - 0.007],
+            [bg.x + 0.005, bg.z + 0.007],
+            [bg.x - 0.005, bg.z + 0.007],
+          ];
+          const gTop: Pt2[] = [
+            [tg.x - 0.005, tg.z - 0.007],
+            [tg.x + 0.005, tg.z - 0.007],
+            [tg.x + 0.005, tg.z + 0.007],
+            [tg.x - 0.005, tg.z + 0.007],
+          ];
+          const grooveGeo = createLoftedSolidGeometry(gBot, gTop, colStartY, () => grooveTopY);
+          disposables.push(grooveGeo);
+          lecternRoot.add(new THREE.Mesh(grooveGeo, seamMat));
+        }
+      } else {
+        const botContour = makeCurvedExtrusionContour(botInnerX, botOuterX, colFrontZ, colBackZ, side);
+        const topContour = makeCurvedExtrusionContour(topInnerX, topOuterX, colFrontZ, colBackZ, side);
+
+        const colGeo = createLoftedSolidGeometry(botContour, topContour, colStartY, topUndersideYAtZ);
+        disposables.push(colGeo);
+        const col = new THREE.Mesh(colGeo, frameMat);
+        col.castShadow = true;
+        col.receiveShadow = true;
+        lecternRoot.add(col);
+
+        // Authentic crisp vertical mid-side seam groove (matches H2, VH3, H2W real studio photos!)
+        if (hasSideCenterSeam) {
+          const seamZ = 0;
+          const seamTopY = topUndersideYAtZ(seamZ);
+          const zFrac = (seamZ - colFrontZ) / Math.max(0.01, colBackZ - colFrontZ);
+          const uS = 1 - zFrac;
+          const botEdgeX = side * (botBodyW / 2 - colW + colW * 0.42);
+          const topEdgeX = side * (topBodyW / 2 - colW + colW * 0.42);
+          const botCx = 2 * side * (botBodyW / 2) - botEdgeX;
+          const topCx = 2 * side * (topBodyW / 2) - topEdgeX;
+          const sBotX = uS * uS * botEdgeX + 2 * uS * zFrac * botCx + zFrac * zFrac * botEdgeX + side * 0.003;
+          const sTopX = uS * uS * topEdgeX + 2 * uS * zFrac * topCx + zFrac * zFrac * topEdgeX + side * 0.003;
+          const sPtsBot: Pt2[] = [
+            [sBotX - 0.008, seamZ - 0.01],
+            [sBotX + 0.008, seamZ - 0.01],
+            [sBotX + 0.008, seamZ + 0.01],
+            [sBotX - 0.008, seamZ + 0.01],
+          ];
+          const sPtsTop: Pt2[] = [
+            [sTopX - 0.008, seamZ - 0.01],
+            [sTopX + 0.008, seamZ - 0.01],
+            [sTopX + 0.008, seamZ + 0.01],
+            [sTopX - 0.008, seamZ + 0.01],
+          ];
+          const seamGeo = createLoftedSolidGeometry(sPtsBot, sPtsTop, colStartY, () => seamTopY);
+          disposables.push(seamGeo);
+          lecternRoot.add(new THREE.Mesh(seamGeo, seamMat));
+        }
       }
     }
 
-    // Crisp recessed flat architectural front panel + top & bottom aluminum cross rails (EXACT match to real H2/VH1/VH3/H2W!)
-    const botInnerW = botBodyW - colW * 1.75;
-    const topInnerW = topBodyW - colW * 1.75;
-    const panelFrontZ = colFrontZ + 0.05; // slightly recessed inside front lips of the side extrusions!
+    // Crisp recessed flat architectural front panel + top & bottom aluminum cross rails
+    const botInnerW = isVh1 ? vh1BotInnerW : botBodyW - colW * 1.75;
+    const topInnerW = isVh1 ? vh1TopInnerW : topBodyW - colW * 1.75;
+    const panelFrontZ = colFrontZ + (isVh1 ? 0.042 : 0.05);
     const panelTopY = topUndersideYAtZ(panelFrontZ);
 
     // Bottom horizontal aluminum frame rail
-    const botRailH = isH2WFamily ? 0.18 : 0.15;
+    const botRailH = isH2WFamily ? 0.18 : isVh1 ? 0.08 : 0.15;
     const botRail = new THREE.Mesh(
-      new THREE.BoxGeometry(botInnerW + 0.12, botRailH, 0.09),
+      new THREE.BoxGeometry(botInnerW + (isVh1 ? 0.04 : 0.12), botRailH, isVh1 ? 0.07 : 0.09),
       frameMat
     );
-    botRail.position.set(0, colStartY + botRailH / 2, panelFrontZ + 0.03);
+    botRail.position.set(0, colStartY + botRailH / 2, panelFrontZ + 0.025);
     botRail.castShadow = true;
     lecternRoot.add(botRail);
 
-    // Top horizontal aluminum frame rail (prominent brushed aluminum crossbar on H2W / H2W Media / H2W Digital!)
-    const topRailH = isH2WFamily ? 0.22 : 0.14;
+    // Top horizontal aluminum frame rail
+    const topRailH = isH2WFamily ? 0.22 : isVh1 ? 0.09 : 0.14;
     const topRail = new THREE.Mesh(
-      new THREE.BoxGeometry(topInnerW + 0.12, topRailH, 0.09),
+      new THREE.BoxGeometry(topInnerW + (isVh1 ? 0.04 : 0.12), topRailH, isVh1 ? 0.07 : 0.09),
       frameMat
     );
-    topRail.position.set(0, panelTopY - topRailH / 2, panelFrontZ + 0.03);
+    topRail.position.set(0, panelTopY - topRailH / 2, panelFrontZ + 0.025);
     topRail.castShadow = true;
     lecternRoot.add(topRail);
 
     // Flat (or ultra-subtly contoured) front panel tucked seamlessly into side extrusions & rails
     const frontPanelGeo = createCurvedTaperedPanelGeometry(
-      botInnerW + 0.14,
-      topInnerW + 0.14,
+      botInnerW + (isVh1 ? 0.04 : 0.14),
+      topInnerW + (isVh1 ? 0.04 : 0.14),
       panelFrontZ,
-      0.015, // crisp near-flat architectural panel just like real H2/VH1/VH3/H2W studio photos!
-      0.045,
+      isVh1 ? 0.008 : 0.015,
+      0.042,
       colStartY + botRailH - 0.01,
       () => panelTopY - topRailH + 0.01,
       12
@@ -2290,25 +2432,52 @@ export function buildPodium3D(
     frontPanel.receiveShadow = true;
     lecternRoot.add(frontPanel);
 
-    brandZ = panelFrontZ - 0.025;
-    fullPanelW = (botInnerW + topInnerW) * 0.46;
-    fullPanelH = (panelTopY - colStartY - botRailH - topRailH) * 0.94;
+    brandZ = panelFrontZ - 0.022;
+    if (isVh1) {
+      // Exposed front panel runs 40" from colStartY (0.18) up to valance bottom (4.18)
+      brandY = colStartY + 4.0 * 0.62;
+      brandMaxW = 1.56; // Safely inside tapered 15"->21" inner panel width
+      brandMaxH = 1.24;
+      fullPanelW = vh1BotInnerW - 0.02;
+      fullPanelH = 3.92;
+    } else {
+      fullPanelW = (botInnerW + topInnerW) * 0.46;
+      fullPanelH = (panelTopY - colStartY - botRailH - topRailH) * 0.94;
+    }
 
-    // Interior Presenter Shelf (Clear Acrylic on H2/VH1/VH3; Black Steel AV Shelves on H2W / H2W Media)
+    // Interior Presenter Water Shelf
     if (!isWaterTable) {
-      const sw = botInnerW + 0.06;
-      const sd = colD * 0.72;
-      const shelfMat = isH2WFamily ? mats.matteBlack : mats.clearAcrylic;
+      if (isVh1) {
+        // Exact CAD Water Shelf: 20" W x 9" D (2.00 x 0.90) flush inside tapered 9"-deep side extrusions!
+        // Placed at y = colStartY + 3.30 (~34.8" from floor, ~9.7" clear below 44.5" rear reading lip)
+        // where the exact inner extrusion spacing is 20.0" (2.00 units)!
+        const waterShelfY = colStartY + 3.3;
+        const shelfW = vh1InnerWAtY(waterShelfY) + 0.02; // 2.015 (seats cleanly into side channels)
+        const shelfFrontZ = panelFrontZ + 0.042;
+        const shelfBackZ = colBackZ;
+        const shelfD = shelfBackZ - shelfFrontZ; // Flush from back of front panel to rear of 9" extrusion!
+        const shelfGeo = new THREE.BoxGeometry(shelfW, 0.065, shelfD);
+        disposables.push(shelfGeo);
+        const shelf = new THREE.Mesh(shelfGeo, topBaseMat);
+        shelf.position.set(0, waterShelfY, (shelfFrontZ + shelfBackZ) / 2);
+        shelf.castShadow = true;
+        shelf.receiveShadow = true;
+        lecternRoot.add(shelf);
+      } else {
+        const sw = botInnerW + 0.06;
+        const sd = colD * 0.72;
+        const shelfMat = isH2WFamily ? mats.matteBlack : mats.clearAcrylic;
 
-      const shelf = new THREE.Mesh(new THREE.BoxGeometry(sw, 0.055, sd), shelfMat);
-      shelf.position.set(0, wheelY + bodyH * 0.58, 0.06);
-      shelf.receiveShadow = true;
-      lecternRoot.add(shelf);
+        const shelf = new THREE.Mesh(new THREE.BoxGeometry(sw, 0.055, sd), shelfMat);
+        shelf.position.set(0, wheelY + bodyH * 0.58, 0.06);
+        shelf.receiveShadow = true;
+        lecternRoot.add(shelf);
 
-      if (isWide) {
-        const rackShelf = new THREE.Mesh(new THREE.BoxGeometry(sw, 0.055, sd), mats.matteBlack);
-        rackShelf.position.set(0, wheelY + bodyH * 0.28, 0.06);
-        lecternRoot.add(rackShelf);
+        if (isWide) {
+          const rackShelf = new THREE.Mesh(new THREE.BoxGeometry(sw, 0.055, sd), mats.matteBlack);
+          rackShelf.position.set(0, wheelY + bodyH * 0.28, 0.06);
+          lecternRoot.add(rackShelf);
+        }
       }
     }
 
@@ -2400,16 +2569,19 @@ export function buildPodium3D(
       archetype === 'h2w-media' ||
       archetype === 'digital-h2w';
 
-    const topThickness = input.materialCategory === 'acrylic' ? 0.085 : 0.1;
+    const topThickness = input.materialCategory === 'acrylic' ? 0.085 : isVh1 ? vh1TopThickness : 0.1;
     const tShape =
       input.materialCategory === 'acrylic'
         ? createRoundedRectShape(topW, topD, 0.08)
-        : createReadingTopShape(
-            topW,
-            isH2WOrCs ? topW - 0.18 : topW - 0.36,
-            topD,
-            isWaterTable ? 0.06 : isH2WOrCs ? 0.14 : 0.26
-          );
+        : isVh1
+          ? // Exact 28" W x 19" sloped depth (1.78 shape + 0.12 front arch peak = 1.90)
+            createReadingTopShape(2.8, 2.54, 1.78, 0.24)
+          : createReadingTopShape(
+              topW,
+              isH2WOrCs ? topW - 0.18 : topW - 0.36,
+              topD,
+              isWaterTable ? 0.06 : isH2WOrCs ? 0.14 : 0.26
+            );
 
     const tGeo = new THREE.ExtrudeGeometry(tShape, {
       depth: topThickness,
@@ -2421,8 +2593,9 @@ export function buildPodium3D(
     disposables.push(tGeo);
 
     // Underside of reading desk sits cleanly at local y = 0 (matches topUndersideYAtZ!)
+    // For VH1, +0.06 local Z centers the 1.90 sloped span [-0.95, +0.95] so front apex = 47.0" & rear = 44.5"!
     const topMesh = new THREE.Mesh(tGeo, topBaseMat);
-    topMesh.position.set(0, topThickness, 0);
+    topMesh.position.set(0, topThickness, isVh1 ? 0.06 : 0);
     topMesh.rotation.x = Math.PI / 2;
     topMesh.castShadow = true;
     topMesh.receiveShadow = true;
@@ -2443,6 +2616,16 @@ export function buildPodium3D(
         const stop = new THREE.Mesh(acrylicStopGeo, mats.clearAcrylic);
         stop.position.set(0, topThickness + 0.045, topD / 2 - 0.06);
         stop.renderOrder = 2;
+        topGroup.add(stop);
+      } else if (isVh1) {
+        const stopGeo = new THREE.BoxGeometry(2.26, 0.046, 0.048);
+        disposables.push(stopGeo);
+        const stop = new THREE.Mesh(
+          stopGeo,
+          isSilverExt ? mats.brushedSilverExtrusion : mats.matteBlack
+        );
+        stop.position.set(0, topThickness + 0.024, topD / 2 - 0.07);
+        stop.castShadow = true;
         topGroup.add(stop);
       } else {
         const stop = new THREE.Mesh(
@@ -2466,28 +2649,34 @@ export function buildPodium3D(
       archetype === 'ada-accessible';
 
     if (hasCrescentValance) {
-      const valW =
-        archetype === 'motorized-adjustable'
+      const valW = isVh1
+        ? 2.24
+        : archetype === 'motorized-adjustable'
           ? bodyW * 0.78
           : archetype === 'ada-accessible'
             ? bodyW * 0.8
             : bodyW * 0.88;
-      const valFrontZ =
-        archetype === 'motorized-adjustable'
+      const valFrontZ = isVh1
+        ? -0.49
+        : archetype === 'motorized-adjustable'
           ? -bodyD * 0.44
           : archetype === 'ada-accessible'
             ? -bodyD * 0.42
             : -bodyD * 0.45;
-      const valTopY = topUndersideYAtZ(valFrontZ) + 0.02;
+      const valTopY = isVh1
+        ? topUndersideYAtZ(valFrontZ - 0.18) + 0.02
+        : topUndersideYAtZ(valFrontZ) + 0.02;
+      // On VH1, valance bottom apex lands at wheelY + 0.10 + 4.00 = 4.18 (exact 40" exposed front panel!)
+      const vh1CenterDrop = Math.max(0.28, valTopY - (wheelY + 0.1 + 4.0));
 
       const valance = createVerticalCrescentValance(
         valW,
         valFrontZ,
         valTopY,
-        0.15,
-        0.38,
-        0.16,
-        0.085,
+        isVh1 ? 0.14 : 0.15,
+        isVh1 ? vh1CenterDrop : 0.38,
+        isVh1 ? 0.18 : 0.16,
+        isVh1 ? 0.075 : 0.085,
         topBaseMat,
         disposables
       );
@@ -2546,13 +2735,22 @@ export function buildPodium3D(
 
   if (acc.sideShelf && !isWaterTable) {
     const shelf = createSideFoldingShelf('right', topBaseMat);
-    shelf.position.set(Math.max(0.65, bodyW / 2) + 0.06, wheelY + bodyH * 0.72, 0.15);
+    if (isVh1) {
+      // Mount flush onto the tapered right 9"-deep fluted VH1 side extrusion
+      shelf.position.set(1.19, wheelY + 3.38, -0.03);
+    } else {
+      shelf.position.set(Math.max(0.65, bodyW / 2) + 0.06, wheelY + bodyH * 0.72, 0.15);
+    }
     lecternRoot.add(shelf);
   }
 
   if (acc.cupHolder && !isWaterTable) {
     const cup = createCupHolder();
-    cup.position.set(-Math.max(0.45, bodyW * 0.26), wheelY + bodyH * 0.61, 0.22);
+    if (isVh1) {
+      cup.position.set(-0.62, wheelY + 3.05, 0.2);
+    } else {
+      cup.position.set(-Math.max(0.45, bodyW * 0.26), wheelY + bodyH * 0.61, 0.22);
+    }
     lecternRoot.add(cup);
   }
 
@@ -2562,20 +2760,48 @@ export function buildPodium3D(
     input.materialCategory !== 'acrylic' &&
     archetype !== 'octopod'
   ) {
-    const doorW = bodyW * 0.72;
-    const doorH = bodyH * 0.82;
-    const door = new THREE.Mesh(
-      new THREE.BoxGeometry(doorW, doorH, 0.05),
-      input.materialCategory === 'wood' ? woodExtMat : mats.matteBlack
-    );
-    door.position.set(0, wheelY + bodyH * 0.46, bodyD * 0.36);
-    door.castShadow = true;
-    door.receiveShadow = true;
-    lecternRoot.add(door);
+    if (isVh1) {
+      // Custom-fitted tapered rear locking door matching the VH1 15"->21" inner cavity at colBackZ (+0.42)
+      const doorBotY = wheelY + 0.16;
+      const doorTopY = wheelY + 3.98;
+      const doorPtsBot: Pt2[] = [
+        [-0.73, 0.365],
+        [0.73, 0.365],
+        [0.73, 0.415],
+        [-0.73, 0.415],
+      ];
+      const doorPtsTop: Pt2[] = [
+        [-1.01, 0.365],
+        [1.01, 0.365],
+        [1.01, 0.415],
+        [-1.01, 0.415],
+      ];
+      const doorGeo = createLoftedSolidGeometry(doorPtsBot, doorPtsTop, doorBotY, () => doorTopY);
+      disposables.push(doorGeo);
+      const door = new THREE.Mesh(doorGeo, mats.matteBlack);
+      door.castShadow = true;
+      door.receiveShadow = true;
+      lecternRoot.add(door);
 
-    const handle = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.24, 0.04), mats.chrome);
-    handle.position.set(doorW * 0.36, wheelY + bodyH * 0.5, bodyD * 0.39);
-    lecternRoot.add(handle);
+      const handle = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.24, 0.04), mats.chrome);
+      handle.position.set(0.62, wheelY + 2.2, 0.435);
+      lecternRoot.add(handle);
+    } else {
+      const doorW = bodyW * 0.72;
+      const doorH = bodyH * 0.82;
+      const door = new THREE.Mesh(
+        new THREE.BoxGeometry(doorW, doorH, 0.05),
+        input.materialCategory === 'wood' ? woodExtMat : mats.matteBlack
+      );
+      door.position.set(0, wheelY + bodyH * 0.46, bodyD * 0.36);
+      door.castShadow = true;
+      door.receiveShadow = true;
+      lecternRoot.add(door);
+
+      const handle = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.24, 0.04), mats.chrome);
+      handle.position.set(doorW * 0.36, wheelY + bodyH * 0.5, bodyD * 0.39);
+      lecternRoot.add(handle);
+    }
   }
 
   // =========================================================================
@@ -2649,9 +2875,25 @@ export function buildPodium3D(
         polygonOffsetUnits: -1,
       });
       disposables.push(wrapMat);
-      const wrapMesh = new THREE.Mesh(new THREE.PlaneGeometry(fullPanelW, fullPanelH), wrapMat);
-      wrapMesh.position.set(0, wheelY + bodyH * 0.5 - brandY, 0.015);
-      brandingGroup.add(wrapMesh);
+      if (isVh1) {
+        // Tapered trapezoidal vinyl panel wrap custom-cut to the 15"->21" VH1 front panel
+        const halfH = fullPanelH / 2;
+        const wrapShape = new THREE.Shape();
+        wrapShape.moveTo(-0.74, -halfH);
+        wrapShape.lineTo(0.74, -halfH);
+        wrapShape.lineTo(1.03, halfH);
+        wrapShape.lineTo(-1.03, halfH);
+        wrapShape.closePath();
+        const wrapGeo = new THREE.ShapeGeometry(wrapShape);
+        disposables.push(wrapGeo);
+        const wrapMesh = new THREE.Mesh(wrapGeo, wrapMat);
+        wrapMesh.position.set(0, wheelY + 0.1 + 2.02 - brandY, 0.014);
+        brandingGroup.add(wrapMesh);
+      } else {
+        const wrapMesh = new THREE.Mesh(new THREE.PlaneGeometry(fullPanelW, fullPanelH), wrapMat);
+        wrapMesh.position.set(0, wheelY + bodyH * 0.5 - brandY, 0.015);
+        brandingGroup.add(wrapMesh);
+      }
     }
 
     let logoMeshGroup: THREE.Group | null = null;
@@ -2803,9 +3045,17 @@ export function buildPodium3D(
     micLeft: new THREE.Vector3(-micSpread * 1.05, topBaseY + 0.55, -topD * 0.28),
     light: new THREE.Vector3(0, topBaseY + 0.78, -topD * 0.38),
     power: new THREE.Vector3(0, topBaseY + 0.16, topD * 0.16),
-    shelf: new THREE.Vector3(Math.max(0.65, bodyW * 0.62), wheelY + bodyH * 0.68, 0.15),
-    door: new THREE.Vector3(0, wheelY + bodyH * 0.44, bodyD * 0.48),
-    wheels: new THREE.Vector3(Math.max(0.85, bodyW * 0.54), 0.32, bodyD * 0.4),
+    shelf: new THREE.Vector3(
+      isVh1 ? 1.38 : Math.max(0.65, bodyW * 0.62),
+      isVh1 ? wheelY + 3.38 : wheelY + bodyH * 0.68,
+      isVh1 ? -0.03 : 0.15
+    ),
+    door: new THREE.Vector3(0, wheelY + bodyH * 0.44, isVh1 ? 0.48 : bodyD * 0.48),
+    wheels: new THREE.Vector3(
+      isVh1 ? 1.05 : Math.max(0.85, bodyW * 0.54),
+      0.32,
+      isVh1 ? 0.64 : bodyD * 0.4
+    ),
     branding: new THREE.Vector3(0, brandY, brandZ - 0.18),
     topCenter: new THREE.Vector3(0, topBaseY + 0.12, 0),
   };
