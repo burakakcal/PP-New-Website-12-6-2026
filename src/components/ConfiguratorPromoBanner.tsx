@@ -52,7 +52,7 @@ const FINISH_PRESETS: FinishPreset[] = [
     panelSwatchColor: '#1B1F2B',
     extrusionId: 'black',
     logoUrl: DEMO_LOGO_URL,
-    fallbackImage: '/images/catalog/cat-d0527cb5a4d2.jpg',
+    fallbackImage: '/images/catalog/cat-d0527cb5a4d2.webp',
     swatchStyle: {
       background: 'linear-gradient(135deg, #363C4E 0%, #141722 65%, #232838 100%)',
     },

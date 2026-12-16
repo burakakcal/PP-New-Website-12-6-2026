@@ -151,7 +151,7 @@ export const WorldStageMap: React.FC = () => {
     >
       {/* Layer 1: Base world map (all continents including Canada start in muted slate-blue) */}
       <img
-        src="/images/about/world-stage-map-base.png"
+        src="/images/about/world-stage-map-base.webp"
         alt=""
         aria-hidden="true"
         loading="lazy"

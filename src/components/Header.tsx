@@ -895,7 +895,7 @@ export const Header: React.FC<HeaderProps> = ({ hasFullBleedHero }) => {
                   className="block rounded-[var(--pp-radius)] overflow-hidden aspect-[16/10] bg-[#D8E0EA]"
                 >
                   <img
-                    src="/assets/aistudio/Modern_Office_Meeting_with_PodiumPros_f215cecd.jpg"
+                    src="/assets/aistudio/Modern_Office_Meeting_with_PodiumPros_f215cecd.webp"
                     alt="Podium Pros Resources"
                     className="w-full h-full object-cover object-[50%_20%]"
                   />

@@ -151,7 +151,7 @@ export const ContactPage: React.FC = () => {
       {/* Hero */}
       <PageHero
         title="Contact Us"
-        image="/images/contact/hero-acrylic-office.png"
+        image="/images/contact/hero-acrylic-office.webp"
         imagePosition="object-[55%_center]"
         buttonLabel=""
         titleMaxWidth="max-w-none"
@@ -568,7 +568,7 @@ export const ContactPage: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
           <div className="pp-radius overflow-hidden border border-[#D8E0EA] bg-[#EEF2F6] min-h-[300px] lg:min-h-[380px]">
             <img
-              src="/images/contact/storefront-and-van.jpg"
+              src="/images/contact/storefront-and-van.webp"
               alt="Podium Pros storefront and delivery van in Barrie, Ontario"
               referrerPolicy="no-referrer"
               className="w-full h-full object-cover"
@@ -590,7 +590,7 @@ export const ContactPage: React.FC = () => {
       <section className="pp-inset pb-[clamp(24px,3vw,48px)]">
         <div className="relative overflow-hidden pp-radius bg-[#10112A] text-[#F8F9FA] px-[clamp(24px,4vw,64px)] py-[clamp(36px,4.2vw,68px)]">
           <img
-            src="/assets/aistudio/podium-in-office-meeting-5_3ebdd13f.jpg"
+            src="/assets/aistudio/podium-in-office-meeting-5_3ebdd13f.webp"
             alt=""
             aria-hidden="true"
             referrerPolicy="no-referrer"

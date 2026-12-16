@@ -13,14 +13,14 @@ export interface ProductRealPhoto {
  */
 const SKU_PRIMARY_STUDIO_FALLBACK: Record<string, { url: string; caption: string }> = {
   '1AL-VH1-S-SLV': { url: '/images/products/prod-vh1.webp', caption: 'VH1 Series — Brushed Silver Studio Photo' },
-  '1AL-H2-S-SLV': { url: '/images/catalog/cat-c19c96d3901d.jpg', caption: 'H2 Series — Brushed Silver Studio Photo' },
-  '1AL-H2W-BLK': { url: '/images/catalog/cat-bc93a865dcb1.png', caption: 'H2W Series — Matte Black Studio Photo' },
-  '1AL-H2W-M-BLK': { url: '/images/catalog/cat-f0e7c2dd5814.jpg', caption: 'H2W Media Series — Studio Photo' },
+  '1AL-H2-S-SLV': { url: '/images/catalog/cat-c19c96d3901d.webp', caption: 'H2 Series — Brushed Silver Studio Photo' },
+  '1AL-H2W-BLK': { url: '/images/catalog/cat-bc93a865dcb1.webp', caption: 'H2W Series — Matte Black Studio Photo' },
+  '1AL-H2W-M-BLK': { url: '/images/catalog/cat-f0e7c2dd5814.webp', caption: 'H2W Media Series — Studio Photo' },
   '1AL-ACC-ADJ-BLK': { url: '/images/catalog/cat-8591299c92bf.jpg', caption: 'Motorized Accessible Series — Studio Photo' },
   '1AL-ADJ-S': { url: '/images/catalog/cat-8b6cddba71ca.jpg', caption: 'Motorized Adjustable Series — Silver Studio Photo' },
   '1AL-VH3-D': { url: '/images/catalog/cat-3cfc5f0fe71b.jpg', caption: 'VH3 Series — Studio Photo' },
   '1AL-VH3-SLV-M': { url: '/images/catalog/cat-3cfc5f0fe71b.jpg', caption: 'VH3 Series — Silver Studio Photo' },
-  '1AL-WAT-TAB': { url: '/images/catalog/cat-ecad77c063a4.jpg', caption: 'Aluminum Series — Studio Reference' },
+  '1AL-WAT-TAB': { url: '/images/catalog/cat-ecad77c063a4.webp', caption: 'Aluminum Series — Studio Reference' },
   '1AC-WAT-TAB-A': { url: '/images/catalog/cat-6495232722a5.jpg', caption: 'Clear Acrylic Series — Studio Reference' },
 };
 
@@ -69,32 +69,32 @@ export function getProductRealPhotos(product: Product): ProductRealPhoto[] {
   if (sku.includes('VH1')) {
     push('/images/products/pf-vh1-front.webp', 'VH1 — Front Studio View', 'studio');
     push('/images/products/pf-vh1-angle.webp', 'VH1 — Angled Studio View', 'studio');
-    push('/images/catalog/cat-d0527cb5a4d2.jpg', 'VH1 Deluxe — Matte Black Frame', 'variant');
+    push('/images/catalog/cat-d0527cb5a4d2.webp', 'VH1 Deluxe — Matte Black Frame', 'variant');
     push('/images/catalog/cat-e6e613393142.jpg', 'VH1 Custom — Wood Grain Panel', 'variant');
   } else if (sku.includes('VH3')) {
     push('/images/catalog/cat-3cfc5f0fe71b.jpg', 'VH3 — Brushed Silver & Frosted Acrylic', 'studio');
     push('/images/collections/aluminum/feature-1.webp', 'Aluminum Collection — Stage View', 'venue');
   } else if (sku.includes('DIG-H2W')) {
-    push('/images/catalog/cat-0bf981d680c3.jpg', 'H2W Digital — Silver Extrusion', 'variant');
-    push('/images/catalog/cat-bc93a865dcb1.png', 'H2W Digital Deluxe — Black Extrusion', 'variant');
+    push('/images/catalog/cat-0bf981d680c3.webp', 'H2W Digital — Silver Extrusion', 'variant');
+    push('/images/catalog/cat-bc93a865dcb1.webp', 'H2W Digital Deluxe — Black Extrusion', 'variant');
     push('/images/collections/digital/feature-1.webp', 'Digital Display — Live Venue Setup', 'venue');
   } else if (sku.includes('H2W-M')) {
-    push('/images/catalog/cat-f0e7c2dd5814.jpg', 'H2W Media — Front Studio View', 'studio');
-    push('/images/catalog/cat-78505fc34e7b.jpg', 'H2W Series — Side Profile Reference', 'variant');
+    push('/images/catalog/cat-f0e7c2dd5814.webp', 'H2W Media — Front Studio View', 'studio');
+    push('/images/catalog/cat-78505fc34e7b.webp', 'H2W Series — Side Profile Reference', 'variant');
   } else if (sku.includes('H2W')) {
-    push('/images/catalog/cat-78505fc34e7b.jpg', 'H2W — Brushed Silver Studio View', 'variant');
-    push('/images/catalog/cat-f0e7c2dd5814.jpg', 'H2W Media — Straight Front View', 'variant');
-    push('/images/catalog/cat-bc93a865dcb1.png', 'H2W Deluxe — Matte Black Frame', 'variant');
+    push('/images/catalog/cat-78505fc34e7b.webp', 'H2W — Brushed Silver Studio View', 'variant');
+    push('/images/catalog/cat-f0e7c2dd5814.webp', 'H2W Media — Straight Front View', 'variant');
+    push('/images/catalog/cat-bc93a865dcb1.webp', 'H2W Deluxe — Matte Black Frame', 'variant');
   } else if (sku.includes('H2')) {
-    push('/images/catalog/cat-c19c96d3901d.jpg', 'H2 Standard — Silver & Brushed Panel', 'variant');
-    push('/images/catalog/cat-91e7f05e5a0f.jpg', 'H2 Deluxe — Matte Black Extrusion', 'variant');
-    push('/images/catalog/cat-ab70cd64dbc9.jpg', 'H2 Custom — Wood Grain Panel', 'variant');
+    push('/images/catalog/cat-c19c96d3901d.webp', 'H2 Standard — Silver & Brushed Panel', 'variant');
+    push('/images/catalog/cat-91e7f05e5a0f.webp', 'H2 Deluxe — Matte Black Extrusion', 'variant');
+    push('/images/catalog/cat-ab70cd64dbc9.webp', 'H2 Custom — Wood Grain Panel', 'variant');
   } else if (sku.includes('DIG-CS2')) {
-    push('/images/catalog/cat-531c1510cf52.jpg', 'CS2 Digital — Silver Columns', 'variant');
+    push('/images/catalog/cat-531c1510cf52.webp', 'CS2 Digital — Silver Columns', 'variant');
     push('/images/catalog/cat-d9de02b25032.jpg', 'CS2 Digital Deluxe — Black Columns', 'variant');
     push('/images/collections/digital/feature-2.webp', 'Digital Display — Stage Installation', 'venue');
   } else if (sku.includes('CS2')) {
-    push('/images/catalog/cat-6c4d16e6f93c.jpg', 'CS2 — Silver Cylindrical Columns', 'variant');
+    push('/images/catalog/cat-6c4d16e6f93c.webp', 'CS2 — Silver Cylindrical Columns', 'variant');
     push('/images/catalog/cat-c4c12c419fdc.jpg', 'CS2 Deluxe — Matte Black Columns', 'variant');
   } else if (sku.includes('CS1')) {
     push('/images/catalog/cat-2bffa6b2ee66.jpg', 'CS1 — Silver Columns & Acrylic Plaque', 'variant');
@@ -105,10 +105,10 @@ export function getProductRealPhotos(product: Product): ProductRealPhoto[] {
     push('/images/collections/accessible/feature-2.webp', 'Accessible Lectern — Height Range', 'venue');
   } else if (sku.includes('ADJ')) {
     push('/images/catalog/cat-8b6cddba71ca.jpg', 'Motorized Adjustable — Silver Finish', 'variant');
-    push('/images/catalog/cat-1c25a1772278.png', 'Motorized Adjustable Deluxe — Black Finish', 'variant');
+    push('/images/catalog/cat-1c25a1772278.webp', 'Motorized Adjustable Deluxe — Black Finish', 'variant');
     push('/images/collections/accessible/feature-3.webp', 'Motorized Lift — Venue Installation', 'venue');
   } else if (sku.includes('OCTO')) {
-    push('/images/catalog/cat-ecad77c063a4.jpg', 'Octopod — Single-Column Studio Photo', 'studio');
+    push('/images/catalog/cat-ecad77c063a4.webp', 'Octopod — Single-Column Studio Photo', 'studio');
   } else if (product.material === 'acrylic') {
     push('/images/products/pf-acrylic-1.webp', 'Acrylic Series — AV-Ready Studio Detail', 'variant');
     push('/images/collections/acrylic/feature-1.webp', 'Acrylic Collection — On Stage', 'venue');
@@ -141,15 +141,15 @@ export function getProductRealPhotos(product: Product): ProductRealPhoto[] {
  */
 export const BRANDING_STYLE_PHOTOS: Record<string, { url: string; alt: string }> = {
   dimensional: {
-    url: '/images/catalog/cat-3c81366e1a45.jpg',
+    url: '/images/catalog/cat-3c81366e1a45.webp',
     alt: '3D Dimensional Raised Logo Signage on Lectern',
   },
   'vinyl-direct': {
-    url: '/images/catalog/cat-4576a06e79e0.jpg',
+    url: '/images/catalog/cat-4576a06e79e0.webp',
     alt: 'Direct Cut Vinyl Logo Applied to Lectern Front Panel',
   },
   'vinyl-acrylic': {
-    url: '/images/catalog/cat-b76a322037fd.jpg',
+    url: '/images/catalog/cat-b76a322037fd.webp',
     alt: 'Clear Acrylic Plaque Mounted on Chrome Standoffs',
   },
   'vinyl-magnetic': {
@@ -161,7 +161,7 @@ export const BRANDING_STYLE_PHOTOS: Record<string, { url: string; alt: string }>
     alt: 'Full Panel Vinyl Coverage on Lectern Front',
   },
   'laser-engraved': {
-    url: '/images/catalog/cat-bf2277e3e8e7.jpg',
+    url: '/images/catalog/cat-bf2277e3e8e7.webp',
     alt: 'Precision Laser Engraved Acrylic Signage',
   },
 };
@@ -174,7 +174,7 @@ export function getAccessoryPhotoUrl(optionName: string, _optionSku?: string): s
 
   // Direct keyword matches to authentic studio photos in /images/catalog/
   if (low.includes('18') && low.includes('mic')) return '/images/catalog/18-Inch-Mic-Standalone-7d4e395742.jpg';
-  if (low.includes('14') && low.includes('mic')) return '/images/catalog/14-Inch-Mic-Standalone-6a55c48437.jpg';
+  if (low.includes('14') && low.includes('mic')) return '/images/catalog/14-Inch-Mic-Standalone-6a55c48437.webp';
   if (low.includes('wireless') || low.includes('sennheiser') || low.includes('handheld')) {
     return '/images/catalog/cat-d979625df7b2.jpg';
   }
@@ -194,23 +194,23 @@ export function getAccessoryPhotoUrl(optionName: string, _optionSku?: string): s
   if (low.includes('light') || low.includes('led') || low.includes('lamp')) {
     return '/images/catalog/cat-1ce2f478e796.jpg';
   }
-  if (low.includes('road case') || low.includes('flight case')) return '/images/catalog/cat-6ba26412b232.jpg';
-  if (low.includes('shroud') || low.includes('cover')) return '/images/catalog/cat-8295ca2b83bc.jpg';
-  if (low.includes('crate')) return '/images/catalog/cat-0bec9116d20d.jpg';
+  if (low.includes('road case') || low.includes('flight case')) return '/images/catalog/cat-6ba26412b232.webp';
+  if (low.includes('shroud') || low.includes('cover')) return '/images/catalog/cat-8295ca2b83bc.webp';
+  if (low.includes('crate')) return '/images/catalog/cat-0bec9116d20d.webp';
   if (low.includes('shelf') || low.includes('laptop') || low.includes('swivel')) {
-    return '/images/catalog/cat-b0949c06b018.jpg';
+    return '/images/catalog/cat-b0949c06b018.webp';
   }
   if (low.includes('grommet') || low.includes('cable') || low.includes('power') || low.includes('usb')) {
     return '/images/catalog/cat-ca52fd9a4822.jpg';
   }
-  if (low.includes('dolly') || low.includes('cart')) return '/images/catalog/cat-78c30431b0ac.jpg';
-  if (low.includes('pocket') || low.includes('sign holder')) return '/images/catalog/cat-b76a322037fd.jpg';
+  if (low.includes('dolly') || low.includes('cart')) return '/images/catalog/cat-78c30431b0ac.webp';
+  if (low.includes('pocket') || low.includes('sign holder')) return '/images/catalog/cat-b76a322037fd.webp';
   if (low.includes('3d') && (low.includes('sign') || low.includes('logo'))) {
-    return '/images/catalog/cat-3c81366e1a45.jpg';
+    return '/images/catalog/cat-3c81366e1a45.webp';
   }
   if (low.includes('magnetic') || low.includes('magback')) return '/images/catalog/cat-ea35031fe7c1.jpg';
   if (low.includes('vinyl') || low.includes('logo') || low.includes('sign')) {
-    return '/images/catalog/cat-4576a06e79e0.jpg';
+    return '/images/catalog/cat-4576a06e79e0.webp';
   }
 
   // Fallback fuzzy match against ACCESSORIES catalog

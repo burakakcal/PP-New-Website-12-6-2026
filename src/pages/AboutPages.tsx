@@ -132,7 +132,7 @@ const AboutCtaBanner: React.FC = () => (
   <section className="pp-inset py-[clamp(36px,4.2vw,76px)]">
     <div className="relative overflow-hidden pp-radius bg-[#10112A] text-[#F8F9FA] aspect-[1638/640] min-h-[320px] sm:min-h-[380px] flex items-end">
       <img
-        src="/assets/aistudio/podium-in-office-meeting-5_3ebdd13f.jpg"
+        src="/assets/aistudio/podium-in-office-meeting-5_3ebdd13f.webp"
         alt="Team collaborating around a Podium Pros lectern"
         loading="lazy"
         referrerPolicy="no-referrer"
@@ -199,6 +199,7 @@ const AmbientVideoCard: React.FC<{
         ref={videoRef}
         src={src}
         poster={poster}
+        preload="metadata"
         autoPlay
         loop
         muted
@@ -237,7 +238,7 @@ const JOURNEY_MILESTONES = [
     era: 'The Early Years',
     title: 'A New Approach to Design',
     text: 'The vision evolves into three distinct lectern collections: aluminum, acrylic and wood.',
-    image: '/images/about/oct-82.jpg',
+    image: '/images/about/oct-82.webp',
     imageAlt: 'Craftsman assembling a custom wooden lectern at the Podium Pros workbench',
   },
   {
@@ -355,6 +356,7 @@ export const AboutUsPage: React.FC = () => {
               <iframe
                 src="https://www.youtube.com/embed/_HwlOF9XdG0"
                 title="Podium Pros — It Started with a Better Idea"
+                loading="lazy"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
                 className="w-full h-full border-0"
@@ -487,7 +489,7 @@ export const AboutUsPage: React.FC = () => {
           </div>
           <AmbientVideoCard
             src="/images/about/signage-reveal.mp4"
-            poster="/images/contact/storefront-and-van.jpg"
+            poster="/images/contact/storefront-and-van.webp"
             label="Podium Pros Barrie, Ontario facility"
             className="order-1 lg:order-2 aspect-[1089/540] min-h-[260px]"
           />
@@ -500,7 +502,7 @@ export const AboutUsPage: React.FC = () => {
             className="block pp-radius overflow-hidden aspect-[1638/540] bg-[#EEF2F6]"
           >
             <img
-              src="/images/about/innovation-banner.jpg"
+              src="/images/about/innovation-banner.webp"
               alt="Team reviewing innovative Podium Pros lectern designs"
               loading="lazy"
               referrerPolicy="no-referrer"
@@ -531,7 +533,7 @@ export const AboutUsPage: React.FC = () => {
               className="block pp-radius overflow-hidden aspect-[790/510] bg-[#EEF2F6]"
             >
               <img
-                src="/images/about/giving-back-david-suzuki.jpg"
+                src="/images/about/giving-back-david-suzuki.webp"
                 alt="David Suzuki presenting at a Podium Pros lectern"
                 loading="lazy"
                 referrerPolicy="no-referrer"
@@ -558,7 +560,7 @@ export const AboutUsPage: React.FC = () => {
               className="block pp-radius overflow-hidden aspect-[790/510] bg-[#EEF2F6]"
             >
               <img
-                src="/images/about/distributors-team-tablet.jpg"
+                src="/images/about/distributors-team-tablet.webp"
                 alt="Distribution partners reviewing Podium Pros specifications"
                 loading="lazy"
                 referrerPolicy="no-referrer"
@@ -635,7 +637,7 @@ const BUILT_TO_VISION = [
   {
     title: 'Custom Branding',
     text: 'Make your brand stand out with personalized signage and logo applications.',
-    image: '/images/about/custom-branding-logo.jpg',
+    image: '/images/about/custom-branding-logo.webp',
     imageAlt: 'Dimensional university seal applied to a custom podium front panel',
   },
   {
@@ -667,7 +669,7 @@ export const MadeInCanadaPage: React.FC = () => {
       <AboutHero
         eyebrow="About us"
         titleLines={['Proudly Made', 'In Canada']}
-        image="/images/about/oct-8.jpg"
+        image="/images/about/oct-8.webp"
         imagePosition="object-center"
       />
 
@@ -703,7 +705,7 @@ export const MadeInCanadaPage: React.FC = () => {
           </div>
           <div className="aspect-[4/3] w-full overflow-hidden pp-radius bg-[#EEF2F6]">
             <img
-              src="/images/about/oct-17.jpg"
+              src="/images/about/oct-17.webp"
               alt="Barrie craftsman hand-finishing a custom wood lectern"
               loading="lazy"
               referrerPolicy="no-referrer"
@@ -808,7 +810,7 @@ export const MadeInCanadaPage: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
           <div className="md:col-span-4 aspect-[4/5] md:aspect-auto md:h-[520px] overflow-hidden pp-radius bg-[#EEF2F6]">
             <img
-              src="/images/about/oct-78.jpg"
+              src="/images/about/oct-78.webp"
               alt="Precision fabrication in the Podium Pros Barrie workshop"
               loading="lazy"
               referrerPolicy="no-referrer"
@@ -817,7 +819,7 @@ export const MadeInCanadaPage: React.FC = () => {
           </div>
           <div className="md:col-span-4 aspect-[4/5] md:aspect-auto md:h-[520px] overflow-hidden pp-radius bg-[#EEF2F6]">
             <img
-              src="/images/about/oct-11.jpg"
+              src="/images/about/oct-11.webp"
               alt="Canadian-made Veritas hand plane smoothing solid wood lectern trim"
               loading="lazy"
               referrerPolicy="no-referrer"
@@ -827,7 +829,7 @@ export const MadeInCanadaPage: React.FC = () => {
           <div className="md:col-span-4 grid grid-rows-2 gap-5 md:h-[520px]">
             <div className="aspect-[16/10] md:aspect-auto overflow-hidden pp-radius bg-[#EEF2F6]">
               <img
-                src="/images/about/oct-21.jpg"
+                src="/images/about/oct-21.webp"
                 alt="Fine sanding a custom lectern cabinet surface"
                 loading="lazy"
                 referrerPolicy="no-referrer"
@@ -836,7 +838,7 @@ export const MadeInCanadaPage: React.FC = () => {
             </div>
             <div className="aspect-[16/10] md:aspect-auto overflow-hidden pp-radius bg-[#EEF2F6]">
               <img
-                src="/images/about/oct-82.jpg"
+                src="/images/about/oct-82.webp"
                 alt="Craftsman assembling custom lectern cabinetry in Canada"
                 loading="lazy"
                 referrerPolicy="no-referrer"
@@ -888,7 +890,7 @@ export const MadeInCanadaPage: React.FC = () => {
           </div>
           <div className="aspect-[1089/560] w-full overflow-hidden pp-radius bg-[#EEF2F6]">
             <img
-              src="/images/support/oct-88.jpg"
+              src="/images/support/oct-88.webp"
               alt="Podium Pros lectern carefully prepared and packaged for shipping"
               loading="lazy"
               referrerPolicy="no-referrer"
@@ -903,7 +905,7 @@ export const MadeInCanadaPage: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-[1.65fr_1fr] gap-8 lg:gap-12 items-center">
           <div className="aspect-[16/10] w-full overflow-hidden pp-radius bg-[#EEF2F6]">
             <img
-              src="/images/about/innovation-hero.jpg"
+              src="/images/about/innovation-hero.webp"
               alt="Keith Richards and Ronnie Wood speaking behind a custom Podium Pros lectern at TIFF"
               loading="lazy"
               referrerPolicy="no-referrer"
@@ -955,14 +957,14 @@ const INNOVATION_CASE_STUDIES = [
     client: 'Holland Bloorview',
     title: 'Creating More Inclusive Presentation Spaces',
     href: '/case-studies/holland-bloorview-kids-rehabilitation-hospital/',
-    image: '/assets/aistudio/Holland_Bloorview_Twin_Podiums-2_27c431e1.png',
+    image: '/assets/aistudio/Holland_Bloorview_Twin_Podiums-2_27c431e1.webp',
     imageAlt: 'Holland Bloorview accessible height-adjustable twin podiums',
   },
   {
     client: 'Toronto International Film Festival',
     title: 'Sustaining World-Class Events with Durable Canadian Design',
     href: '/case-studies/toronto-international-film-festival/',
-    image: '/assets/aistudio/AV-TIFF-KateWinsletIdrisElbaTIFF20172_aa1272f0.jpg',
+    image: '/assets/aistudio/AV-TIFF-KateWinsletIdrisElbaTIFF20172_aa1272f0.webp',
     imageAlt: 'Kate Winslet and Idris Elba at a Toronto International Film Festival lectern',
   },
 ];
@@ -973,7 +975,7 @@ export const InnovationPage: React.FC = () => {
       <AboutHero
         eyebrow="About us"
         titleLines={['Innovation', 'With Purpose']}
-        image="/images/about/made-in-canada-hero.jpg"
+        image="/images/about/made-in-canada-hero.webp"
         imagePosition="object-center"
       />
 
@@ -1008,7 +1010,7 @@ export const InnovationPage: React.FC = () => {
           </div>
           <div className="aspect-[4/3] w-full overflow-hidden pp-radius bg-[#EEF2F6]">
             <img
-              src="/images/about/innovation-presenter.jpg"
+              src="/images/about/innovation-presenter.webp"
               alt="Speaker engaging an audience from a modern Podium Pros lectern"
               loading="lazy"
               referrerPolicy="no-referrer"
@@ -1054,7 +1056,7 @@ export const InnovationPage: React.FC = () => {
               className="order-1 lg:order-2 block pp-radius overflow-hidden aspect-[1089/540] bg-[#10112A]"
             >
               <img
-                src="/images/about/case-tiff.jpg"
+                src="/images/about/case-tiff.webp"
                 alt="Digital display podium illuminated on stage at the CCMA Music Industry Gala"
                 loading="lazy"
                 referrerPolicy="no-referrer"
@@ -1070,7 +1072,7 @@ export const InnovationPage: React.FC = () => {
               className="block pp-radius overflow-hidden aspect-[1638/540] bg-[#EEF2F6]"
             >
               <img
-                src="/images/about/innovation-accessible.jpg"
+                src="/images/about/innovation-accessible.webp"
                 alt="Dr. Annebelle Nery presenting from a height-adjustable accessible lectern"
                 loading="lazy"
                 referrerPolicy="no-referrer"
@@ -1101,7 +1103,7 @@ export const InnovationPage: React.FC = () => {
               className="block pp-radius overflow-hidden aspect-[1089/540] bg-[#EEF2F6]"
             >
               <img
-                src="/images/about/fb-5.jpg"
+                src="/images/about/fb-5.webp"
                 alt="Dual-microphone lectern with clean integrated audio-visual cabling"
                 loading="lazy"
                 referrerPolicy="no-referrer"
@@ -1146,7 +1148,7 @@ export const InnovationPage: React.FC = () => {
               className="order-1 lg:order-2 block pp-radius overflow-hidden aspect-[1089/540] bg-[#EEF2F6]"
             >
               <img
-                src="/images/about/fb-2.jpg"
+                src="/images/about/fb-2.webp"
                 alt="Custom branded lectern with interchangeable institutional signage"
                 loading="lazy"
                 referrerPolicy="no-referrer"
@@ -1174,7 +1176,7 @@ export const InnovationPage: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
           <div className="md:col-span-4 aspect-[4/5] md:aspect-auto md:h-[520px] overflow-hidden pp-radius bg-[#EEF2F6]">
             <img
-              src="/images/about/fb-3.jpg"
+              src="/images/about/fb-3.webp"
               alt="Custom municipal lectern serving Town of Surfside chambers"
               loading="lazy"
               referrerPolicy="no-referrer"
@@ -1183,7 +1185,7 @@ export const InnovationPage: React.FC = () => {
           </div>
           <div className="md:col-span-4 aspect-[4/5] md:aspect-auto md:h-[520px] overflow-hidden pp-radius bg-[#EEF2F6]">
             <img
-              src="/images/about/fb-4.jpg"
+              src="/images/about/fb-4.webp"
               alt="Custom branded academic lectern for The Morgan School"
               loading="lazy"
               referrerPolicy="no-referrer"
@@ -1193,7 +1195,7 @@ export const InnovationPage: React.FC = () => {
           <div className="md:col-span-4 grid grid-rows-2 gap-5 md:h-[520px]">
             <div className="aspect-[16/10] md:aspect-auto overflow-hidden pp-radius bg-[#EEF2F6]">
               <img
-                src="/images/about/fb-1.jpg"
+                src="/images/about/fb-1.webp"
                 alt="Outdoor community podium used at the Walk for Reconciliation"
                 loading="lazy"
                 referrerPolicy="no-referrer"
@@ -1322,7 +1324,7 @@ export const GivingBackPage: React.FC = () => {
       <AboutHero
         eyebrow="About us"
         titleLines={['Giving Back']}
-        image="/images/about/giving-back-hero.jpg"
+        image="/images/about/giving-back-hero.webp"
         imagePosition="object-center"
       />
 
@@ -1421,7 +1423,7 @@ export const GivingBackPage: React.FC = () => {
           </div>
           <div className="aspect-[16/10] w-full overflow-hidden pp-radius bg-[#EEF2F6]">
             <img
-              src="/images/about/giving-back-accessible.jpg"
+              src="/images/about/giving-back-accessible.webp"
               alt="Speaker presenting comfortably from an accessible height-adjustable lectern"
               loading="lazy"
               referrerPolicy="no-referrer"
@@ -1438,7 +1440,7 @@ export const GivingBackPage: React.FC = () => {
           className="block pp-radius overflow-hidden aspect-[1638/540] bg-[#EEF2F6]"
         >
           <img
-            src="/images/about/innovation-banner.jpg"
+            src="/images/about/innovation-banner.webp"
             alt="Innovative Podium Pros presentation lectern showcase"
             loading="lazy"
             referrerPolicy="no-referrer"

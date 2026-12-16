@@ -158,7 +158,7 @@ export const RESOURCES_LANDING = {
   hero: {
     eyebrow: 'Resources',
     title: 'Podium Expert Guidance',
-    image: '/assets/aistudio/Modern_Office_Meeting_with_PodiumPros_f215cecd.jpg',
+    image: '/assets/aistudio/Modern_Office_Meeting_with_PodiumPros_f215cecd.webp',
     imagePosition: 'object-[50%_20%]',
     buttonLabel: 'Design Your Own Podium',
     buttonHref: '/configure/',
@@ -171,7 +171,7 @@ export const RESOURCES_LANDING = {
       text: 'Explore expert advice, practical considerations and helpful comparisons to find the right podium for your space.',
       ctaLabel: 'Explore Buying Guides',
       href: '/buying-guides/',
-      image: '/assets/aistudio/Lobby_Conversation_Beside_the_Interior_Podium_d6bc2c4f.jpg',
+      image: '/assets/aistudio/Lobby_Conversation_Beside_the_Interior_Podium_d6bc2c4f.webp',
       imagePosition: 'object-[50%_20%]',
     },
     {
@@ -180,7 +180,7 @@ export const RESOURCES_LANDING = {
       text: 'Discover our podiums in exceptional spaces, from international conventions to distinguished venues around the world.',
       ctaLabel: 'Explore Photo Gallery',
       href: '/photo-gallery/',
-      image: '/assets/aistudio/photo-gallery-mockup_9f040712.jpg',
+      image: '/assets/aistudio/photo-gallery-mockup_9f040712.webp',
       imagePosition: 'object-center',
     },
     {
@@ -189,7 +189,7 @@ export const RESOURCES_LANDING = {
       text: 'Get a closer look at our products, innovative features, manufacturing process and customer experiences.',
       ctaLabel: 'Watch Our Videos',
       href: '/video-library/',
-      image: '/assets/aistudio/North_Albion_Collegiate_Podium_Presentation_decab475.jpg',
+      image: '/assets/aistudio/North_Albion_Collegiate_Podium_Presentation_decab475.webp',
       imagePosition: 'object-[50%_20%]',
     },
     {
@@ -198,7 +198,7 @@ export const RESOURCES_LANDING = {
       text: 'See how leading organizations bring their presentation spaces to life with tailored podium solutions.',
       ctaLabel: 'Explore Case Studies',
       href: '/case-studies/',
-      image: '/assets/aistudio/Podium-Pros-CS2-Aluminum-lectern-Anaheim-California_dd5e889a.jpg',
+      image: '/assets/aistudio/Podium-Pros-CS2-Aluminum-lectern-Anaheim-California_dd5e889a.webp',
       imagePosition: 'object-[50%_14%]',
     },
     {
@@ -207,7 +207,7 @@ export const RESOURCES_LANDING = {
       text: 'Stay inspired with industry insights, product innovations, expert advice and the latest from Podium Pros.',
       ctaLabel: 'Explore Our Blog',
       href: '/blog/',
-      image: '/assets/aistudio/Podium-Pros-March-Blog-2_bfb24c19.jpg',
+      image: '/assets/aistudio/Podium-Pros-March-Blog-2_bfb24c19.webp',
       imagePosition: 'object-[50%_15%]',
     },
   ] as ResourceFeatureCard[],
@@ -220,7 +220,7 @@ export const RESOURCES_LANDING = {
   ctaBanner: {
     title: "Let's create something exceptional",
     text: 'Whatever your industry, our team is here to help you find the perfect balance of design, functionality and personalization.',
-    image: '/assets/aistudio/podium-in-office-meeting-5_3ebdd13f.jpg',
+    image: '/assets/aistudio/podium-in-office-meeting-5_3ebdd13f.webp',
     imagePosition: 'object-[60%_20%]',
     buttons: [
       { label: "Let's Talk About Your Project", href: '/contact-us/' },
@@ -240,16 +240,16 @@ export const FEATURED_BUYING_GUIDE: BuyingGuideItem = {
   category: 'Featured Buying Guide',
   readTime: '8 min read',
   pages: 6,
-  coverImage: '/assets/aistudio/buying-guide-image-1_0dff540f.jpg',
-  coverPageImage: '/assets/aistudio/Podium-Pros-Choosing-the-Right-Lectern-Final_Page_1_3dfaf154.jpg',
+  coverImage: '/assets/aistudio/buying-guide-image-1_0dff540f.webp',
+  coverPageImage: '/assets/aistudio/Podium-Pros-Choosing-the-Right-Lectern-Final_Page_1_3dfaf154.webp',
   pdfUrl: '/assets/aistudio/Podium-Pros-Choosing-the-Right-Lectern-Final_9a5ac939.pdf',
   previewPages: [
-    '/assets/aistudio/Podium-Pros-Choosing-the-Right-Lectern-Final_Page_1_3dfaf154.jpg',
-    '/assets/aistudio/Podium-Pros-Choosing-the-Right-Lectern-Final_Page_2_b5fe7e8b.jpg',
-    '/assets/aistudio/Podium-Pros-Choosing-the-Right-Lectern-Final_Page_3_6c863efe.jpg',
-    '/assets/aistudio/Podium-Pros-Choosing-the-Right-Lectern-Final_Page_4_8b91e9c1.jpg',
-    '/assets/aistudio/Podium-Pros-Choosing-the-Right-Lectern-Final_Page_5_3a0cf44c.jpg',
-    '/assets/aistudio/Podium-Pros-Choosing-the-Right-Lectern-Final_Page_6_0c5e3195.jpg',
+    '/assets/aistudio/Podium-Pros-Choosing-the-Right-Lectern-Final_Page_1_3dfaf154.webp',
+    '/assets/aistudio/Podium-Pros-Choosing-the-Right-Lectern-Final_Page_2_b5fe7e8b.webp',
+    '/assets/aistudio/Podium-Pros-Choosing-the-Right-Lectern-Final_Page_3_6c863efe.webp',
+    '/assets/aistudio/Podium-Pros-Choosing-the-Right-Lectern-Final_Page_4_8b91e9c1.webp',
+    '/assets/aistudio/Podium-Pros-Choosing-the-Right-Lectern-Final_Page_5_3a0cf44c.webp',
+    '/assets/aistudio/Podium-Pros-Choosing-the-Right-Lectern-Final_Page_6_0c5e3195.webp',
   ],
   blogSlug: 'a-guide-to-choosing-the-right-lectern',
   summary:
@@ -290,7 +290,7 @@ export const BUYING_GUIDES: BuyingGuideItem[] = [
     category: 'Dimensions & Fit',
     readTime: '6 min read',
     pages: 6,
-    coverImage: '/assets/aistudio/Podium-Pros-Lectern-Sizing-Measurement-Guide-Final_Page_1_5be619fb.jpg',
+    coverImage: '/assets/aistudio/Podium-Pros-Lectern-Sizing-Measurement-Guide-Final_Page_1_5be619fb.webp',
     pdfUrl: '/assets/aistudio/Podium-Pros-Lectern-Sizing-Measurement-Guide-Final_c85ee05f.pdf',
     blogSlug: 'what-to-measure-before-buying-a-lectern',
     summary:
@@ -319,7 +319,7 @@ export const BUYING_GUIDES: BuyingGuideItem[] = [
     category: 'Procurement',
     readTime: '5 min read',
     pages: 6,
-    coverImage: '/assets/aistudio/Podium-Pros-Lectern-Purchasing-Checklist-Enhanced_Page_1_69dc1548.jpg',
+    coverImage: '/assets/aistudio/Podium-Pros-Lectern-Purchasing-Checklist-Enhanced_Page_1_69dc1548.webp',
     pdfUrl: '/assets/aistudio/Podium-Pros-Lectern-Purchasing-Checklist-Enhanced_4badfb20.pdf',
     blogSlug: 'what-information-should-you-have-before-requesting-a-lectern-quote',
     summary:
@@ -348,7 +348,7 @@ export const BUYING_GUIDES: BuyingGuideItem[] = [
     category: 'Product Engineering',
     readTime: '7 min read',
     pages: 7,
-    coverImage: '/assets/aistudio/Podium-Pros-Modern-Lecterns-7-Essential-Features_Page_1_cc69fa19.jpg',
+    coverImage: '/assets/aistudio/Podium-Pros-Modern-Lecterns-7-Essential-Features_Page_1_cc69fa19.webp',
     pdfUrl: '/assets/aistudio/Podium-Pros-Modern-Lecterns-7-Essential-Features_c41ad8c5.pdf',
     blogSlug: 'how-to-future-proof-your-presentation-space-7-features-every-modern-lectern-should-have',
     summary:
@@ -377,7 +377,7 @@ export const BUYING_GUIDES: BuyingGuideItem[] = [
     category: 'Corporate Spaces',
     readTime: '6 min read',
     pages: 6,
-    coverImage: '/assets/aistudio/Podium-Pros-Boardroom-Lectern-Buying-Guide_Page_1_3465e719.jpg',
+    coverImage: '/assets/aistudio/Podium-Pros-Boardroom-Lectern-Buying-Guide_Page_1_3465e719.webp',
     pdfUrl: '/assets/aistudio/Podium-Pros-Boardroom-Lectern-Buying-Guide_7cb47f17.pdf',
     blogSlug: 'how-to-choose-a-lectern-for-a-boardroom-a-complete-buyers-guide',
     summary:
@@ -406,7 +406,7 @@ export const BUYING_GUIDES: BuyingGuideItem[] = [
     category: 'Education',
     readTime: '7 min read',
     pages: 6,
-    coverImage: '/assets/aistudio/Podium-Pros-Lectern-Buying-Guide-for-Education_Page_1_3288e1b4.jpg',
+    coverImage: '/assets/aistudio/Podium-Pros-Lectern-Buying-Guide-for-Education_Page_1_3288e1b4.webp',
     pdfUrl: '/assets/aistudio/Podium-Pros-Lectern-Buying-Guide-for-Education_f1ec2b1b.pdf',
     blogSlug: 'choosing-the-right-lectern-for-colleges-universities',
     summary:
@@ -435,7 +435,7 @@ export const BUYING_GUIDES: BuyingGuideItem[] = [
     category: 'Hospitality & Digital',
     readTime: '6 min read',
     pages: 6,
-    coverImage: '/assets/aistudio/Podium-Pros-Digital-Lecterns-Hotels-Event-Venues-Revised_Page_1_05cf6cc4.jpg',
+    coverImage: '/assets/aistudio/Podium-Pros-Digital-Lecterns-Hotels-Event-Venues-Revised_Page_1_05cf6cc4.webp',
     pdfUrl: '/assets/aistudio/Podium-Pros-Digital-Lecterns-Hotels-Event-Venues-Revised_2b6d4d8b.pdf',
     blogSlug: 'why-hotels-and-conference-centres-are-upgrading-to-digital-display-lecterns',
     summary:
@@ -464,7 +464,7 @@ export const BUYING_GUIDES: BuyingGuideItem[] = [
     category: 'Galas & Awards',
     readTime: '6 min read',
     pages: 6,
-    coverImage: '/assets/aistudio/Podium-Pros-Awards-Ceremonies-Buying-Guide-Logo-Updated_Page_1_f2db07b8.jpg',
+    coverImage: '/assets/aistudio/Podium-Pros-Awards-Ceremonies-Buying-Guide-Logo-Updated_Page_1_f2db07b8.webp',
     pdfUrl: '/assets/aistudio/Podium-Pros-Awards-Ceremonies-Buying-Guide-Logo-Updated_f321de24.pdf',
     blogSlug: 'how-to-choose-the-right-podium-for-awards-ceremonies-year-end-events',
     summary:
@@ -493,7 +493,7 @@ export const BUYING_GUIDES: BuyingGuideItem[] = [
     category: 'Accessibility',
     readTime: '7 min read',
     pages: 6,
-    coverImage: '/assets/aistudio/Podium-Pros-Accessible-Lecterns-Buying-Guide_Page_1_0c6730b5.jpg',
+    coverImage: '/assets/aistudio/Podium-Pros-Accessible-Lecterns-Buying-Guide_Page_1_0c6730b5.webp',
     pdfUrl: '/assets/aistudio/Podium-Pros-Accessible-Lecterns-Buying-Guide_0164364d.pdf',
     blogSlug: 'what-makes-a-lectern-wheelchair-accessible-a-practical-guide-to-accessible-podiums',
     summary:
@@ -522,7 +522,7 @@ export const BUYING_GUIDES: BuyingGuideItem[] = [
     category: 'Comparisons',
     readTime: '6 min read',
     pages: 6,
-    coverImage: '/assets/aistudio/Podium-Pros-Digital-vs-Traditional-Lecterns-Buying-Guide_Page_1_47412dbc.jpg',
+    coverImage: '/assets/aistudio/Podium-Pros-Digital-vs-Traditional-Lecterns-Buying-Guide_Page_1_47412dbc.webp',
     pdfUrl: '/assets/aistudio/Podium-Pros-Digital-vs-Traditional-Lecterns-Buying-Guide_5487e099.pdf',
     blogSlug: 'digital-podium-vs-traditional-lectern-which-is-right-for-your-organization',
     summary:
@@ -957,7 +957,7 @@ export const CASE_STUDIES: CaseStudyItem[] = [
       'For more than a decade, Podium Pros has proudly supported the Toronto International Film Festival (TIFF) with VH1 Standard podiums designed to meet the demands of high profile, media-driven events. These podiums have been used across numerous TIFF events, press conferences, and public appearances, demonstrating long-term performance, adaptability, and durability of our most popular product.',
     cardImage: '/assets/aistudio/image_6b9313f7.jpg',
     cardImagePos: 'object-[50%_14%]',
-    heroImage: '/assets/aistudio/AV-TIFF-KateWinsletIdrisElbaTIFF20172_aa1272f0.jpg',
+    heroImage: '/assets/aistudio/AV-TIFF-KateWinsletIdrisElbaTIFF20172_aa1272f0.webp',
     heroImagePos: 'object-[50%_20%]',
     logo: '/assets/aistudio/Toronto_International_Film_Festival_logo.svg_4667eb11.png',
     challenge:
@@ -1213,9 +1213,9 @@ export const CASE_STUDIES: CaseStudyItem[] = [
     lead: 'Creating a versatile stage foundation for high-volume AV event success.',
     intro:
       'Supporting thousands of hotel ballroom conferences, trade shows, and executive summits, Encore required durable, dual-ready lecterns that pair seamlessly with professional production rigs.',
-    cardImage: '/assets/aistudio/image-3_432001d9.jpg',
+    cardImage: '/assets/aistudio/image-3_432001d9.webp',
     cardImagePos: 'object-center scale-[1.06]',
-    heroImage: '/assets/aistudio/image-3_432001d9.jpg',
+    heroImage: '/assets/aistudio/image-3_432001d9.webp',
     heroImagePos: 'object-center scale-[1.06]',
     logo: '/assets/aistudio/encore-logo_9c5c78c3.png',
     logoDarkSurface: false,
@@ -1252,7 +1252,7 @@ export const CASE_STUDIES: CaseStudyItem[] = [
     ],
     gallery: [
       {
-        src: '/assets/aistudio/image-3_432001d9.jpg',
+        src: '/assets/aistudio/image-3_432001d9.webp',
         alt: 'Encore large-scale conference hall stage with Podium Pros lectern',
         pos: 'object-center scale-[1.06]',
       },
@@ -1339,9 +1339,9 @@ export const CASE_STUDIES: CaseStudyItem[] = [
     lead: 'How Podium Pros helps bb Blanc create unforgettable event magic.',
     intro:
       'Known across the Greater Toronto Area for high-touch event production and entertainment, bb Blanc partners with luxury venues and corporate planners who expect every detail on stage to shine.',
-    cardImage: '/assets/aistudio/image-3_432001d9.jpg',
+    cardImage: '/assets/aistudio/image-3_432001d9.webp',
     cardImagePos: 'object-center scale-[1.06]',
-    heroImage: '/assets/aistudio/image-3_432001d9.jpg',
+    heroImage: '/assets/aistudio/image-3_432001d9.webp',
     heroImagePos: 'object-center scale-[1.06]',
     challenge:
       'Managing simultaneous conventions, weddings, and gala dinners meant bb Blanc needed podiums that looked tailored to every venue style while standing up to intense weekly transport.',
@@ -1376,7 +1376,7 @@ export const CASE_STUDIES: CaseStudyItem[] = [
     ],
     gallery: [
       {
-        src: '/assets/aistudio/image-3_432001d9.jpg',
+        src: '/assets/aistudio/image-3_432001d9.webp',
         alt: 'bb Blanc large-scale ballroom conference setup',
         pos: 'object-center scale-[1.06]',
       },
@@ -1401,9 +1401,9 @@ export const CASE_STUDIES: CaseStudyItem[] = [
     lead: 'Easy, rapid branding with a versatile lectern built for major conventions.',
     intro:
       'As the largest exhibit facility on the West Coast, the Anaheim Convention Center hosts back-to-back international conventions, trade shows, and civic events—requiring podiums that adapt quickly without compromising executive polish.',
-    cardImage: '/assets/aistudio/Podium-Pros-CS2-Aluminum-lectern-Anaheim-California_7fd81a3a.jpg',
+    cardImage: '/assets/aistudio/Podium-Pros-CS2-Aluminum-lectern-Anaheim-California_7fd81a3a.webp',
     cardImagePos: 'object-[50%_14%]',
-    heroImage: '/assets/aistudio/Podium-Pros-CS2-Aluminum-lectern-Anaheim-California_7fd81a3a.jpg',
+    heroImage: '/assets/aistudio/Podium-Pros-CS2-Aluminum-lectern-Anaheim-California_7fd81a3a.webp',
     heroImagePos: 'object-[50%_16%]',
     challenge:
       'With dozens of concurrent ballrooms and meeting halls turning over every day, staff needed lightweight, ultra-durable lecterns that could swap client logos cleanly in seconds.',
@@ -1438,7 +1438,7 @@ export const CASE_STUDIES: CaseStudyItem[] = [
     ],
     gallery: [
       {
-        src: '/assets/aistudio/Podium-Pros-CS2-Aluminum-lectern-Anaheim-California_7fd81a3a.jpg',
+        src: '/assets/aistudio/Podium-Pros-CS2-Aluminum-lectern-Anaheim-California_7fd81a3a.webp',
         alt: 'Speaker presenting at Anaheim Convention Center branded lectern',
         pos: 'object-[50%_12%]',
       },
@@ -1526,9 +1526,9 @@ export const CASE_STUDIES: CaseStudyItem[] = [
     lead: 'Promoting true inclusivity on stage with a motorized wheelchair-accessible lectern.',
     intro:
       "As Canada's largest pediatric rehabilitation hospital, Holland Bloorview champions a world of no boundaries. Their auditorium needed a lectern that welcomes every child, family advocate, clinician, and keynote speaker equally.",
-    cardImage: '/assets/aistudio/Holland_Bloorview_Presentation_Podiums-1_3b730a4a.png',
+    cardImage: '/assets/aistudio/Holland_Bloorview_Presentation_Podiums-1_3b730a4a.webp',
     cardImagePos: 'object-center',
-    heroImage: '/assets/aistudio/Holland_Bloorview_Twin_Podiums-2_27c431e1.png',
+    heroImage: '/assets/aistudio/Holland_Bloorview_Twin_Podiums-2_27c431e1.webp',
     heroImagePos: 'object-center',
     challenge:
       'Standard fixed-height podiums forced wheelchair users and younger speakers to present from the side of the lectern rather than commanding center stage with full comfort and visibility.',
@@ -1563,15 +1563,15 @@ export const CASE_STUDIES: CaseStudyItem[] = [
     ],
     gallery: [
       {
-        src: '/assets/aistudio/Holland_Bloorview_Presentation_Podiums-1_3b730a4a.png',
+        src: '/assets/aistudio/Holland_Bloorview_Presentation_Podiums-1_3b730a4a.webp',
         alt: 'Pair of custom Holland Bloorview accessible presentation podiums',
       },
       {
-        src: '/assets/aistudio/Holland_Bloorview_Twin_Podiums-2_27c431e1.png',
+        src: '/assets/aistudio/Holland_Bloorview_Twin_Podiums-2_27c431e1.webp',
         alt: 'Holland Bloorview twin motorized accessible lecterns',
       },
       {
-        src: '/assets/aistudio/Podium-Pros-Aluminum-Accessible-lectern-Holland-Bloorview_7054fede.jpg',
+        src: '/assets/aistudio/Podium-Pros-Aluminum-Accessible-lectern-Holland-Bloorview_7054fede.webp',
         alt: 'Holland Bloorview Kids Rehabilitation Hospital podium installation',
       },
     ],
@@ -1589,7 +1589,7 @@ export const CASE_STUDIES: CaseStudyItem[] = [
       'At The Ritz-Carlton, Toronto, every chandelier, architectural line, and table setting is curated for timeless luxury. Their events team selected the Podium Pros Column Flare Lectern to bring sculptural clarity to their flagship ballroom.',
     cardImage: '/assets/aistudio/Ritz_Carlton_1_4cfd920b.jpg',
     cardImagePos: 'object-[50%_20%] scale-[1.06]',
-    heroImage: '/assets/aistudio/Ritz-Carlton-1_0c650225.jpg',
+    heroImage: '/assets/aistudio/Ritz-Carlton-1_0c650225.webp',
     heroImagePos: 'object-[50%_38%]',
     logo: '/images/industries/hotels/logo-2.webp',
     challenge:
@@ -1630,7 +1630,7 @@ export const CASE_STUDIES: CaseStudyItem[] = [
         pos: 'object-[50%_20%] scale-[1.06]',
       },
       {
-        src: '/assets/aistudio/Ritz-Carlton-1_0c650225.jpg',
+        src: '/assets/aistudio/Ritz-Carlton-1_0c650225.webp',
         alt: 'The Ritz-Carlton Toronto custom branded Column Flare Acrylic Lectern',
       },
       {

@@ -308,7 +308,7 @@ export const ShippingPage: React.FC = () => {
       <SupportHero
         title="Shipping"
         subtitle="From our Canadian manufacturing facility to your presentation space, we offer a range of shipping and delivery options to accommodate your location and requirements."
-        image="/images/support/oct-88.jpg"
+        image="/images/support/oct-88.webp"
         imagePosition="object-center"
       />
 
@@ -925,7 +925,7 @@ const FEATURED_GUIDE: InstallationGuideItem = {
   title: 'Front Panel Replacement Guide: VH1 | VH3 | H2 | H2W',
   description:
     'Learn how to remove the lectern top and replace the front panel. These instructions apply to the listed models with or without LED uplighting.',
-  image: '/images/support/featured-guide.jpg',
+  image: '/images/support/featured-guide.webp',
   imageAlt: 'Podium Pros Front Panel Replacement Guide preview pages',
   pdfFilename: 'Podium-Pros-Front-Panel-Replacement-Guide-Redesigned.pdf',
   pdfHref: '/guides/Podium-Pros-Front-Panel-Replacement-Guide-Redesigned.pdf',
@@ -937,7 +937,7 @@ const MORE_GUIDES: InstallationGuideItem[] = [
     title: 'Laptop Arm Installation',
     description:
       'Step-by-step instructions for installing a laptop swivel shelf on your aluminum lectern.',
-    image: '/images/support/guide-laptop-arm.jpg',
+    image: '/images/support/guide-laptop-arm.webp',
     imageAlt: 'Podium Pros Laptop Arm Installation Guide page preview',
     pdfFilename: 'Podium-Pros-Laptop-Installation-Guide-Redesigned.pdf',
     pdfHref: '/guides/Podium-Pros-Laptop-Installation-Guide-Redesigned.pdf',
@@ -947,7 +947,7 @@ const MORE_GUIDES: InstallationGuideItem[] = [
     title: 'Slide-On Sign Holder Installation',
     description:
       'Learn how to properly set up your slide-on sign holder for personalized lectern branding.',
-    image: '/images/support/guide-sign-holder.jpg',
+    image: '/images/support/guide-sign-holder.webp',
     imageAlt: 'Podium Pros Slide-On Sign Holder Installation Guide page preview',
     pdfFilename: 'Podium-Pros-Slide-on-Sign-Holder-Redesigned.pdf',
     pdfHref: '/guides/Podium-Pros-Slide-on-Sign-Holder-Redesigned.pdf',
@@ -957,7 +957,7 @@ const MORE_GUIDES: InstallationGuideItem[] = [
     title: 'Audio-Technica Shock Mount Replacement',
     description:
       "Follow these instructions to replace a faulty microphone shock mount on your lectern's speaking surface.",
-    image: '/images/support/guide-shock-mount.jpg',
+    image: '/images/support/guide-shock-mount.webp',
     imageAlt: 'Podium Pros Audio-Technica Shock Mount Solder Instructions page preview',
     pdfFilename: 'Podium-Pros-Shock-Mount-Solder-Instructions-Redesigned.pdf',
     pdfHref: '/guides/Podium-Pros-Shock-Mount-Solder-Instructions-Redesigned.pdf',
@@ -1175,7 +1175,7 @@ const GENERAL_CARE_GUIDELINES = [
   {
     title: 'Proper Lifting & Handling',
     text: 'When moving your lectern, have another person assist you and support it underneath the base. Lifting by decorative trim may damage the body.',
-    iconSrc: '/images/support/icon-lifting-hand.png',
+    iconSrc: '/images/support/icon-lifting-hand.webp',
   },
 ];
 

@@ -30,7 +30,7 @@
       "href": "/products/vh1-deluxe-lectern/",
       "price": "Starting at $2,601.50",
       "image": {
-        "url": "/images/catalog/cat-d0527cb5a4d2.jpg",
+        "url": "/images/catalog/cat-d0527cb5a4d2.webp",
         "altText": "VH1 Deluxe Lectern"
       },
       "sku": "1AL-VH1-D",
@@ -69,7 +69,7 @@
       "href": "/products/h2-standard-lectern/",
       "price": "Starting at $2,035.00",
       "image": {
-        "url": "/images/catalog/cat-c19c96d3901d.jpg",
+        "url": "/images/catalog/cat-c19c96d3901d.webp",
         "altText": "H2 Standard Lectern"
       },
       "sku": "1AL-H2-S-M",
@@ -83,7 +83,7 @@
       "href": "/products/h2-deluxe-lectern/",
       "price": "Starting at $2,601.50",
       "image": {
-        "url": "/images/catalog/cat-91e7f05e5a0f.jpg",
+        "url": "/images/catalog/cat-91e7f05e5a0f.webp",
         "altText": "H2 Deluxe Lectern"
       },
       "sku": "1AL-H2-D",
@@ -97,7 +97,7 @@
       "href": "/products/h2-custom-lectern-wood-grain/",
       "price": "Starting at $2,458.50",
       "image": {
-        "url": "/images/catalog/cat-ab70cd64dbc9.jpg",
+        "url": "/images/catalog/cat-ab70cd64dbc9.webp",
         "altText": "H2 Custom Lectern (Wood Grain)"
       },
       "sku": "1ALT-H2-C-****",
@@ -150,7 +150,7 @@
       "href": "/products/cs2-lectern/",
       "price": "Starting at $2,365.00",
       "image": {
-        "url": "/images/catalog/cat-6c4d16e6f93c.jpg",
+        "url": "/images/catalog/cat-6c4d16e6f93c.webp",
         "altText": "CS2 Lectern"
       },
       "sku": "1AL-CS2",
@@ -178,7 +178,7 @@
       "href": "/products/cs2-digital-display-lectern/",
       "price": "Starting at $5,486.25",
       "image": {
-        "url": "/images/catalog/cat-531c1510cf52.jpg",
+        "url": "/images/catalog/cat-531c1510cf52.webp",
         "altText": "CS2 Digital Display Lectern"
       },
       "sku": "1AL-DIG-CS2",
@@ -206,7 +206,7 @@
       "href": "/products/h2w-lectern/",
       "price": "Starting at $2,200.00",
       "image": {
-        "url": "/images/catalog/cat-78505fc34e7b.jpg",
+        "url": "/images/catalog/cat-78505fc34e7b.webp",
         "altText": "H2W Lectern"
       },
       "sku": "1AL-H2W-SLV-V2",
@@ -231,7 +231,7 @@
       "href": "/products/h2w-digital-display-lectern/",
       "price": "Starting at $5,486.25",
       "image": {
-        "url": "/images/catalog/cat-0bf981d680c3.jpg",
+        "url": "/images/catalog/cat-0bf981d680c3.webp",
         "altText": "H2W Digital Display Lectern"
       },
       "sku": "1AL-DIG-H2W",
@@ -245,7 +245,7 @@
       "href": "/products/h2w-digital-display-deluxe-lectern/",
       "price": "Starting at $5,717.25",
       "image": {
-        "url": "/images/catalog/cat-bc93a865dcb1.png",
+        "url": "/images/catalog/cat-bc93a865dcb1.webp",
         "altText": "H2W Digital Display Deluxe Lectern"
       },
       "sku": "1AL-DIG-H2W-D",
@@ -259,7 +259,7 @@
       "href": "/products/h2w-media-lectern/",
       "price": "Starting at $2,695.00",
       "image": {
-        "url": "/images/catalog/cat-f0e7c2dd5814.jpg",
+        "url": "/images/catalog/cat-f0e7c2dd5814.webp",
         "altText": "H2W Media Lectern"
       },
       "sku": "1AL-H2W-M-SLV-V2",
@@ -323,7 +323,7 @@
       "href": "/products/aluminum-deluxe-motorized-adjustable-lectern/",
       "price": "Starting at $5,236.00",
       "image": {
-        "url": "/images/catalog/cat-1c25a1772278.png",
+        "url": "/images/catalog/cat-1c25a1772278.webp",
         "altText": "Aluminum Deluxe Motorized Adjustable Lectern"
       },
       "sku": "1AL-ADJ-B",
@@ -384,7 +384,7 @@
       "href": "/products/octopod-lectern/",
       "price": "Starting at $1,017.50",
       "image": {
-        "url": "/images/catalog/cat-ecad77c063a4.jpg",
+        "url": "/images/catalog/cat-ecad77c063a4.webp",
         "altText": "Octopod Lectern"
       },
       "sku": "1AL-OCTO",
@@ -560,7 +560,7 @@
       "href": "/products/concierge-lectern/",
       "price": "Starting at $6,547.20",
       "image": {
-        "url": "/images/catalog/cat-098bcea08309.jpg",
+        "url": "/images/catalog/cat-098bcea08309.webp",
         "altText": "Concierge Lectern"
       },
       "sku": "1W-CONC",
@@ -601,7 +601,7 @@
       "href": "/shop/accessories/microphones/one-audiotechnica-podium-microphone-14-37-l-p-n-u857q/",
       "price": "$418.00",
       "image": {
-        "url": "/images/catalog/cat-6a55c484372b.jpg",
+        "url": "/images/catalog/cat-6a55c484372b.webp",
         "altText": "One Audiotechnica Podium Microphone: 14.37\u2033 L P/N U857Q"
       },
       "category": "Microphones"
@@ -678,7 +678,7 @@
       "href": "/shop/accessories/reading-lights/6-led-reading-light-kit-with-bnc-connection-cs-lectern/",
       "price": "$140.00",
       "image": {
-        "url": "/images/catalog/cat-7c69e4e73de8.jpg",
+        "url": "/images/catalog/cat-7c69e4e73de8.webp",
         "altText": "6\u2033 LED Reading Light Kit With BNC Connection CS Lectern"
       },
       "category": "Reading Lights"
@@ -700,7 +700,7 @@
       "href": "/shop/accessories/road-cases/road-case-aluminum-accessible-lectern/",
       "price": "$2,193.75",
       "image": {
-        "url": "/images/catalog/cat-6ba26412b232.jpg",
+        "url": "/images/catalog/cat-6ba26412b232.webp",
         "altText": "Road Case \u2013 Accessible Lectern"
       },
       "category": "Road Cases"
@@ -711,7 +711,7 @@
       "href": "/shop/accessories/road-cases/road-case-aluminum-adjustable-lectern/",
       "price": "$1,787.50",
       "image": {
-        "url": "/images/catalog/cat-6ba26412b232.jpg",
+        "url": "/images/catalog/cat-6ba26412b232.webp",
         "altText": "Road Case \u2013 Aluminum Adjustable Lectern"
       },
       "category": "Road Cases"
@@ -722,7 +722,7 @@
       "href": "/shop/accessories/road-cases/road-case-column-fs-lectern/",
       "price": "$1,930.50",
       "image": {
-        "url": "/images/catalog/cat-6ba26412b232.jpg",
+        "url": "/images/catalog/cat-6ba26412b232.webp",
         "altText": "Road Case \u2013 Column FS Lectern"
       },
       "category": "Road Cases"
@@ -733,7 +733,7 @@
       "href": "/shop/accessories/road-cases/road-case-cs1-lectern/",
       "price": "$1,787.50",
       "image": {
-        "url": "/images/catalog/cat-6ba26412b232.jpg",
+        "url": "/images/catalog/cat-6ba26412b232.webp",
         "altText": "Road Case \u2013 CS1 Lectern"
       },
       "category": "Road Cases"
@@ -744,7 +744,7 @@
       "href": "/shop/accessories/road-cases/road-case-evening-gala-acrylic-lectern/",
       "price": "$1,930.00",
       "image": {
-        "url": "/images/catalog/cat-6ba26412b232.jpg",
+        "url": "/images/catalog/cat-6ba26412b232.webp",
         "altText": "Road Case \u2013 Evening Gala Acrylic Lectern"
       },
       "category": "Road Cases"
@@ -755,7 +755,7 @@
       "href": "/shop/accessories/road-cases/road-case-h2w-lectern/",
       "price": "$1,787.50",
       "image": {
-        "url": "/images/catalog/cat-6ba26412b232.jpg",
+        "url": "/images/catalog/cat-6ba26412b232.webp",
         "altText": "Road Case \u2013 H2W Lectern"
       },
       "category": "Road Cases"
@@ -766,7 +766,7 @@
       "href": "/shop/accessories/road-cases/road-case-cs2-lectern/",
       "price": "$1,787.50",
       "image": {
-        "url": "/images/catalog/cat-6ba26412b232.jpg",
+        "url": "/images/catalog/cat-6ba26412b232.webp",
         "altText": "Road Case \u2013 Large Format Lectern"
       },
       "category": "Road Cases"
@@ -777,7 +777,7 @@
       "href": "/shop/accessories/road-cases/road-case-vh1-h2-lectern/",
       "price": "$1,787.50",
       "image": {
-        "url": "/images/catalog/cat-6ba26412b232.jpg",
+        "url": "/images/catalog/cat-6ba26412b232.webp",
         "altText": "Road Case \u2013 Standard Format Lectern"
       },
       "category": "Road Cases"
@@ -788,7 +788,7 @@
       "href": "/shop/accessories/road-cases/road-case-vh3-lectern/",
       "price": "$1,787.50",
       "image": {
-        "url": "/images/catalog/cat-6ba26412b232.jpg",
+        "url": "/images/catalog/cat-6ba26412b232.webp",
         "altText": "Road Case \u2013 VH3 Lectern"
       },
       "category": "Road Cases"
@@ -799,7 +799,7 @@
       "href": "/shop/accessories/road-cases/road-case-wood-lectern/",
       "price": "$1,930.50",
       "image": {
-        "url": "/images/catalog/cat-6ba26412b232.jpg",
+        "url": "/images/catalog/cat-6ba26412b232.webp",
         "altText": "Road Case \u2013 Wood Lectern"
       },
       "category": "Road Cases"
@@ -810,7 +810,7 @@
       "href": "/shop/accessories/road-cases/road-case-column-flare-lectern/",
       "price": "$1,930.50",
       "image": {
-        "url": "/images/catalog/cat-6ba26412b232.jpg",
+        "url": "/images/catalog/cat-6ba26412b232.webp",
         "altText": "Road Case felt lined \u2013 Large Format Lectern"
       },
       "category": "Road Cases"
@@ -821,7 +821,7 @@
       "href": "/shop/accessories/road-cases/road-case-column-lectern/",
       "price": "$1,930.00",
       "image": {
-        "url": "/images/catalog/cat-6ba26412b232.jpg",
+        "url": "/images/catalog/cat-6ba26412b232.webp",
         "altText": "Road Case felt lined \u2013 Standard Format Lectern"
       },
       "category": "Road Cases"
@@ -832,7 +832,7 @@
       "href": "/shop/accessories/road-cases/road-case-z-shape-lectern/",
       "price": "$1,930.00",
       "image": {
-        "url": "/images/catalog/cat-6ba26412b232.jpg",
+        "url": "/images/catalog/cat-6ba26412b232.webp",
         "altText": "Road Case felt lined \u2013 Z Shape Lectern"
       },
       "category": "Road Cases"
@@ -843,7 +843,7 @@
       "href": "/shop/accessories/shrouds/shroud-adjustable-lectern/",
       "price": "$346.50",
       "image": {
-        "url": "/images/catalog/cat-8295ca2b83bc.jpg",
+        "url": "/images/catalog/cat-8295ca2b83bc.webp",
         "altText": "Shroud \u2013 Adjustable Lectern"
       },
       "category": "Shrouds"
@@ -854,7 +854,7 @@
       "href": "/shop/accessories/shrouds/shroud-column-flare-acrylic-lectern/",
       "price": "$379.50",
       "image": {
-        "url": "/images/catalog/cat-1ecda8bc242e.jpg",
+        "url": "/images/catalog/cat-1ecda8bc242e.webp",
         "altText": "Shroud \u2013 Column Flare Acrylic Lectern"
       },
       "category": "Shrouds"
@@ -865,7 +865,7 @@
       "href": "/shop/accessories/shrouds/shroud-column-fs-lectern/",
       "price": "$379.50",
       "image": {
-        "url": "/images/catalog/cat-1ecda8bc242e.jpg",
+        "url": "/images/catalog/cat-1ecda8bc242e.webp",
         "altText": "Shroud \u2013 Column FS Lectern"
       },
       "category": "Shrouds"
@@ -876,7 +876,7 @@
       "href": "/shop/accessories/shrouds/shroud-column-lectern/",
       "price": "$346.50",
       "image": {
-        "url": "/images/catalog/cat-1ecda8bc242e.jpg",
+        "url": "/images/catalog/cat-1ecda8bc242e.webp",
         "altText": "Shroud \u2013 Column Lectern"
       },
       "category": "Shrouds"
@@ -887,7 +887,7 @@
       "href": "/shop/accessories/shrouds/shroud-cs1-lectern/",
       "price": "$346.50",
       "image": {
-        "url": "/images/catalog/cat-8295ca2b83bc.jpg",
+        "url": "/images/catalog/cat-8295ca2b83bc.webp",
         "altText": "Shroud \u2013 CS1 Lectern"
       },
       "category": "Shrouds"
@@ -898,7 +898,7 @@
       "href": "/shop/accessories/shrouds/shroud-cs2-lectern/",
       "price": "$403.00",
       "image": {
-        "url": "/images/catalog/cat-8295ca2b83bc.jpg",
+        "url": "/images/catalog/cat-8295ca2b83bc.webp",
         "altText": "Shroud \u2013 CS2 Lectern"
       },
       "category": "Shrouds"
@@ -909,7 +909,7 @@
       "href": "/shop/accessories/shrouds/shroud-evening-gala-lectern/",
       "price": "$379.50",
       "image": {
-        "url": "/images/catalog/cat-1ecda8bc242e.jpg",
+        "url": "/images/catalog/cat-1ecda8bc242e.webp",
         "altText": "Shroud \u2013 Evening Gala Lectern"
       },
       "category": "Shrouds"
@@ -920,7 +920,7 @@
       "href": "/shop/accessories/shrouds/shroud-h2-lectern/",
       "price": "$346.50",
       "image": {
-        "url": "/images/catalog/cat-8295ca2b83bc.jpg",
+        "url": "/images/catalog/cat-8295ca2b83bc.webp",
         "altText": "Shroud \u2013 H2 Lectern"
       },
       "category": "Shrouds"
@@ -931,7 +931,7 @@
       "href": "/shop/accessories/shrouds/shroud-h2w-lectern/",
       "price": "$403.00",
       "image": {
-        "url": "/images/catalog/cat-8295ca2b83bc.jpg",
+        "url": "/images/catalog/cat-8295ca2b83bc.webp",
         "altText": "Shroud \u2013 H2W Lectern"
       },
       "category": "Shrouds"
@@ -942,7 +942,7 @@
       "href": "/shop/accessories/shrouds/shroud-vh1-lectern/",
       "price": "$346.50",
       "image": {
-        "url": "/images/catalog/cat-8295ca2b83bc.jpg",
+        "url": "/images/catalog/cat-8295ca2b83bc.webp",
         "altText": "Shroud \u2013 VH1 Lectern"
       },
       "category": "Shrouds"
@@ -953,7 +953,7 @@
       "href": "/shop/accessories/shrouds/shroud-vh3-lectern/",
       "price": "$346.50",
       "image": {
-        "url": "/images/catalog/cat-8295ca2b83bc.jpg",
+        "url": "/images/catalog/cat-8295ca2b83bc.webp",
         "altText": "Shroud \u2013 VH3 Lectern"
       },
       "category": "Shrouds"
@@ -964,7 +964,7 @@
       "href": "/shop/accessories/shrouds/shroud-wood-lectern/",
       "price": "$413.00",
       "image": {
-        "url": "/images/catalog/cat-8295ca2b83bc.jpg",
+        "url": "/images/catalog/cat-8295ca2b83bc.webp",
         "altText": "Shroud \u2013 Wood Lectern"
       },
       "category": "Shrouds"
@@ -975,7 +975,7 @@
       "href": "/shop/accessories/shrouds/shroud-z-shape-lectern/",
       "price": "$379.50",
       "image": {
-        "url": "/images/catalog/cat-8295ca2b83bc.jpg",
+        "url": "/images/catalog/cat-8295ca2b83bc.webp",
         "altText": "Shroud \u2013 Z Shape Lectern"
       },
       "category": "Shrouds"
@@ -986,7 +986,7 @@
       "href": "/shop/accessories/signage/extra-anti-glare-acrylic-sign-holder-pocket-for-cs2-or-h2w/",
       "price": "$137.50",
       "image": {
-        "url": "/images/catalog/cat-a7d00bbb4c7d.jpg",
+        "url": "/images/catalog/cat-a7d00bbb4c7d.webp",
         "altText": "Anti-Glare Acrylic Sign Holder Pocket (CS2, H2W, Accessible only)"
       },
       "category": "Signage"
@@ -1008,7 +1008,7 @@
       "href": "/shop/accessories/signage/brushed-aluminum-finish-magnetic-sign-backing-2/",
       "price": "$176.50",
       "image": {
-        "url": "/images/catalog/cat-60e326a0a6b4.jpg",
+        "url": "/images/catalog/cat-60e326a0a6b4.webp",
         "altText": "Brushed Aluminum Finish \u2013 Magnetic Sign Backing \u2013 Acrylic Lectern"
       },
       "category": "Signage"
@@ -1019,7 +1019,7 @@
       "href": "/shop/accessories/signage/clear-anti-glare-acrylic-sign-holder-pocket/",
       "price": "$137.50",
       "image": {
-        "url": "/images/catalog/cat-b76a322037fd.jpg",
+        "url": "/images/catalog/cat-b76a322037fd.webp",
         "altText": "Clear Anti-Glare Acrylic \u2013 Sign Holder Pocket"
       },
       "category": "Signage"
@@ -1030,7 +1030,7 @@
       "href": "/shop/accessories/signage/engraved-acrylic-signage-acrylic-lectern/",
       "price": "$324.50",
       "image": {
-        "url": "/images/catalog/cat-bf2277e3e8e7.jpg",
+        "url": "/images/catalog/cat-bf2277e3e8e7.webp",
         "altText": "Engraved Acrylic Signage \u2013 Acrylic Lectern"
       },
       "category": "Signage"
@@ -1074,7 +1074,7 @@
       "href": "/shop/accessories/signage/matte-black-aluminum-finish-magnetic-sign-backing-2/",
       "price": "$176.50",
       "image": {
-        "url": "/images/catalog/cat-12e3b5ce6ea6.jpg",
+        "url": "/images/catalog/cat-12e3b5ce6ea6.webp",
         "altText": "Matte Black Aluminum Finish \u2013 Magnetic Sign Backing \u2013 Acrylic Lectern"
       },
       "category": "Signage"
@@ -1096,7 +1096,7 @@
       "href": "/shop/accessories/signage/sign-3d-acrylic-signage-backing-raised-logo-effect-acrylic-lectern/",
       "price": "$347.88",
       "image": {
-        "url": "/images/catalog/cat-32a8eac49ec0.jpg",
+        "url": "/images/catalog/cat-32a8eac49ec0.webp",
         "altText": "Sign \u2013 3D Acrylic Signage Backing \u2013 Raised Logo Effect \u2013 Acrylic Lectern"
       },
       "category": "Signage"
@@ -1107,7 +1107,7 @@
       "href": "/shop/accessories/signage/sign-3d-acrylic-signage-backing-raised-logo-effect-aluminum-lectern/",
       "price": "$347.88",
       "image": {
-        "url": "/images/catalog/cat-3c81366e1a45.jpg",
+        "url": "/images/catalog/cat-3c81366e1a45.webp",
         "altText": "Sign \u2013 3D Acrylic Signage Backing \u2013 Raised Logo Effect \u2013 Aluminum Lectern"
       },
       "category": "Signage"
@@ -1140,7 +1140,7 @@
       "href": "/shop/accessories/signage/vinyl-logo-12h-x-16w-aluminum-lectern/",
       "price": "$145.48",
       "image": {
-        "url": "/images/catalog/cat-4576a06e79e0.jpg",
+        "url": "/images/catalog/cat-4576a06e79e0.webp",
         "altText": "Vinyl Logo \u2013 12\u2033H x 16\u2033W \u2013 Aluminum Lectern"
       },
       "category": "Signage"
@@ -1173,7 +1173,7 @@
       "href": "/shop/accessories/other/black-laptop-swivel-shelf-for-aluminum-lectern/",
       "price": "$323.73",
       "image": {
-        "url": "/images/catalog/cat-b0949c06b018.jpg",
+        "url": "/images/catalog/cat-b0949c06b018.webp",
         "altText": "Black Laptop Swivel Shelf For Aluminum Lectern"
       },
       "category": "Other"
@@ -1217,7 +1217,7 @@
       "href": "/shop/accessories/other/sunset-cruise-laptop-swivel-shelf-for-aluminum-lectern-2/",
       "price": "$323.73",
       "image": {
-        "url": "/images/catalog/cat-3f2efddbb45a.jpg",
+        "url": "/images/catalog/cat-3f2efddbb45a.webp",
         "altText": "Sunset Cruise Laptop Swivel Shelf For Aluminum Lectern"
       },
       "category": "Other"
@@ -1261,7 +1261,7 @@
       "href": "/shop/accessories/other/dolly-cart-for-acrylic-lectern/",
       "price": "$280.50",
       "image": {
-        "url": "/images/catalog/cat-78c30431b0ac.jpg",
+        "url": "/images/catalog/cat-78c30431b0ac.webp",
         "altText": "Dolly Cart For Acrylic Lectern"
       },
       "category": "Other"
@@ -1272,7 +1272,7 @@
       "href": "/shop/accessories/other/podium-packaging/",
       "price": "$60.00",
       "image": {
-        "url": "/images/catalog/cat-183b3b2da409.png",
+        "url": "/images/catalog/cat-183b3b2da409.webp",
         "altText": "Standard Podium Packaging"
       },
       "category": "Other"
@@ -1283,7 +1283,7 @@
       "href": "/shop/accessories/other/large-podium-packaging/",
       "price": "$70.00",
       "image": {
-        "url": "/images/catalog/cat-183b3b2da409.png",
+        "url": "/images/catalog/cat-183b3b2da409.webp",
         "altText": "Large Podium Packaging"
       },
       "category": "Other"
@@ -1294,7 +1294,7 @@
       "href": "/shop/accessories/other/digital-podium-packaging/",
       "price": "$80.00",
       "image": {
-        "url": "/images/catalog/cat-44381d38319a.jpg",
+        "url": "/images/catalog/cat-44381d38319a.webp",
         "altText": "Digital Podium Packaging"
       },
       "category": "Other"
@@ -1305,7 +1305,7 @@
       "href": "/shop/accessories/other/wood-crate/",
       "price": "$170.00",
       "image": {
-        "url": "/images/catalog/cat-0bec9116d20d.jpg",
+        "url": "/images/catalog/cat-0bec9116d20d.webp",
         "altText": "Wood Crate"
       },
       "category": "Other"

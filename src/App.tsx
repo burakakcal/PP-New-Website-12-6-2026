@@ -1,50 +1,115 @@
-import React, { useRef } from 'react';
+import React, { Suspense, lazy, useRef } from 'react';
 import { AppProvider, useApp } from './lib/store';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { ChatWidget } from './components/ChatWidget';
 import { CartAndCompareDrawers } from './components/CartAndCompareDrawers';
 import { HomePage } from './pages/HomePage';
-import {
-  CollectionPage,
-  CuratedCollectionPage,
-  ProductsLandingPage,
-} from './pages/CollectionPage';
-import { IndustriesLandingPage, IndustryDetailPage } from './pages/IndustriesPages';
-import { SignagePage } from './pages/SignagePage';
-import { ProductFinderPage } from './pages/ProductFinderPage';
-import { SearchPage } from './pages/SearchPage';
-import { ConfiguratorPage } from './pages/ConfiguratorPage';
-import { ProductDetailPage } from './pages/ProductDetailPage';
-import {
-  BlogDetailPage,
-  BlogPage,
-  BuyingGuidesPage,
-  CaseStudiesPage,
-  CaseStudyDetailPage,
-  PhotoGalleryPage,
-  ResourcesLandingPage,
-  VideoLibraryPage,
-} from './pages/ResourcesPages';
-import {
-  AccountPage,
-  CartPage,
-  ContactPage,
-  InfoContentPage,
-} from './pages/SupportAndInfoPages';
-import {
-  CareInstructionsPage,
-  InstallationGuidesPage,
-  ReturnsPage,
-  ShippingPage,
-  WarrantyPage,
-} from './pages/SupportPages';
-import {
-  AboutUsPage,
-  GivingBackPage,
-  InnovationPage,
-  MadeInCanadaPage,
-} from './pages/AboutPages';
+
+/* Route-level code splitting: only the homepage loads eagerly; all other routes
+ * load on demand so heavy data (blog archive, configurator matrix, 3D viewer,
+ * and subpages) never slow down initial page paint. */
+const CollectionPage = lazy(() =>
+  import('./pages/CollectionPage').then((m) => ({ default: m.CollectionPage }))
+);
+const CuratedCollectionPage = lazy(() =>
+  import('./pages/CollectionPage').then((m) => ({ default: m.CuratedCollectionPage }))
+);
+const ProductsLandingPage = lazy(() =>
+  import('./pages/CollectionPage').then((m) => ({ default: m.ProductsLandingPage }))
+);
+const IndustriesLandingPage = lazy(() =>
+  import('./pages/IndustriesPages').then((m) => ({ default: m.IndustriesLandingPage }))
+);
+const IndustryDetailPage = lazy(() =>
+  import('./pages/IndustriesPages').then((m) => ({ default: m.IndustryDetailPage }))
+);
+const SignagePage = lazy(() =>
+  import('./pages/SignagePage').then((m) => ({ default: m.SignagePage }))
+);
+const ProductFinderPage = lazy(() =>
+  import('./pages/ProductFinderPage').then((m) => ({ default: m.ProductFinderPage }))
+);
+const SearchPage = lazy(() =>
+  import('./pages/SearchPage').then((m) => ({ default: m.SearchPage }))
+);
+const ConfiguratorPage = lazy(() =>
+  import('./pages/ConfiguratorPage').then((m) => ({ default: m.ConfiguratorPage }))
+);
+const ProductDetailPage = lazy(() =>
+  import('./pages/ProductDetailPage').then((m) => ({ default: m.ProductDetailPage }))
+);
+const ResourcesLandingPage = lazy(() =>
+  import('./pages/ResourcesPages').then((m) => ({ default: m.ResourcesLandingPage }))
+);
+const BuyingGuidesPage = lazy(() =>
+  import('./pages/ResourcesPages').then((m) => ({ default: m.BuyingGuidesPage }))
+);
+const PhotoGalleryPage = lazy(() =>
+  import('./pages/ResourcesPages').then((m) => ({ default: m.PhotoGalleryPage }))
+);
+const VideoLibraryPage = lazy(() =>
+  import('./pages/ResourcesPages').then((m) => ({ default: m.VideoLibraryPage }))
+);
+const CaseStudiesPage = lazy(() =>
+  import('./pages/ResourcesPages').then((m) => ({ default: m.CaseStudiesPage }))
+);
+const CaseStudyDetailPage = lazy(() =>
+  import('./pages/ResourcesPages').then((m) => ({ default: m.CaseStudyDetailPage }))
+);
+const BlogPage = lazy(() =>
+  import('./pages/ResourcesPages').then((m) => ({ default: m.BlogPage }))
+);
+const BlogDetailPage = lazy(() =>
+  import('./pages/ResourcesPages').then((m) => ({ default: m.BlogDetailPage }))
+);
+const AccountPage = lazy(() =>
+  import('./pages/SupportAndInfoPages').then((m) => ({ default: m.AccountPage }))
+);
+const CartPage = lazy(() =>
+  import('./pages/SupportAndInfoPages').then((m) => ({ default: m.CartPage }))
+);
+const ContactPage = lazy(() =>
+  import('./pages/SupportAndInfoPages').then((m) => ({ default: m.ContactPage }))
+);
+const InfoContentPage = lazy(() =>
+  import('./pages/SupportAndInfoPages').then((m) => ({ default: m.InfoContentPage }))
+);
+const CareInstructionsPage = lazy(() =>
+  import('./pages/SupportPages').then((m) => ({ default: m.CareInstructionsPage }))
+);
+const InstallationGuidesPage = lazy(() =>
+  import('./pages/SupportPages').then((m) => ({ default: m.InstallationGuidesPage }))
+);
+const ReturnsPage = lazy(() =>
+  import('./pages/SupportPages').then((m) => ({ default: m.ReturnsPage }))
+);
+const ShippingPage = lazy(() =>
+  import('./pages/SupportPages').then((m) => ({ default: m.ShippingPage }))
+);
+const WarrantyPage = lazy(() =>
+  import('./pages/SupportPages').then((m) => ({ default: m.WarrantyPage }))
+);
+const AboutUsPage = lazy(() =>
+  import('./pages/AboutPages').then((m) => ({ default: m.AboutUsPage }))
+);
+const MadeInCanadaPage = lazy(() =>
+  import('./pages/AboutPages').then((m) => ({ default: m.MadeInCanadaPage }))
+);
+const InnovationPage = lazy(() =>
+  import('./pages/AboutPages').then((m) => ({ default: m.InnovationPage }))
+);
+const GivingBackPage = lazy(() =>
+  import('./pages/AboutPages').then((m) => ({ default: m.GivingBackPage }))
+);
+
+const RouteFallback: React.FC = () => (
+  <div
+    className="min-h-[65vh] bg-[#F8F9FA]"
+    style={{ paddingTop: 'var(--pp-header-h)' }}
+    aria-busy="true"
+  />
+);
 
 const AppShell: React.FC = () => {
   const { path } = useApp();
@@ -192,7 +257,7 @@ const AppShell: React.FC = () => {
     <div className="min-h-screen flex flex-col bg-[#F8F9FA] text-[#10112A]">
       <Header hasFullBleedHero={isHome} />
       <main id="main-content" className="flex-1">
-        {renderRoute()}
+        <Suspense fallback={<RouteFallback />}>{renderRoute()}</Suspense>
       </main>
       <Footer bottomBarRef={footerBottomRef} />
       <ChatWidget footerBottomRef={footerBottomRef} />

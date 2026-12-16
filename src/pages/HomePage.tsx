@@ -317,6 +317,7 @@ export const HomePage: React.FC = () => {
           <video
             src={aboutBanner.video}
             poster={aboutBanner.poster}
+            preload="metadata"
             autoPlay
             loop
             muted

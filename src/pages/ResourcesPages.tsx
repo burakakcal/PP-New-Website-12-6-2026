@@ -285,7 +285,7 @@ export const BuyingGuidesPage: React.FC = () => {
       <PageHero
         eyebrow="Resources"
         title="Buying Guides"
-        image="/assets/aistudio/Lobby_Conversation_Beside_the_Interior_Podium_d6bc2c4f.jpg"
+        image="/assets/aistudio/Lobby_Conversation_Beside_the_Interior_Podium_d6bc2c4f.webp"
         imagePosition="object-[50%_20%] scale-[1.06]"
         buttonLabel="Design Your Own Podium"
         buttonHref="/configure/"
@@ -667,7 +667,7 @@ export const PhotoGalleryPage: React.FC = () => {
       <PageHero
         eyebrow="Resources"
         title="Photo Gallery"
-        image="/assets/aistudio/photo-gallery-mockup_9f040712.jpg"
+        image="/assets/aistudio/photo-gallery-mockup_9f040712.webp"
         imagePosition="object-center scale-[1.06]"
         buttonLabel="Design Your Own Podium"
         buttonHref="/configure/"
@@ -799,7 +799,7 @@ export const VideoLibraryPage: React.FC = () => {
       <PageHero
         eyebrow="Resources"
         title="Video Library"
-        image="/assets/aistudio/AdobeStock_1730982735_8ba6c01b.jpg"
+        image="/assets/aistudio/AdobeStock_1730982735_8ba6c01b.webp"
         imagePosition="object-[50%_18%]"
         buttonLabel="Design Your Own Podium"
         buttonHref="/configure/"
@@ -974,7 +974,7 @@ export const CaseStudiesPage: React.FC = () => {
       <PageHero
         eyebrow="Resources"
         title="Case Studies"
-        image="/assets/aistudio/Brushed_Silver_PodiumPros_Logo_5b869577.jpg"
+        image="/assets/aistudio/Brushed_Silver_PodiumPros_Logo_5b869577.webp"
         imagePosition="object-[50%_20%]"
         buttonLabel="Design Your Own Podium"
         buttonHref="/configure/"
