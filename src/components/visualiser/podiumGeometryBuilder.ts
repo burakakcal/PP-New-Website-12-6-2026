@@ -360,16 +360,17 @@ function makeCurvedExtrusionContour(
 }
 
 /**
- * Generates the authentic Podium Pros VH1 9"-deep fluted aluminum side extrusion cross-section [x, z].
- * Features a flat inner channel face, crisp front/rear stiles, gentle outward architectural crown,
- * and 5 parallel vertical flutes matching the official VH1 CAD elevation & isometric drawing.
+ * Generates an authentic Podium Pros fluted aluminum side extrusion cross-section [x, z]
+ * (9" deep on VH1/H2/Adjustable/Accessible, 11" deep on H2W/H2W Media/H2W Digital, 11.5" on ADA shroud).
+ * Features a flat inner channel face, crisp front/rear stiles, gentle outward crown, and crisp vertical flutes.
  */
-function makeVh1FlutedExtrusionContour(
+function makeFlutedExtrusionContour(
   innerX: number,
   outerX: number,
   frontZ: number,
   backZ: number,
-  side: -1 | 1
+  side: -1 | 1,
+  fluteCount = 5
 ): { contour: Pt2[]; fluteGrooves: Array<{ x: number; z: number }> } {
   const pts: Pt2[] = [];
   const fluteGrooves: Array<{ x: number; z: number }> = [];
@@ -378,16 +379,19 @@ function makeVh1FlutedExtrusionContour(
   const crown = colW * 0.44;
   const depth = backZ - frontZ;
 
-  // Flat inner wall facing the front panel & 20" x 9" interior water shelf
+  // Flat inner wall facing the front panel & interior shelf
   pts.push([innerX, backZ]);
   pts.push([innerX, frontZ]);
 
   // Smooth crown curve evaluated at normalized z fraction t in [0, 1]
   const crownXAt = (t: number) => edgeX + side * crown * Math.sin(t * Math.PI);
 
-  // 5 evenly spaced architectural flutes across the 9" extrusion depth
-  const fluteCenters = [0.16, 0.33, 0.5, 0.67, 0.84];
-  const halfFlute = 0.024;
+  // Evenly spaced architectural flutes across the extrusion depth
+  const fluteCenters: number[] = [];
+  for (let i = 0; i < fluteCount; i++) {
+    fluteCenters.push(0.14 + (0.72 * i) / Math.max(1, fluteCount - 1));
+  }
+  const halfFlute = Math.min(0.024, 0.24 / Math.max(4, fluteCount));
   const fluteDepth = 0.017;
 
   // Build outer profile from frontZ (t=0) to backZ (t=1)
@@ -418,6 +422,170 @@ function makeVh1FlutedExtrusionContour(
 
   return { contour: pts, fluteGrooves };
 }
+
+/**
+ * Generates an authentic 5"-diameter fluted cylindrical aluminum column cross-section [x, z]
+ * for CS1, CS2, and CS2 Digital podiums, with evenly spaced vertical architectural flutes.
+ */
+function makeFlutedCylinderContour(
+  cx: number,
+  cz: number,
+  radius: number,
+  fluteCount = 12
+): { contour: Pt2[]; fluteGrooves: Array<{ x: number; z: number }> } {
+  const pts: Pt2[] = [];
+  const fluteGrooves: Array<{ x: number; z: number }> = [];
+  const step = (Math.PI * 2) / fluteCount;
+  const halfAng = step * 0.17;
+  const grooveR = radius - 0.015;
+
+  for (let i = 0; i < fluteCount; i++) {
+    const aCenter = i * step;
+    const aPrev = aCenter - halfAng;
+    const aNext = aCenter + halfAng;
+    const aMid = aCenter + step * 0.5;
+
+    pts.push([cx + Math.cos(aPrev) * radius, cz + Math.sin(aPrev) * radius]);
+    const gx = cx + Math.cos(aCenter) * grooveR;
+    const gz = cz + Math.sin(aCenter) * grooveR;
+    pts.push([gx, gz]);
+    fluteGrooves.push({
+      x: cx + Math.cos(aCenter) * (grooveR + 0.003),
+      z: cz + Math.sin(aCenter) * (grooveR + 0.003),
+    });
+    pts.push([cx + Math.cos(aNext) * radius, cz + Math.sin(aNext) * radius]);
+    pts.push([cx + Math.cos(aMid) * radius, cz + Math.sin(aMid) * radius]);
+  }
+
+  return { contour: pts, fluteGrooves };
+}
+
+/**
+ * Official Podium Pros CAD dimension specification table (1 Three.js unit = 10 inches).
+ * Derived directly from client-supplied engineering drawings across all product lines.
+ */
+interface CadSpec {
+  frontH: number;
+  rearH: number;
+  topW: number;
+  topD: number;
+  baseW: number;
+  baseD: number;
+  bodyW: number;
+  bodyD: number;
+  topCenterZ: number;
+  topThickness: number;
+  frontBow?: number; // front arch peak on reading top (for arched aluminum/CS tops)
+}
+
+const CAD_SPECS: Partial<Record<PodiumArchetype, CadSpec>> = {
+  // Acrylic Collection (Acrylic_Podiums_Dimensions.pdf)
+  'acrylic-column': {
+    frontH: 4.75, rearH: 4.2, topW: 2.7, topD: 2.0,
+    baseW: 2.0, baseD: 2.0, bodyW: 1.2, bodyD: 0.825,
+    topCenterZ: 0.08, topThickness: 0.085,
+  },
+  'acrylic-fs': {
+    frontH: 4.75, rearH: 4.2, topW: 2.7, topD: 2.4,
+    baseW: 2.4, baseD: 2.1, bodyW: 1.8, bodyD: 1.5,
+    topCenterZ: 0.14, topThickness: 0.085,
+  },
+  'acrylic-flare': {
+    frontH: 4.75, rearH: 4.2, topW: 2.7, topD: 2.4,
+    baseW: 2.4, baseD: 2.1, bodyW: 2.4, bodyD: 1.5,
+    topCenterZ: 0.14, topThickness: 0.085,
+  },
+  'acrylic-gala': {
+    frontH: 4.6, rearH: 4.2, topW: 2.7, topD: 2.0,
+    baseW: 2.0, baseD: 2.0, bodyW: 1.68, bodyD: 1.25,
+    topCenterZ: 0.08, topThickness: 0.085,
+  },
+  // Aluminum Architectural Family
+  vh1: {
+    frontH: 4.7, rearH: 4.45, topW: 2.8, topD: 1.9,
+    baseW: 2.4, baseD: 1.6, bodyW: 2.54, bodyD: 0.9,
+    topCenterZ: 0.1, topThickness: 0.095, frontBow: 0.24,
+  },
+  h2: {
+    frontH: 4.8, rearH: 4.45, topW: 2.8, topD: 1.9,
+    baseW: 2.4, baseD: 1.6, bodyW: 2.2, bodyD: 0.9,
+    topCenterZ: 0.1, topThickness: 0.095, frontBow: 0.24,
+  },
+  h2w: {
+    frontH: 4.8, rearH: 4.45, topW: 3.1, topD: 1.85,
+    baseW: 2.95, baseD: 1.8, bodyW: 2.64, bodyD: 1.1,
+    topCenterZ: 0.08, topThickness: 0.095, frontBow: 0.18,
+  },
+  'h2w-media': {
+    frontH: 4.8, rearH: 4.45, topW: 3.1, topD: 1.85,
+    baseW: 2.95, baseD: 1.8, bodyW: 2.62, bodyD: 1.1,
+    topCenterZ: 0.08, topThickness: 0.095, frontBow: 0.18,
+  },
+  'digital-h2w': {
+    frontH: 4.75, rearH: 4.325, topW: 3.1, topD: 1.85,
+    baseW: 2.95, baseD: 1.8, bodyW: 2.64, bodyD: 1.1,
+    topCenterZ: 0.08, topThickness: 0.095, frontBow: 0.18,
+  },
+  // Motorized Aluminum Series (canonical standing height shown on CAD sheets)
+  'ada-accessible': {
+    frontH: 4.7, rearH: 4.1, topW: 4.0, topD: 2.4,
+    baseW: 3.65, baseD: 2.5, bodyW: 3.55, bodyD: 1.15,
+    topCenterZ: 0.22, topThickness: 0.095, frontBow: 0.22,
+  },
+  'motorized-adjustable': {
+    frontH: 4.7, rearH: 4.25, topW: 2.8, topD: 1.85,
+    baseW: 2.4, baseD: 1.7, bodyW: 2.25, bodyD: 0.9,
+    topCenterZ: 0.08, topThickness: 0.095, frontBow: 0.24,
+  },
+  // CS Twin-Column Series (5"-diameter fluted cylinders)
+  cs1: {
+    frontH: 4.8, rearH: 4.3, topW: 2.6, topD: 1.7,
+    baseW: 2.6, baseD: 1.8, bodyW: 2.175, bodyD: 0.5,
+    topCenterZ: 0.06, topThickness: 0.095, frontBow: 0.18,
+  },
+  cs2: {
+    frontH: 4.8, rearH: 4.325, topW: 3.1, topD: 1.85,
+    baseW: 2.95, baseD: 1.8, bodyW: 2.65, bodyD: 0.5,
+    topCenterZ: 0.06, topThickness: 0.095, frontBow: 0.18,
+  },
+  'digital-cs2': {
+    frontH: 4.75, rearH: 4.325, topW: 3.1, topD: 1.85,
+    baseW: 2.95, baseD: 1.8, bodyW: 2.8, bodyD: 0.5,
+    topCenterZ: 0.06, topThickness: 0.095, frontBow: 0.18,
+  },
+  // Wood Cabinetry Collection (all 6 models)
+  'wood-collegiate': {
+    frontH: 4.65, rearH: 4.325, topW: 3.15, topD: 2.325,
+    baseW: 2.8, baseD: 2.1, bodyW: 3.04, bodyD: 2.24,
+    topCenterZ: 0, topThickness: 0.095,
+  },
+  'wood-concierge': {
+    frontH: 4.75, rearH: 4.2, topW: 2.5, topD: 1.7,
+    baseW: 2.3, baseD: 1.6, bodyW: 2.5, bodyD: 1.64,
+    topCenterZ: 0, topThickness: 0.085,
+  },
+  'wood-empire': {
+    frontH: 4.75, rearH: 4.3, topW: 2.5, topD: 2.05,
+    baseW: 2.4, baseD: 1.9, bodyW: 2.28, bodyD: 2.0,
+    topCenterZ: 0, topThickness: 0.09,
+  },
+  'wood-executive': {
+    frontH: 4.8, rearH: 4.3, topW: 3.0, topD: 2.4,
+    baseW: 3.0, baseD: 1.9, bodyW: 2.84, bodyD: 1.9,
+    topCenterZ: 0.04, topThickness: 0.1,
+  },
+  'wood-executive-ada': {
+    // Adjustable 42.5"–55.5" front (7.5" drop over 22" top); rendered at mid-elevated 48" / 40.5"
+    frontH: 4.8, rearH: 4.05, topW: 2.8, topD: 2.2,
+    baseW: 2.8, baseD: 1.8, bodyW: 2.68, bodyD: 1.8,
+    topCenterZ: 0.04, topThickness: 0.1,
+  },
+  'wood-speaker': {
+    frontH: 4.8, rearH: 4.3, topW: 2.4, topD: 2.1,
+    baseW: 2.2, baseD: 1.9, bodyW: 2.4, bodyD: 2.1,
+    topCenterZ: 0, topThickness: 0.085,
+  },
+};
 
 /**
  * Generates a unified curved-front barrel / D-cabinet contour [x, z] (exact footprint
@@ -790,91 +958,56 @@ export function buildPodium3D(
     archetype === 'water-table-aluminum' || archetype === 'water-table-acrylic';
 
   const isVh1 = archetype === 'vh1';
-  // Official VH1 CAD dimensions (VH1_Dimensions_99931084.pdf; 1 unit = 10 inches):
-  // Front H = 47" (4.70), Rear H = 44.5" (4.45), Top = 28" x 19" (2.80 x 1.90),
-  // Base = 24" x 16" (2.40 x 1.60), Side Extrusion Depth = 9" (0.90),
-  // Front Panel = 40" H (4.00) tapering from 21" (2.10) top to 15" (1.50) bottom,
-  // Interior Water Shelf = 20" x 9" (2.00 x 0.90).
-  const vh1TopThickness = 0.095;
-  const vh1Slope = Math.asin(0.25 / 1.9); // 2.5" drop over 19" sloped depth (~7.56 deg)
+  const cad = CAD_SPECS[archetype];
+  const hasCadTop = Boolean(cad);
 
-  const bodyW = isWaterTable
-    ? 1.95
-    : archetype === 'ada-accessible'
-      ? 3.55
-      : archetype === 'h2w' || archetype === 'h2w-media' || archetype === 'digital-h2w'
-        ? 2.88
-        : archetype === 'cs2' || archetype === 'digital-cs2'
-          ? 2.85
-          : archetype === 'wood-executive' || archetype === 'wood-executive-ada'
-            ? 2.85
-            : archetype === 'wood-empire'
-              ? 2.55
-              : isVh1
-                ? 2.54 // Outer extrusion span at underside of top (21.6" inner + 2 x 1.9" fluted columns)
-                : archetype === 'vh3'
-                  ? 2.48
-                  : archetype === 'cs1'
-                    ? 2.02
-                    : archetype === 'octopod'
-                      ? 1.08
-                      : archetype === 'acrylic-column' || archetype === 'acrylic-fs'
-                        ? 1.48
-                        : archetype === 'acrylic-flare'
-                          ? 1.38
-                          : archetype === 'acrylic-gala'
-                            ? 1.85
-                            : archetype === 'acrylic-z'
-                              ? 2.2
-                              : 2.38;
-
-  const bodyH = isWaterTable
-    ? 3.2
-    : archetype === 'ada-accessible'
-      ? 4.4
-      : isVh1
-        ? 4.481 - 0.08 // Underside midpoint so top surface hits exact 47.0" front / 44.5" rear!
-        : 4.78;
-  const bodyD = isWaterTable
-    ? 1.4
-    : archetype === 'ada-accessible'
-      ? 1.72
-      : isVh1
-        ? 0.9 // Exact 9" front-to-back fluted aluminum side extrusion depth
-        : archetype === 'cs1' || archetype === 'cs2' || archetype === 'digital-cs2'
-          ? 1.32
-          : archetype === 'acrylic-column' || archetype === 'acrylic-flare' || archetype === 'acrylic-fs'
-            ? 1.05
-            : isWide
-              ? 1.56
-              : 1.42;
-
-  const topW = isWaterTable
-    ? 2.2
-    : archetype === 'ada-accessible'
-      ? 4.15
-      : isVh1
-        ? 2.8 // Exact 28" reading surface width
+  const bodyW = cad
+    ? cad.bodyW
+    : isWaterTable
+      ? 1.95
+      : archetype === 'vh3'
+        ? 2.48
         : archetype === 'octopod'
-          ? 2.95
-          : archetype === 'acrylic-column' || archetype === 'acrylic-fs'
-            ? 2.45
-            : archetype === 'acrylic-flare' || archetype === 'acrylic-gala'
-              ? 2.65
-              : bodyW + 0.68;
+          ? 1.08
+          : archetype === 'acrylic-z'
+            ? 2.2
+            : 2.38;
 
-  const topD = isWaterTable ? 1.55 : isVh1 ? 1.9 : isWide ? 2.15 : 1.95;
-  const topSlope = isWaterTable ? 0 : isVh1 ? vh1Slope : 0.2;
+  const topW = cad
+    ? cad.topW
+    : isWaterTable
+      ? 2.2
+      : archetype === 'octopod'
+        ? 2.95
+        : bodyW + 0.68;
 
-  // Exact Reading-Top Center & Plane Equation (so every column/wall miters flush into underside!)
+  const topD = cad ? cad.topD : isWaterTable ? 1.55 : isWide ? 2.15 : 1.95;
+  const cadSlope = cad
+    ? Math.asin(Math.min(0.95, (cad.frontH - cad.rearH) / Math.max(0.5, cad.topD)))
+    : isWaterTable
+      ? 0
+      : 0.2;
+  const topSlope = isWaterTable ? 0 : cadSlope;
+
   const hasFourCasters = input.accessories.lockingCasters || archetype === 'ada-accessible';
   const wheelY = hasFourCasters ? 0.16 : 0.08;
-  const topCenterZ = archetype === 'ada-accessible' ? 0.12 : isVh1 ? 0.1 : 0.05;
-  const topCenterY = isVh1
-    ? (4.7 + 4.45) / 2 - vh1TopThickness * Math.cos(vh1Slope) + (wheelY - 0.08)
+  const casterLift = archetype === 'ada-accessible' ? 0 : wheelY - 0.08;
+  const cadTopThickness = cad ? cad.topThickness : input.materialCategory === 'acrylic' ? 0.085 : 0.1;
+
+  const bodyH = cad
+    ? (cad.frontH + cad.rearH) / 2 - cadTopThickness * Math.cos(topSlope) - 0.08
+    : isWaterTable
+      ? 3.2
+      : 4.78;
+  const bodyD = cad ? cad.bodyD : isWaterTable ? 1.4 : isWide ? 1.56 : 1.42;
+
+  // Exact Reading-Top Center & Plane Equation (so every column/wall miters flush into underside!)
+  const topCenterZ = cad ? cad.topCenterZ : 0.05;
+  const topCenterY = cad
+    ? (cad.frontH + cad.rearH) / 2 - cadTopThickness * Math.cos(topSlope) + (input.materialCategory === 'acrylic' ? 0 : casterLift)
     : wheelY + bodyH;
   const topUndersideYAtZ = (z: number) =>
-    topCenterY - (z - topCenterZ) * Math.tan(topSlope) + (isVh1 ? 0.005 : 0.015);
+    topCenterY - (z - topCenterZ) * Math.tan(topSlope) + (hasCadTop ? 0.005 : 0.015);
 
   // Front branding anchor defaults
   let brandZ = -bodyD * 0.45;
@@ -892,15 +1025,17 @@ export function buildPodium3D(
   // 1. WHEELS / CASTERS & LEVELING GLIDES
   // =========================================================================
   if (input.materialCategory !== 'acrylic' && !isWaterTable) {
-    const wheelSpanX = isVh1
-      ? 0.96
-      : archetype === 'octopod'
+    const baseFootW = cad ? cad.baseW : bodyW + 0.36;
+    const baseFootD = cad ? cad.baseD : bodyD + 0.24;
+    const wheelSpanX =
+      archetype === 'octopod'
         ? 1.05
-        : Math.max(0.85, bodyW * 0.44);
-    const wheelZ = isVh1 ? 0.64 : bodyD * 0.46;
+        : Math.max(0.82, baseFootW * 0.41);
+    const wheelZ = baseFootD * 0.4;
+    const frontGlideZ = -baseFootD * 0.35;
 
     if (hasFourCasters) {
-      const casterZSpan = isVh1 ? 0.58 : bodyD * 0.38;
+      const casterZSpan = baseFootD * 0.37;
       for (const sx of [-1, 1]) {
         for (const sz of [-1, 1]) {
           const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.07, 0.08), mats.chrome);
@@ -947,7 +1082,7 @@ export function buildPodium3D(
           new THREE.CylinderGeometry(0.055, 0.055, 0.075, 14),
           mats.darkRubber
         );
-        foot.position.set(sx * wheelSpanX, 0.038, isVh1 ? -0.56 : -bodyD * 0.42);
+        foot.position.set(sx * wheelSpanX, 0.038, frontGlideZ);
         lecternRoot.add(foot);
       }
 
@@ -955,7 +1090,7 @@ export function buildPodium3D(
         new THREE.CylinderGeometry(0.055, 0.055, 0.075, 14),
         mats.darkRubber
       );
-      centerFoot.position.set(0, 0.038, isVh1 ? -0.68 : -bodyD * 0.56);
+      centerFoot.position.set(0, 0.038, -baseFootD * 0.43);
       lecternRoot.add(centerFoot);
     }
   } else if (archetype === 'water-table-aluminum') {
@@ -1124,11 +1259,13 @@ export function buildPodium3D(
     archetype === 'acrylic-gala' ||
     archetype === 'water-table-acrylic'
   ) {
-    const baseW = archetype === 'acrylic-gala' ? 2.25 : 2.15;
-    const baseD = 1.65;
-    const baseShape = createRoundedRectShape(baseW, baseD, 0.1);
+    // Official CAD Base Dimensions:
+    // Column & Evening Gala: 20" x 20" (2.00 x 2.00); Column FS & Flare: 24" x 21" (2.40 x 2.10)
+    const baseW = cad ? cad.baseW : 2.15;
+    const baseD = cad ? cad.baseD : 1.65;
+    const baseShape = createRoundedRectShape(baseW, baseD, 0.12);
     const baseGeo = new THREE.ExtrudeGeometry(baseShape, {
-      depth: 0.105,
+      depth: 0.095,
       bevelEnabled: true,
       bevelSegments: 2,
       bevelSize: 0.009,
@@ -1137,7 +1274,7 @@ export function buildPodium3D(
     disposables.push(baseGeo);
     const base = new THREE.Mesh(baseGeo, mats.clearAcrylic);
     base.rotation.x = Math.PI / 2;
-    base.position.set(0, 0.145, 0);
+    base.position.set(0, 0.135, 0);
     base.renderOrder = 2;
     lecternRoot.add(base);
     const baseLines = createAcrylicEdgeLines(baseGeo);
@@ -1147,21 +1284,38 @@ export function buildPodium3D(
 
     addAcrylicCornerFeet(lecternRoot, baseW, baseD, mats.chrome, mats.darkRubber, disposables);
 
-    const colStartY = 0.145;
-    const coreW = bodyW;
-    const coreD = bodyD;
-    const acrylicFrontMat =
-      input.panelKind === 'clear' ? mats.clearAcrylic : panelMat;
+    const colStartY = 0.135;
+    const acrylicFrontMat = input.panelKind === 'clear' ? mats.clearAcrylic : panelMat;
+
+    // Shared CAD Speaking Surface AV Connection Strip (BNC light + dual XLR board-mounts)
+    const addAcrylicAvStrip = (stripW: number, zPos: number) => {
+      const stripY = topUndersideYAtZ(zPos) - 0.04;
+      const strip = new THREE.Mesh(
+        new THREE.BoxGeometry(stripW, 0.09, 0.24),
+        mats.matteBlack
+      );
+      strip.position.set(0, stripY, zPos);
+      strip.rotation.x = topSlope;
+      lecternRoot.add(strip);
+
+      // Subtle chrome BNC & dual XLR socket rings
+      const sockGeo = new THREE.CylinderGeometry(0.032, 0.032, 0.02, 14);
+      disposables.push(sockGeo);
+      for (const sx of [-stripW * 0.32, 0, stripW * 0.32]) {
+        const sock = new THREE.Mesh(sockGeo, mats.chrome);
+        sock.position.set(sx, stripY + 0.052, zPos);
+        sock.rotation.x = topSlope;
+        lecternRoot.add(sock);
+      }
+    };
 
     if (archetype === 'acrylic-gala') {
-      // Real Evening Gala (cat-aa97ddf0b9c7.jpg): Sleek triangular V-prism clear acrylic pedestal
-      // Narrow mitered vertical spine at audience front (-Z) fanning smoothly out to wide rear edges (+Z)
-      const fZ = -0.56;
-      const rZ = 0.44;
-      const halfRearW = 0.88;
+      // Official CAD Evening Gala: 46" F / 42" R, 27" x 20" top, 20" x 20" base, sleek V-prism column
+      const fZ = -0.62;
+      const rZ = 0.42;
+      const halfRearW = 0.82;
       const t = 0.085;
 
-      // Left & Right mitered V-walls built cleanly as exact lofted slabs (ZERO crossing/overlap!)
       for (const side of [-1, 1] as const) {
         const pts: Pt2[] = [
           [0, fZ],
@@ -1177,98 +1331,126 @@ export function buildPodium3D(
         lecternRoot.add(createAcrylicEdgeLines(wGeo));
       }
 
-      // Black top AV channel cap seen on Evening Gala photo
-      const avCap = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.13, 0.32), mats.matteBlack);
-      avCap.position.set(0, topUndersideYAtZ(-0.28) + 0.18, -0.28);
-      avCap.rotation.x = topSlope;
-      lecternRoot.add(avCap);
-
-      brandZ = fZ - 0.05;
+      addAcrylicAvStrip(1.22, -0.32);
+      brandZ = fZ - 0.045;
+      brandY = colStartY + 2.55;
+      brandMaxW = 1.25;
+      fullPanelW = 1.32;
+      fullPanelH = 3.7;
     } else if (archetype === 'acrylic-flare') {
-      // Real Column Flare (cat-dd6668645767.jpg): Center clear U-column + curved flared left & right clear acrylic wings
+      // Official CAD Column Flare:
+      // 47.5" F / 42" R, 27" x 24" top, 24" x 21" base.
+      // Front face flares gracefully from 12" (1.20) bottom to 24" (2.40) top (with 9" / 0.90 straight upper wing!).
+      // Side walls sweep backward from 10" (1.00) bottom depth to 15" (1.50) top depth (same side curve as FS!).
       const wallT = 0.08;
-      const fZ = -coreD / 2;
-      const rZ = coreD / 2;
+      const fZ = -0.66;
+      const botBackZ = fZ + 1.0; // Exact 10" bottom depth
+      const topBackZ = fZ + 1.5; // Exact 15" top depth
+      const wingTopFrontY = topUndersideYAtZ(fZ);
+      const wingTopBackY = topUndersideYAtZ(topBackZ);
+
+      // Sweeping 10" -> 15" depth inner side walls at ±6" (±0.60, matching 12" lower column width)
+      const flareSideShape = new THREE.Shape();
+      flareSideShape.moveTo(fZ, colStartY);
+      flareSideShape.lineTo(botBackZ, colStartY);
+      flareSideShape.quadraticCurveTo(
+        botBackZ + 0.08,
+        colStartY + (wingTopBackY - colStartY) * 0.52,
+        topBackZ,
+        wingTopBackY - 0.36
+      );
+      flareSideShape.lineTo(topBackZ, wingTopBackY);
+      flareSideShape.lineTo(fZ, wingTopFrontY);
+      flareSideShape.closePath();
+
+      const flareSideGeo = new THREE.ExtrudeGeometry(flareSideShape, {
+        depth: wallT,
+        bevelEnabled: false,
+        curveSegments: 28,
+      });
+      flareSideGeo.translate(0, 0, -wallT / 2);
+      disposables.push(flareSideGeo);
 
       for (const side of [-1, 1] as const) {
-        const x0 = side * (coreW / 2 - wallT);
-        const x1 = side * (coreW / 2);
-        const sidePts: Pt2[] = [
-          [x0, fZ],
-          [x1, fZ],
-          [x1, rZ],
-          [x0, rZ],
-        ];
-        const wGeo = createLoftedSolidGeometry(sidePts, sidePts, colStartY, topUndersideYAtZ);
-        disposables.push(wGeo);
-        const wall = new THREE.Mesh(wGeo, mats.clearAcrylic);
+        const wall = new THREE.Mesh(flareSideGeo, mats.clearAcrylic);
+        wall.rotation.y = -Math.PI / 2;
+        wall.position.x = side * (0.6 - wallT / 2);
         wall.renderOrder = 2;
         lecternRoot.add(wall);
-        lecternRoot.add(createAcrylicEdgeLines(wGeo));
-
-        // Outward-flaring curved acrylic side wing (sweeping gracefully from base to wide top)
-        const wingTopY = topUndersideYAtZ(fZ + 0.14);
-        const wingH = wingTopY - colStartY;
-        const wingShape = new THREE.Shape();
-        wingShape.moveTo(0, 0);
-        wingShape.lineTo(0.05, 0);
-        wingShape.quadraticCurveTo(0.16, wingH * 0.46, 0.54, wingH * 0.78);
-        wingShape.lineTo(0.54, wingH);
-        wingShape.lineTo(0, wingH);
-        wingShape.closePath();
-
-        const wingGeo = new THREE.ExtrudeGeometry(wingShape, {
-          depth: wallT,
-          bevelEnabled: false,
-          curveSegments: 28,
-        });
-        wingGeo.translate(0, 0, -wallT / 2);
-        disposables.push(wingGeo);
-
-        const wing = new THREE.Mesh(wingGeo, mats.clearAcrylic);
-        wing.position.set(side * (coreW / 2), colStartY, fZ + 0.14);
-        if (side === -1) wing.scale.x = -1;
-        wing.renderOrder = 2;
-        lecternRoot.add(wing);
-        const wl = createAcrylicEdgeLines(wingGeo);
-        wl.position.copy(wing.position);
-        wl.scale.copy(wing.scale);
+        const wl = createAcrylicEdgeLines(flareSideGeo);
+        wl.rotation.copy(wall.rotation);
+        wl.position.copy(wall.position);
         lecternRoot.add(wl);
+
+        // 3 small lower cable-pass holes shown on CAD side elevation
+        for (const hz of [fZ + 0.26, fZ + 0.44, fZ + 0.62]) {
+          const ring = new THREE.Mesh(
+            new THREE.TorusGeometry(0.036, 0.008, 8, 16),
+            mats.chrome
+          );
+          ring.rotation.y = Math.PI / 2;
+          ring.position.set(side * 0.6, colStartY + 0.24, hz);
+          lecternRoot.add(ring);
+        }
       }
 
-      // Front clear/frosted acrylic wall mitered flush into top
-      const fPts: Pt2[] = [
-        [-coreW / 2, fZ - wallT],
-        [coreW / 2, fZ - wallT],
-        [coreW / 2, fZ],
-        [-coreW / 2, fZ],
-      ];
-      const fGeo = createLoftedSolidGeometry(fPts, fPts, colStartY, topUndersideYAtZ);
-      disposables.push(fGeo);
-      const front = new THREE.Mesh(fGeo, acrylicFrontMat);
-      front.renderOrder = 2;
-      lecternRoot.add(front);
-      lecternRoot.add(createAcrylicEdgeLines(fGeo));
+      // Iconic Flared Front Sheet: 12" (1.20) at base -> smooth outward sweep -> 24" (2.40) wide with 9" (0.90) straight upper wing!
+      const fTopY = topUndersideYAtZ(fZ - wallT / 2);
+      const flareH = fTopY - colStartY;
+      const straightWingY = Math.max(flareH * 0.55, flareH - 0.9); // Top 9" is straight vertical at 24" wide!
+      const flareFrontShape = new THREE.Shape();
+      flareFrontShape.moveTo(-0.6, 0);
+      flareFrontShape.lineTo(0.6, 0);
+      flareFrontShape.lineTo(0.6, flareH * 0.14);
+      flareFrontShape.quadraticCurveTo(0.68, flareH * 0.54, 1.2, straightWingY);
+      flareFrontShape.lineTo(1.2, flareH);
+      flareFrontShape.lineTo(-1.2, flareH);
+      flareFrontShape.lineTo(-1.2, straightWingY);
+      flareFrontShape.quadraticCurveTo(-0.68, flareH * 0.54, -0.6, flareH * 0.14);
+      flareFrontShape.closePath();
 
-      const avCap = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.13, 0.32), mats.matteBlack);
-      avCap.position.set(0, topUndersideYAtZ(-0.22) + 0.18, -0.22);
-      avCap.rotation.x = topSlope;
-      lecternRoot.add(avCap);
+      const flareFrontGeo = new THREE.ExtrudeGeometry(flareFrontShape, {
+        depth: wallT,
+        bevelEnabled: false,
+        curveSegments: 28,
+      });
+      disposables.push(flareFrontGeo);
+      const flareFront = new THREE.Mesh(flareFrontGeo, acrylicFrontMat);
+      flareFront.position.set(0, colStartY, fZ - wallT);
+      flareFront.renderOrder = 2;
+      lecternRoot.add(flareFront);
+      const ffl = createAcrylicEdgeLines(flareFrontGeo);
+      ffl.position.copy(flareFront.position);
+      lecternRoot.add(ffl);
 
-      brandZ = fZ - wallT - 0.03;
+      addAcrylicAvStrip(1.42, fZ + 0.32);
+      brandZ = fZ - wallT - 0.028;
+      brandY = colStartY + flareH * 0.72;
+      brandMaxW = 1.65;
+      fullPanelW = 1.5;
+      fullPanelH = flareH * 0.85;
     } else if (archetype === 'acrylic-fs') {
-      // Real Column FS (cat-a14ba5a8de03.jpg): Straight clear front + curved rear-sweeping side walls widening backward toward top
+      // Official CAD Column FS:
+      // 47.5" F / 42" R, 27" x 24" top, 24" x 21" base, 18" (1.80) straight front width,
+      // side walls sweep smoothly backward from 10" (1.00) bottom depth to 15" (1.50) top depth!
       const wallT = 0.08;
-      const fZ = -coreD / 2;
+      const colW = 1.8; // Exact 18" front column width
+      const fZ = -0.66;
+      const botBackZ = fZ + 1.0; // Exact 10" bottom depth
+      const topBackZ = fZ + 1.5; // Exact 15" top depth
       const wingTopFrontY = topUndersideYAtZ(fZ);
-      const wingTopBackY = topUndersideYAtZ(coreD * 0.95);
+      const wingTopBackY = topUndersideYAtZ(topBackZ);
 
       const fsSideShape = new THREE.Shape();
-      // Shape X maps to world +Z after rotation.y = -PI/2
       fsSideShape.moveTo(fZ, colStartY);
-      fsSideShape.lineTo(coreD * 0.38, colStartY);
-      fsSideShape.quadraticCurveTo(coreD * 0.62, colStartY + bodyH * 0.56, coreD * 0.95, wingTopBackY - 0.32);
-      fsSideShape.lineTo(coreD * 0.95, wingTopBackY);
+      fsSideShape.lineTo(botBackZ, colStartY);
+      fsSideShape.quadraticCurveTo(
+        botBackZ + 0.08,
+        colStartY + (wingTopBackY - colStartY) * 0.52,
+        topBackZ,
+        wingTopBackY - 0.36
+      );
+      fsSideShape.lineTo(topBackZ, wingTopBackY);
       fsSideShape.lineTo(fZ, wingTopFrontY);
       fsSideShape.closePath();
 
@@ -1283,20 +1465,31 @@ export function buildPodium3D(
       for (const side of [-1, 1] as const) {
         const wall = new THREE.Mesh(fsGeo, mats.clearAcrylic);
         wall.rotation.y = -Math.PI / 2;
-        wall.position.x = side * (coreW / 2 - wallT / 2);
+        wall.position.x = side * (colW / 2 - wallT / 2);
         wall.renderOrder = 2;
         lecternRoot.add(wall);
         const wl = createAcrylicEdgeLines(fsGeo);
         wl.rotation.copy(wall.rotation);
         wl.position.copy(wall.position);
         lecternRoot.add(wl);
+
+        // 3 small lower side grommet holes shown on CAD side elevation
+        for (const hz of [fZ + 0.26, fZ + 0.44, fZ + 0.62]) {
+          const ring = new THREE.Mesh(
+            new THREE.TorusGeometry(0.036, 0.008, 8, 16),
+            mats.chrome
+          );
+          ring.rotation.y = Math.PI / 2;
+          ring.position.set(side * (colW / 2), colStartY + 0.24, hz);
+          lecternRoot.add(ring);
+        }
       }
 
       const fPts: Pt2[] = [
-        [-coreW / 2, fZ - wallT],
-        [coreW / 2, fZ - wallT],
-        [coreW / 2, fZ],
-        [-coreW / 2, fZ],
+        [-colW / 2, fZ - wallT],
+        [colW / 2, fZ - wallT],
+        [colW / 2, fZ],
+        [-colW / 2, fZ],
       ];
       const fGeo = createLoftedSolidGeometry(fPts, fPts, colStartY, topUndersideYAtZ);
       disposables.push(fGeo);
@@ -1305,21 +1498,24 @@ export function buildPodium3D(
       lecternRoot.add(front);
       lecternRoot.add(createAcrylicEdgeLines(fGeo));
 
-      const avCap = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.13, 0.32), mats.matteBlack);
-      avCap.position.set(0, topUndersideYAtZ(-0.22) + 0.18, -0.22);
-      avCap.rotation.x = topSlope;
-      lecternRoot.add(avCap);
-
-      brandZ = fZ - wallT - 0.03;
+      addAcrylicAvStrip(1.42, fZ + 0.32);
+      brandZ = fZ - wallT - 0.028;
+      brandY = colStartY + 2.65;
+      brandMaxW = 1.48;
+      fullPanelW = colW - 0.14;
+      fullPanelH = 4.0;
     } else {
-      // Real Column Acrylic (cat-6495232722a5.jpg) & Acrylic Water Table: Sleek 3-sided U-channel clear acrylic column
+      // Official CAD Acrylic Column (47.5" F / 42" R, 27" x 20" top, 20" x 20" base, 12" W x 8.25" D U-column)
+      // & Acrylic Water Table
       const wallT = 0.08;
-      const fZ = -coreD / 2;
-      const rZ = coreD / 2;
+      const colW = isWaterTable ? bodyW : 1.2; // Exact 12" column width
+      const colD = isWaterTable ? bodyD : 0.825; // Exact 8.25" column depth
+      const fZ = isWaterTable ? -colD / 2 : -0.62;
+      const rZ = fZ + colD;
 
       for (const side of [-1, 1] as const) {
-        const x0 = side * (coreW / 2 - wallT);
-        const x1 = side * (coreW / 2);
+        const x0 = side * (colW / 2 - wallT);
+        const x1 = side * (colW / 2);
         const sidePts: Pt2[] = [
           [x0, fZ],
           [x1, fZ],
@@ -1335,10 +1531,10 @@ export function buildPodium3D(
       }
 
       const fPts: Pt2[] = [
-        [-coreW / 2, fZ - wallT],
-        [coreW / 2, fZ - wallT],
-        [coreW / 2, fZ],
-        [-coreW / 2, fZ],
+        [-colW / 2, fZ - wallT],
+        [colW / 2, fZ - wallT],
+        [colW / 2, fZ],
+        [-colW / 2, fZ],
       ];
       const fGeo = createLoftedSolidGeometry(fPts, fPts, colStartY, topUndersideYAtZ);
       disposables.push(fGeo);
@@ -1348,23 +1544,33 @@ export function buildPodium3D(
       lecternRoot.add(createAcrylicEdgeLines(fGeo));
 
       if (!isWaterTable) {
-        const shelfGeo = new THREE.BoxGeometry(coreW - wallT * 2.1, 0.055, coreD * 0.85);
+        const shelfGeo = new THREE.BoxGeometry(colW - wallT * 2.05, 0.055, colD * 0.86);
         disposables.push(shelfGeo);
         const shelf = new THREE.Mesh(shelfGeo, mats.clearAcrylic);
-        shelf.position.set(0, bodyH * 0.58, 0.02);
+        shelf.position.set(0, colStartY + 2.75, (fZ + rZ) / 2);
         shelf.renderOrder = 2;
         lecternRoot.add(shelf);
+        addAcrylicAvStrip(1.06, fZ + 0.28);
       }
 
-      brandZ = fZ - wallT - 0.03;
+      brandZ = fZ - wallT - 0.028;
+      brandY = isWaterTable ? 1.75 : colStartY + 2.65;
+      brandMaxW = Math.min(1.1, colW * 0.86);
+      fullPanelW = colW - 0.08;
+      fullPanelH = isWaterTable ? 2.6 : 4.0;
     }
   }
 
-  // --- C. ALUMINUM MOTORIZED ACCESSIBLE (cat-8591299c92bf.jpg) ---
+  // --- C. ALUMINUM MOTORIZED ACCESSIBLE (Alum_Accessible_Podium_Dimensions.pdf) ---
+  // Top: 40" x 24" (47" max front / 41" max rear), Base: 36.5" x 25" with rear wheelchair cutout,
+  // Open 27.5" knee clearance between twin 9"-deep fluted columns, 35.5" x 15.5" x 11.5" fluted shroud
+  // with 21.75" x 14" center front panel, twin fluted telescoping upper throat, and 8" x 7.5" rear water shelf.
   else if (archetype === 'ada-accessible') {
-    const baseShape = createArchedFrontBaseShape(bodyW + 0.28, bodyD + 0.24, 0.24, 0.34);
+    const baseThickness = 0.11;
+    // Exact 36.5" W (3.65) x 25" D (2.50 = 2.38 shape + 0.12 front bow), generous concave wheelchair rear cutout
+    const baseShape = createArchedFrontBaseShape(3.65, 2.38, 0.24, 0.42);
     const baseGeo = new THREE.ExtrudeGeometry(baseShape, {
-      depth: 0.11,
+      depth: baseThickness,
       bevelEnabled: true,
       bevelSegments: 3,
       bevelSize: 0.014,
@@ -1372,104 +1578,122 @@ export function buildPodium3D(
     });
     disposables.push(baseGeo);
     const baseMesh = new THREE.Mesh(baseGeo, topBaseMat);
-    baseMesh.position.set(0, wheelY + 0.11, 0);
+    baseMesh.position.set(0, wheelY + baseThickness, 0.06);
     baseMesh.rotation.x = Math.PI / 2;
     baseMesh.castShadow = true;
     baseMesh.receiveShadow = true;
     lecternRoot.add(baseMesh);
 
-    const chassisBotY = wheelY + 0.1;
-    const shroudBotY = wheelY + bodyH * 0.42;
-    const shroudTopY = wheelY + bodyH * 0.8;
+    const chassisBotY = wheelY + baseThickness;
+    const shroudBotY = 2.75; // Exact 27.5" ADA wheelchair knee clearance!
+    const shroudTopY = 4.3; // Exact 15.5" shroud height (2.75 + 1.55 = 4.30)!
+    const colFrontZ = -0.78;
+    const lowerBackZ = colFrontZ + 0.9; // Exact 9" deep lower fluted columns!
+    const shroudBackZ = colFrontZ + 1.15; // Exact 11.5" deep mid-height fluted shroud!
 
-    // Lower twin wide curved fluted columns rising from base into shroud
+    // Lower twin 9"-deep fluted aluminum columns — COMPLETELY OPEN knee space underneath (per CAD front elevation!)
     for (const side of [-1, 1] as const) {
-      const innerX = side * (bodyW * 0.32);
-      const outerX = side * (bodyW * 0.48);
-      const colPts = makeCurvedExtrusionContour(innerX, outerX, -bodyD * 0.36, bodyD * 0.34, side);
-      const colGeo = createLoftedSolidGeometry(colPts, colPts, chassisBotY, () => shroudBotY + 0.05);
+      const outerX = side * 1.66; // ~33.2" outer span inside 36.5" base
+      const innerX = side * 1.44;
+      const fluted = makeFlutedExtrusionContour(innerX, outerX, colFrontZ, lowerBackZ, side, 5);
+      const colGeo = createLoftedSolidGeometry(fluted.contour, fluted.contour, chassisBotY, () => shroudBotY + 0.04);
       disposables.push(colGeo);
       const col = new THREE.Mesh(colGeo, frameMat);
       col.castShadow = true;
       col.receiveShadow = true;
       lecternRoot.add(col);
+
+      for (const g of fluted.fluteGrooves) {
+        const gPts: Pt2[] = [
+          [g.x - 0.005, g.z - 0.007],
+          [g.x + 0.005, g.z - 0.007],
+          [g.x + 0.005, g.z + 0.007],
+          [g.x - 0.005, g.z + 0.007],
+        ];
+        const gGeo = createLoftedSolidGeometry(gPts, gPts, chassisBotY, () => shroudBotY + 0.04);
+        disposables.push(gGeo);
+        lecternRoot.add(new THREE.Mesh(gGeo, seamMat));
+      }
     }
 
-    // Recessed lower aluminum back plate between the twin lower columns
-    const lowBack = new THREE.Mesh(
-      new THREE.BoxGeometry(bodyW * 0.66, shroudBotY - chassisBotY + 0.04, 0.06),
-      frameMat
-    );
-    lowBack.position.set(0, (chassisBotY + shroudBotY) / 2, -bodyD * 0.16);
-    lowBack.castShadow = true;
-    lowBack.receiveShadow = true;
-    lecternRoot.add(lowBack);
+    // Mid-height Shroud: Exact 35.5" W (3.55) x 15.5" H (1.55) x 11.5" D (1.15)
+    // Left & right 11.5"-deep fluted side enclosures flanking the 21.75" x 14" recessed front panel!
+    const shroudHalfW = 3.55 / 2; // 1.775
+    const panelHalfW = 2.175 / 2; // 1.0875 (exact 21.75" center panel!)
+    for (const side of [-1, 1] as const) {
+      const outerX = side * shroudHalfW;
+      const innerX = side * (panelHalfW + 0.24);
+      const sFluted = makeFlutedExtrusionContour(innerX, outerX, colFrontZ - 0.04, shroudBackZ, side, 6);
+      const sGeo = createLoftedSolidGeometry(sFluted.contour, sFluted.contour, shroudBotY, () => shroudTopY);
+      disposables.push(sGeo);
+      const sCol = new THREE.Mesh(sGeo, frameMat);
+      sCol.castShadow = true;
+      sCol.receiveShadow = true;
+      lecternRoot.add(sCol);
 
-    // Unified curved wrap-around mid-height telescoping shroud (EXACT cat-8591299c92bf.jpg silhouette!)
-    const shroudW = bodyW + 0.18;
-    const shroudFrontZ = -bodyD * 0.36;
-    const shroudBackZ = bodyD * 0.36;
-    const shroudBow = 0.24;
-    const shroudPts = makeCurvedFrontCabinetContour(shroudW, shroudFrontZ, shroudBackZ, shroudBow, 24, 0.08);
-    const shroudGeo = createLoftedSolidGeometry(shroudPts, shroudPts, shroudBotY, () => shroudTopY);
-    disposables.push(shroudGeo);
-    const shroudMesh = new THREE.Mesh(shroudGeo, frameMat);
-    shroudMesh.castShadow = true;
-    shroudMesh.receiveShadow = true;
-    lecternRoot.add(shroudMesh);
+      for (const g of sFluted.fluteGrooves) {
+        const gPts: Pt2[] = [
+          [g.x - 0.005, g.z - 0.007],
+          [g.x + 0.005, g.z - 0.007],
+          [g.x + 0.005, g.z + 0.007],
+          [g.x - 0.005, g.z + 0.007],
+        ];
+        const gGeo = createLoftedSolidGeometry(gPts, gPts, shroudBotY, () => shroudTopY);
+        disposables.push(gGeo);
+        lecternRoot.add(new THREE.Mesh(gGeo, seamMat));
+      }
+    }
 
-    // Customizable center front panel proud by 0.022 across the entire curved shroud arc (exact quadratic offset!)
-    const accPanelW = bodyW * 0.64;
-    const accRatio = accPanelW / shroudW;
-    const accEdgeFrac = 1 - accRatio * accRatio;
-    const centerPanelGeo = createCurvedTaperedPanelGeometry(
-      accPanelW,
-      accPanelW,
-      shroudFrontZ - accEdgeFrac * shroudBow - 0.022,
-      accRatio * accRatio * shroudBow,
-      0.032,
-      shroudBotY + 0.06,
-      () => shroudTopY - 0.06
-    );
+    // Inner shroud frame cheek rails framing the 21.75" x 14" center panel
+    const shroudCoreGeo = new THREE.BoxGeometry(3.55 - 0.52, shroudTopY - shroudBotY - 0.04, 0.96);
+    disposables.push(shroudCoreGeo);
+    const shroudCore = new THREE.Mesh(shroudCoreGeo, frameMat);
+    shroudCore.position.set(0, (shroudBotY + shroudTopY) / 2, (colFrontZ + shroudBackZ) / 2 + 0.04);
+    shroudCore.castShadow = true;
+    shroudCore.receiveShadow = true;
+    lecternRoot.add(shroudCore);
+
+    // Exact 21.75" W x 14" H (2.175 x 1.40) customizable center front panel!
+    const centerPanelGeo = new THREE.BoxGeometry(2.175, 1.4, 0.045);
     disposables.push(centerPanelGeo);
     const centerPanel = new THREE.Mesh(centerPanelGeo, panelMat);
+    centerPanel.position.set(0, (shroudBotY + shroudTopY) / 2, colFrontZ - 0.02);
     centerPanel.castShadow = true;
     centerPanel.receiveShadow = true;
     lecternRoot.add(centerPanel);
 
-    // Matching top & bottom overhanging curved aluminum trim rings framing the wrap-around shroud
-    const rimPts = makeCurvedFrontCabinetContour(
-      shroudW + 0.14,
-      shroudFrontZ - 0.04,
-      shroudBackZ + 0.04,
-      shroudBow + 0.04,
-      24,
-      0.09
-    );
-    for (const ry of [shroudBotY - 0.03, shroudTopY - 0.03]) {
-      const rimGeo = createLoftedSolidGeometry(rimPts, rimPts, ry, () => ry + 0.08);
-      disposables.push(rimGeo);
-      const rim = new THREE.Mesh(rimGeo, frameMat);
+    // Top & bottom overhanging horizontal shroud trim rims (36.2" W x 12.2" D)
+    const rimGeo = new THREE.BoxGeometry(3.62, 0.08, 1.24);
+    disposables.push(rimGeo);
+    for (const ry of [shroudBotY, shroudTopY]) {
+      const rim = new THREE.Mesh(rimGeo, topBaseMat);
+      rim.position.set(0, ry, (colFrontZ - 0.04 + shroudBackZ) / 2);
       rim.castShadow = true;
       rim.receiveShadow = true;
       lecternRoot.add(rim);
     }
 
-    // Telescoping upper throat rising smoothly from shroud into the exact sloped reading desk!
-    const throatPts = makeCurvedFrontCabinetContour(
-      bodyW * 0.82,
-      shroudFrontZ + 0.08,
-      shroudBackZ - 0.08,
-      shroudBow * 0.78,
-      20,
-      0.04
-    );
-    const throatGeo = createLoftedSolidGeometry(throatPts, throatPts, shroudTopY, topUndersideYAtZ);
-    disposables.push(throatGeo);
-    const throat = new THREE.Mesh(throatGeo, frameMat);
-    throat.castShadow = true;
-    throat.receiveShadow = true;
-    lecternRoot.add(throat);
+    // Twin fluted upper telescoping columns rising from shroud (4.30) cleanly into sloped 40" x 24" top!
+    for (const side of [-1, 1] as const) {
+      const uOuterX = side * 1.56;
+      const uInnerX = side * 1.32;
+      const uFluted = makeFlutedExtrusionContour(uInnerX, uOuterX, colFrontZ + 0.06, lowerBackZ - 0.02, side, 5);
+      const uGeo = createLoftedSolidGeometry(uFluted.contour, uFluted.contour, shroudTopY, topUndersideYAtZ);
+      disposables.push(uGeo);
+      const uCol = new THREE.Mesh(uGeo, frameMat);
+      uCol.castShadow = true;
+      uCol.receiveShadow = true;
+      lecternRoot.add(uCol);
+    }
+
+    // Exact CAD 8" x 7.5" (0.80 x 0.75) Rear Water Shelf protruding behind the shroud at ~28.5" H
+    const adaWaterShelfGeo = new THREE.BoxGeometry(0.8, 0.06, 0.75);
+    disposables.push(adaWaterShelfGeo);
+    const adaWaterShelf = new THREE.Mesh(adaWaterShelfGeo, topBaseMat);
+    adaWaterShelf.position.set(0, shroudBotY + 0.14, shroudBackZ + 0.34);
+    adaWaterShelf.castShadow = true;
+    adaWaterShelf.receiveShadow = true;
+    lecternRoot.add(adaWaterShelf);
 
     // Side Motorized Up/Down Memory Control Keypad
     const keypadGroup = new THREE.Group();
@@ -1486,22 +1710,27 @@ export function buildPodium3D(
     );
     dnBtn.position.set(0, -0.06, 0.032);
     keypadGroup.add(dnBtn);
-    keypadGroup.position.set(bodyW * 0.38, bodyH - 0.42, 0.48);
+    keypadGroup.position.set(1.26, shroudTopY - 0.34, shroudBackZ + 0.03);
     lecternRoot.add(keypadGroup);
 
-    brandZ = shroudFrontZ - shroudBow - 0.03;
+    brandZ = colFrontZ - 0.055;
     brandY = (shroudBotY + shroudTopY) / 2;
-    brandMaxW = bodyW * 0.56;
-    brandMaxH = (shroudTopY - shroudBotY) * 0.72;
-    fullPanelW = bodyW * 0.64;
-    fullPanelH = (shroudTopY - shroudBotY) * 0.88;
+    brandMaxW = 1.92;
+    brandMaxH = 1.18;
+    fullPanelW = 2.15;
+    fullPanelH = 1.38;
   }
 
-  // --- D. ALUMINUM MOTORIZED ADJUSTABLE (cat-8b6cddba71ca.jpg & cat-1c25a1772278.png) ---
+  // --- D. ALUMINUM MOTORIZED ADJUSTABLE (Alum_Adjustable_Podium_Dimensions.pdf) ---
+  // Top: 28" x 18.5" (47" max front / 42.5" max rear), Base: 24" x 17" arched/concave,
+  // Lower Body: 31" H x 9" D fluted columns flanking 18.7" front panel + horizontal collar flange,
+  // Upper Telescoping Throat: narrower fluted column (16" inner panel) into top + 8" x 7.5" rear water shelf.
   else if (archetype === 'motorized-adjustable') {
-    const baseShape = createArchedFrontBaseShape(bodyW + 0.32, bodyD + 0.22, 0.28, 0.05);
+    const baseThickness = 0.1;
+    // Exact 24" W (2.40) x 17" D (1.70 = 1.58 shape + 0.12 front arch peak) with concave rear cutout
+    const baseShape = createArchedFrontBaseShape(2.4, 1.58, 0.24, 0.32);
     const baseGeo = new THREE.ExtrudeGeometry(baseShape, {
-      depth: 0.09,
+      depth: baseThickness,
       bevelEnabled: true,
       bevelSegments: 3,
       bevelSize: 0.014,
@@ -1509,98 +1738,122 @@ export function buildPodium3D(
     });
     disposables.push(baseGeo);
     const baseMesh = new THREE.Mesh(baseGeo, topBaseMat);
-    baseMesh.position.set(0, wheelY + 0.09, 0);
+    baseMesh.position.set(0, wheelY + baseThickness, 0.06);
     baseMesh.rotation.x = Math.PI / 2;
     baseMesh.castShadow = true;
     baseMesh.receiveShadow = true;
     lecternRoot.add(baseMesh);
 
-    const botY = wheelY + 0.08;
-    const collarY = wheelY + bodyH * 0.68;
-    const frontZ = -bodyD * 0.34;
-    const backZ = bodyD * 0.36;
-    const bow = 0.34;
+    const botY = wheelY + baseThickness;
+    const collarY = botY + 3.1; // Exact 31" lower column height!
+    const colFrontZ = -0.48;
+    const colBackZ = 0.42; // Exact 9" (0.90) fluted aluminum side extrusion depth!
+    const lowerInnerW = 1.87; // Exact 18.7" lower front panel width!
+    const lowerColW = 0.19;
+    const lowerOuterW = lowerInnerW + lowerColW * 2; // 22.5" (2.25)
 
-    // Unified smooth D-curved lower barrel (EXACT single-piece curved-front silhouette from cat-8b6cddba71ca.jpg!)
-    const lowerPts = makeCurvedFrontCabinetContour(bodyW, frontZ, backZ, bow, 28, 0.05);
-    const lowerGeo = createLoftedSolidGeometry(lowerPts, lowerPts, botY, () => collarY);
-    disposables.push(lowerGeo);
-    const lowerBarrel = new THREE.Mesh(lowerGeo, frameMat);
-    lowerBarrel.castShadow = true;
-    lowerBarrel.receiveShadow = true;
-    lecternRoot.add(lowerBarrel);
+    // Lower 9"-deep 5-flute aluminum side extrusions
+    for (const side of [-1, 1] as const) {
+      const innerX = side * (lowerInnerW / 2);
+      const outerX = side * (lowerOuterW / 2);
+      const fluted = makeFlutedExtrusionContour(innerX, outerX, colFrontZ, colBackZ, side, 5);
+      const colGeo = createLoftedSolidGeometry(fluted.contour, fluted.contour, botY, () => collarY);
+      disposables.push(colGeo);
+      const col = new THREE.Mesh(colGeo, frameMat);
+      col.castShadow = true;
+      col.receiveShadow = true;
+      lecternRoot.add(col);
 
-    // Customizable curved Komotex front panel proud by 0.022 across the entire lower barrel arc!
-    const adjPanelW = bodyW * 0.88;
-    const adjRatio = adjPanelW / bodyW;
-    const adjEdgeFrac = 1 - adjRatio * adjRatio;
-    const frontFaceGeo = createCurvedTaperedPanelGeometry(
-      adjPanelW,
-      adjPanelW,
-      frontZ - adjEdgeFrac * bow - 0.022,
-      adjRatio * adjRatio * bow,
-      0.032,
-      botY + 0.02,
-      () => collarY - 0.01
-    );
-    disposables.push(frontFaceGeo);
-    const frontFace = new THREE.Mesh(frontFaceGeo, panelMat);
+      for (const g of fluted.fluteGrooves) {
+        const gPts: Pt2[] = [
+          [g.x - 0.005, g.z - 0.007],
+          [g.x + 0.005, g.z - 0.007],
+          [g.x + 0.005, g.z + 0.007],
+          [g.x - 0.005, g.z + 0.007],
+        ];
+        const gGeo = createLoftedSolidGeometry(gPts, gPts, botY, () => collarY);
+        disposables.push(gGeo);
+        lecternRoot.add(new THREE.Mesh(gGeo, seamMat));
+      }
+    }
+
+    // Recessed flat 18.7" x 31" customizable front panel + recessed rear enclosure panel
+    const panelFrontZ = colFrontZ + 0.042;
+    const frontPanelGeo = new THREE.BoxGeometry(lowerInnerW + 0.04, collarY - botY - 0.04, 0.045);
+    disposables.push(frontPanelGeo);
+    const frontFace = new THREE.Mesh(frontPanelGeo, panelMat);
+    frontFace.position.set(0, (botY + collarY) / 2, panelFrontZ + 0.02);
     frontFace.castShadow = true;
     frontFace.receiveShadow = true;
     lecternRoot.add(frontFace);
 
-    // Subtle crisp vertical architectural side-seam grooves on the lower barrel
-    for (const side of [-1, 1]) {
-      const seam = new THREE.Mesh(
-        new THREE.BoxGeometry(0.016, collarY - botY, 0.022),
-        seamMat
-      );
-      seam.position.set(side * (bodyW / 2 + 0.025), (botY + collarY) / 2, 0.02);
-      lecternRoot.add(seam);
-    }
+    // Rear lower cavity enclosure wall (supports the 8" x 7.5" rear water shelf shown in isometric CAD!)
+    const rearWallGeo = new THREE.BoxGeometry(lowerInnerW + 0.02, collarY - botY - 0.08, 0.045);
+    disposables.push(rearWallGeo);
+    const rearWall = new THREE.Mesh(rearWallGeo, frameMat);
+    rearWall.position.set(0, (botY + collarY) / 2, colBackZ - 0.04);
+    rearWall.castShadow = true;
+    rearWall.receiveShadow = true;
+    lecternRoot.add(rearWall);
 
-    // Iconic Matte Black Horizontal Collar Flange Ring with exact matching D-curved footprint!
-    const collarPts = makeCurvedFrontCabinetContour(
-      bodyW + 0.24,
-      frontZ - 0.05,
-      backZ + 0.06,
-      bow + 0.05,
-      28,
-      0.07
-    );
-    const collarGeo = createLoftedSolidGeometry(collarPts, collarPts, collarY - 0.01, () => collarY + 0.095);
+    // Exact CAD 8" x 7.5" (0.80 x 0.75) Rear Water Shelf mounted on rear presenter face
+    const adjWaterShelfGeo = new THREE.BoxGeometry(0.8, 0.055, 0.75);
+    disposables.push(adjWaterShelfGeo);
+    const adjWaterShelf = new THREE.Mesh(adjWaterShelfGeo, topBaseMat);
+    adjWaterShelf.position.set(0, botY + 2.38, colBackZ + 0.34);
+    adjWaterShelf.castShadow = true;
+    adjWaterShelf.receiveShadow = true;
+    lecternRoot.add(adjWaterShelf);
+
+    // Crisp Horizontal Collar Flange Ring at top of 31" lower body
+    const collarShape = createArchedFrontBaseShape(lowerOuterW + 0.16, 1.06, 0.14, 0.06);
+    const collarGeo = new THREE.ExtrudeGeometry(collarShape, {
+      depth: 0.09,
+      bevelEnabled: true,
+      bevelSegments: 2,
+      bevelSize: 0.012,
+      bevelThickness: 0.012,
+    });
     disposables.push(collarGeo);
     const collar = new THREE.Mesh(collarGeo, topBaseMat);
+    collar.position.set(0, collarY + 0.09, -0.02);
+    collar.rotation.x = Math.PI / 2;
     collar.castShadow = true;
     collar.receiveShadow = true;
     lecternRoot.add(collar);
 
-    // Narrower D-curved telescoping upper column rising straight out of collar & mitered flush to sloped reading top!
-    const upperW = bodyW * 0.72;
-    const upperPts = makeCurvedFrontCabinetContour(
-      upperW,
-      frontZ + 0.04,
-      backZ - 0.08,
-      bow * 0.68,
-      24,
-      0.03
-    );
-    const upperGeo = createLoftedSolidGeometry(upperPts, upperPts, collarY + 0.06, topUndersideYAtZ);
-    disposables.push(upperGeo);
-    const upperCol = new THREE.Mesh(upperGeo, frameMat);
-    upperCol.castShadow = true;
-    upperCol.receiveShadow = true;
-    lecternRoot.add(upperCol);
+    // Narrower Telescoping Upper Column (Exact 16" inner front width per CAD!) rising cleanly into sloped top
+    const upperInnerW = 1.6;
+    const upperColW = 0.16;
+    const upperOuterW = upperInnerW + upperColW * 2;
+    const uFrontZ = colFrontZ + 0.06;
+    const uBackZ = colBackZ - 0.06;
 
-    // Side seam lines on upper telescoping column (visible in cat-1c25a1772278.png!)
-    for (const side of [-1, 1]) {
-      const uSeam = new THREE.Mesh(
-        new THREE.BoxGeometry(0.015, topCenterY - collarY - 0.1, 0.02),
-        seamMat
+    for (const side of [-1, 1] as const) {
+      const uFluted = makeFlutedExtrusionContour(
+        side * (upperInnerW / 2),
+        side * (upperOuterW / 2),
+        uFrontZ,
+        uBackZ,
+        side,
+        4
       );
-      uSeam.position.set(side * (upperW / 2 + 0.015), (collarY + topCenterY) / 2, 0.02);
-      lecternRoot.add(uSeam);
+      const uGeo = createLoftedSolidGeometry(uFluted.contour, uFluted.contour, collarY + 0.06, topUndersideYAtZ);
+      disposables.push(uGeo);
+      const uCol = new THREE.Mesh(uGeo, frameMat);
+      uCol.castShadow = true;
+      uCol.receiveShadow = true;
+      lecternRoot.add(uCol);
     }
+
+    const uFrontH = topUndersideYAtZ(uFrontZ + 0.03) - (collarY + 0.06);
+    const uFrontPanel = new THREE.Mesh(
+      new THREE.BoxGeometry(upperInnerW + 0.04, Math.max(0.2, uFrontH), 0.045),
+      frameMat
+    );
+    uFrontPanel.position.set(0, collarY + 0.06 + uFrontH / 2, uFrontZ + 0.04);
+    uFrontPanel.castShadow = true;
+    lecternRoot.add(uFrontPanel);
 
     // Rear-side Motorized Height Control Keypad
     const keypadGroup = new THREE.Group();
@@ -1617,14 +1870,15 @@ export function buildPodium3D(
     );
     dnBtn.position.set(0, -0.05, 0.028);
     keypadGroup.add(dnBtn);
-    keypadGroup.position.set(upperW * 0.34, bodyH - 0.42, backZ);
+    keypadGroup.position.set(upperInnerW * 0.36, collarY + 0.55, uBackZ);
     lecternRoot.add(keypadGroup);
 
-    brandZ = frontZ - bow - 0.042;
-    brandY = wheelY + bodyH * 0.45;
-    brandMaxW = bodyW * 0.68;
-    fullPanelW = bodyW * 0.84;
-    fullPanelH = (collarY - botY) * 0.9;
+    brandZ = panelFrontZ - 0.022;
+    brandY = botY + 1.82;
+    brandMaxW = 1.62;
+    brandMaxH = 1.24;
+    fullPanelW = lowerInnerW - 0.02;
+    fullPanelH = 3.02;
   }
 
   // --- E. OCTOPOD LECTERN (cat-ecad77c063a4.jpg) ---
@@ -1677,12 +1931,18 @@ export function buildPodium3D(
     fullPanelH = bodyH * 0.85;
   }
 
-  // --- F. CS1, CS2 & CS2 DIGITAL (cat-2bffa6b2ee66.jpg, cat-6c4d16e6f93c.jpg, cat-531c1510cf52.jpg) ---
+  // --- F. CS1, CS2 & CS2 DIGITAL (Official CAD: CS1, CS2, CS2 Digital Display PDFs) ---
+  // Exact 5"-diameter (radius 0.25) twin FLUTED cylindrical aluminum columns, open lower space on CS1/CS2,
+  // 18"x13" (CS1) / 23"x15" (CS2) front plaque on 4 standoffs, 22.25"x38" portrait display on CS2 Digital,
+  // and exact CAD rear water shelves!
   else if (archetype === 'cs1' || archetype === 'cs2' || archetype === 'digital-cs2') {
     const isCs1 = archetype === 'cs1';
-    const baseShape = isCs1
-      ? createArchedFrontBaseShape(bodyW + 0.52, bodyD + 0.34, 0.25, 0.04)
-      : createRoundedRectShape(bodyW + 0.48, bodyD + 0.36, 0.13);
+    const isCs2Digital = archetype === 'digital-cs2';
+
+    // Exact CAD Base Plate: CS1 = 26" x 18" (2.60 x 1.80); CS2 & CS2 Digital = 29.5" x 18" (2.95 x 1.80)
+    const baseW = cad ? cad.baseW : isCs1 ? 2.6 : 2.95;
+    const baseD = cad ? cad.baseD : 1.8;
+    const baseShape = createRoundedRectShape(baseW, baseD, 0.14);
     const baseGeo = new THREE.ExtrudeGeometry(baseShape, {
       depth: 0.1,
       bevelEnabled: true,
@@ -1698,118 +1958,128 @@ export function buildPodium3D(
     baseMesh.receiveShadow = true;
     lecternRoot.add(baseMesh);
 
-    const colStartY = wheelY + 0.08;
-    const cylRadius = isCs1 ? 0.25 : 0.285;
-    const colSpan = bodyW / 2 - cylRadius * 0.8;
+    const colStartY = wheelY + 0.085;
+    // Official CAD column diameter = 5" (radius = 0.25) across ALL THREE CS models
+    const cylRadius = 0.25;
+    // Exact clear inner gaps from CAD:
+    // CS1 = 11.75" clear -> colSpan = 1.175/2 + 0.25 = 0.8375 (outer 21.75")
+    // CS2 = 16.5" clear  -> colSpan = 1.65/2 + 0.25 = 1.075 (outer 26.5")
+    // CS2 Digital = 22.25" screen mounted across front of columns inset cleanly inside 29.5" base -> colSpan = 1.17 (outer 28.4")
+    const colSpan = isCs1 ? 0.8375 : isCs2Digital ? 1.17 : 1.075;
+    const clearGap = colSpan * 2 - cylRadius * 2;
 
-    // Signature CS-Line TWIN CYLINDRICAL ALUMINUM COLUMNS — mitered FLUSH to sloped reading top (ZERO gap!)
-    const flatH = bodyH + 0.2;
+    // Signature CS-Line TWIN 5" FLUTED CYLINDRICAL ALUMINUM COLUMNS — mitered FLUSH to sloped reading top
     for (const side of [-1, 1] as const) {
       const cx = side * colSpan;
-      const cylGeo = new THREE.CylinderGeometry(cylRadius, cylRadius, flatH, 36);
-      miterGeometryToReadingPlane(cylGeo, colStartY, colStartY + flatH, topUndersideYAtZ, [
-        cx,
-        colStartY + flatH / 2,
-        0,
-      ]);
+      const { contour, fluteGrooves } = makeFlutedCylinderContour(cx, 0, cylRadius, 12);
+      const cylGeo = createLoftedSolidGeometry(contour, contour, colStartY, topUndersideYAtZ);
       disposables.push(cylGeo);
       const cyl = new THREE.Mesh(cylGeo, frameMat);
-      cyl.position.set(cx, colStartY + flatH / 2, 0);
       cyl.castShadow = true;
       cyl.receiveShadow = true;
       lecternRoot.add(cyl);
 
-      // Authentic vertical machined extrusion grooves along the cylindrical columns
-      for (const ang of [0.42, Math.PI - 0.42]) {
-        const gz = -Math.sin(ang) * (cylRadius - 0.004);
-        const gx = cx + Math.cos(ang) * (cylRadius - 0.004) * side;
-        const gTopY = topUndersideYAtZ(gz);
-        const gGeo = new THREE.BoxGeometry(0.02, gTopY - colStartY, 0.02);
+      // Crisp machined vertical flute shadow lines along every cylinder groove
+      for (const gPos of fluteGrooves) {
+        const gTopY = topUndersideYAtZ(gPos.z);
+        const gGeo = new THREE.BoxGeometry(0.011, Math.max(0.2, gTopY - colStartY), 0.011);
         disposables.push(gGeo);
-        const g = new THREE.Mesh(gGeo, seamMat);
-        g.position.set(gx, (colStartY + gTopY) / 2, gz);
-        lecternRoot.add(g);
+        const gMesh = new THREE.Mesh(gGeo, seamMat);
+        gMesh.position.set(gPos.x, (colStartY + gTopY) / 2, gPos.z);
+        lecternRoot.add(gMesh);
       }
     }
 
-    // Recessed FLAT center panel framed cleanly between the two cylindrical columns + horizontal tie rails
-    const innerW = colSpan * 2 - cylRadius * 1.15;
-    const railTopY = topUndersideYAtZ(0) - 0.06;
-    const panelH = railTopY - (colStartY + 0.14);
-
-    const panelGeo = new THREE.BoxGeometry(innerW, panelH, 0.065);
-    disposables.push(panelGeo);
-    const centerPanel = new THREE.Mesh(panelGeo, panelMat);
-    centerPanel.position.set(0, colStartY + 0.14 + panelH / 2, 0);
-    centerPanel.castShadow = true;
-    centerPanel.receiveShadow = true;
-    lecternRoot.add(centerPanel);
-
-    const railGeo = new THREE.BoxGeometry(innerW + 0.12, 0.13, 0.12);
-    disposables.push(railGeo);
-    for (const ry of [colStartY + 0.1, railTopY]) {
-      const rail = new THREE.Mesh(railGeo, frameMat);
+    // Horizontal bottom & upper structural tie-bars between twin 5" columns (leaving CS1 & CS2 lower cavity OPEN per CAD!)
+    const railTopY = topUndersideYAtZ(0) - 0.065;
+    const tieGeo = new THREE.BoxGeometry(clearGap + 0.14, 0.095, 0.14);
+    disposables.push(tieGeo);
+    for (const ry of [colStartY + 0.09, railTopY]) {
+      const rail = new THREE.Mesh(tieGeo, frameMat);
       rail.position.set(0, ry, 0);
       rail.castShadow = true;
       lecternRoot.add(rail);
     }
 
-    // Open black presenter shelf protruding behind the cylindrical columns (+Z)
-    const rearShelfGeo = new THREE.BoxGeometry(innerW + 0.22, 0.075, 0.88);
+    // Exact CAD Rear Water Shelf projecting cleanly behind the twin 5" columns:
+    // CS1 = 18" x 7" at 29" H | CS2 = 20" x 9" at ~30" H | CS2 Digital = 22.25" x 6" at ~30.5" H
+    const shelfW = isCs1 ? 1.8 : isCs2Digital ? 2.225 : 2.0;
+    const shelfD = isCs1 ? 0.7 : isCs2Digital ? 0.6 : 0.9;
+    const shelfY = (isCs1 ? 2.9 : isCs2Digital ? 3.05 : 3.0) + casterLift;
+    const shelfZ = cylRadius * 0.4 + shelfD / 2 - 0.04;
+    const rearShelfGeo = new THREE.BoxGeometry(shelfW, 0.075, shelfD);
     disposables.push(rearShelfGeo);
-    const rearShelf = new THREE.Mesh(rearShelfGeo, mats.matteBlack);
-    rearShelf.position.set(0, wheelY + bodyH * 0.56, 0.42);
+    const rearShelf = new THREE.Mesh(rearShelfGeo, topBaseMat);
+    rearShelf.position.set(0, shelfY, shelfZ);
     rearShelf.castShadow = true;
     rearShelf.receiveShadow = true;
     lecternRoot.add(rearShelf);
 
-    if (!hasDigitalScreen) {
-      // Iconic CS1 / CS2 Floating Clear Acrylic Front Sign Plaque on 4 Round Standoffs
-      // Matching standoff finish: polished chrome on Silver, matte black on Black Deluxe (cat-1741492e5c09.jpg)!
-      const plaqueW = colSpan * 2 + cylRadius * 1.05;
-      const plaqueH = bodyH * 0.34;
-      const plaqueY = wheelY + bodyH * 0.72;
-      const plaqueZ = -cylRadius - 0.075;
+    // Subtle side L-brackets anchoring the water shelf into the rear of both fluted cylinders
+    const brkGeo = new THREE.BoxGeometry(0.055, 0.16, shelfD * 0.62);
+    disposables.push(brkGeo);
+    for (const side of [-1, 1] as const) {
+      const brk = new THREE.Mesh(brkGeo, frameMat);
+      brk.position.set(side * (colSpan - 0.08), shelfY - 0.1, shelfZ - shelfD * 0.12);
+      lecternRoot.add(brk);
+    }
 
-      const csPlaqueGeo = new THREE.BoxGeometry(plaqueW, plaqueH, 0.036);
+    if (!hasDigitalScreen) {
+      // Exact CAD Floating Front Sign Plaque on 4 Round Standoffs:
+      // CS1 = 18" W x 13" H (1.80 x 1.30) | CS2 = 23" W x 15" H (2.30 x 1.50)
+      const plaqueW = isCs1 ? 1.8 : 2.3;
+      const plaqueH = isCs1 ? 1.3 : 1.5;
+      const plaqueY = (isCs1 ? 3.45 : 3.42) + casterLift;
+      const plaqueZ = -cylRadius - 0.065;
+      const useClearPlaque = input.panelKind === 'clear';
+
+      const csPlaqueGeo = new THREE.BoxGeometry(plaqueW, plaqueH, 0.038);
       disposables.push(csPlaqueGeo);
-      const csPlaque = new THREE.Mesh(csPlaqueGeo, mats.clearAcrylic);
+      const csPlaque = new THREE.Mesh(csPlaqueGeo, useClearPlaque ? mats.clearAcrylic : panelMat);
       csPlaque.position.set(0, plaqueY, plaqueZ);
-      csPlaque.renderOrder = 3;
+      csPlaque.castShadow = !useClearPlaque;
+      csPlaque.receiveShadow = true;
+      if (useClearPlaque) csPlaque.renderOrder = 3;
       lecternRoot.add(csPlaque);
-      const csLines = createAcrylicEdgeLines(csPlaqueGeo, '#ffffff');
-      csLines.position.copy(csPlaque.position);
-      lecternRoot.add(csLines);
+
+      if (useClearPlaque || input.panelKind === 'frosted') {
+        const csLines = createAcrylicEdgeLines(csPlaqueGeo, '#ffffff');
+        csLines.position.copy(csPlaque.position);
+        lecternRoot.add(csLines);
+      }
 
       const standoffMat = isSilverExt || isThermoWood ? mats.chrome : mats.matteBlack;
-      const pinGeo = new THREE.CylinderGeometry(0.058, 0.058, 0.13, 20);
+      const pinGeo = new THREE.CylinderGeometry(0.052, 0.052, 0.13, 20);
       disposables.push(pinGeo);
-      for (const sx of [-colSpan, colSpan]) {
-        for (const sy of [plaqueY - plaqueH * 0.36, plaqueY + plaqueH * 0.36]) {
+      const pinX = isCs1 ? 0.8 : 1.04;
+      const pinYOff = plaqueH * 0.38;
+      for (const sx of [-pinX, pinX]) {
+        for (const sy of [plaqueY - pinYOff, plaqueY + pinYOff]) {
           const pin = new THREE.Mesh(pinGeo, standoffMat);
           pin.rotation.x = Math.PI / 2;
-          pin.position.set(sx, sy, plaqueZ + 0.035);
+          pin.position.set(sx, sy, plaqueZ + 0.036);
           pin.castShadow = true;
           lecternRoot.add(pin);
         }
       }
 
-      brandZ = plaqueZ - 0.025;
+      brandZ = plaqueZ - 0.024;
       brandY = plaqueY;
-      brandMaxW = plaqueW * 0.72;
-      brandMaxH = plaqueH * 0.76;
+      brandMaxW = plaqueW * 0.78;
+      brandMaxH = plaqueH * 0.78;
+      fullPanelW = plaqueW * 0.94;
+      fullPanelH = plaqueH * 0.94;
     } else {
-      // CS2 Digital Display (cat-531c1510cf52.jpg): Tall slim-bezel 43" portrait monitor mounted across front of columns
-      // Leaves bottom ~12% of cylindrical columns & lower tie-bar cleanly visible above the black base!
-      const screenW = colSpan * 2 + cylRadius * 0.45;
-      const screenH = bodyH * 0.82;
-      const screenY = wheelY + bodyH * 0.56;
-      const bezelZ = -cylRadius - 0.07;
+      // CS2 Digital Display (CS2_Digital_Display_Podium_Dimensions.pdf):
+      // Exact 22.25" W x 38" H (2.225 x 3.80) slim-bezel portrait monitor mounted across front of twin 5" fluted columns
+      const screenW = 2.225;
+      const screenH = 3.8;
+      const screenY = colStartY + 0.24 + screenH / 2;
+      const bezelZ = -cylRadius - 0.068;
 
-      const bezel = new THREE.Mesh(
-        new THREE.BoxGeometry(screenW + 0.11, screenH + 0.11, 0.11),
-        mats.matteBlack
-      );
+      const bezelGeo = new THREE.BoxGeometry(screenW + 0.1, screenH + 0.1, 0.105);
+      disposables.push(bezelGeo);
+      const bezel = new THREE.Mesh(bezelGeo, mats.matteBlack);
       bezel.position.set(0, screenY, bezelZ);
       bezel.castShadow = true;
       lecternRoot.add(bezel);
@@ -1823,8 +2093,10 @@ export function buildPodium3D(
       });
       disposables.push(screenMat);
 
-      const screenPlane = new THREE.Mesh(new THREE.PlaneGeometry(screenW, screenH), screenMat);
-      screenPlane.position.set(0, screenY, bezelZ - 0.058);
+      const screenGeo = new THREE.PlaneGeometry(screenW, screenH);
+      disposables.push(screenGeo);
+      const screenPlane = new THREE.Mesh(screenGeo, screenMat);
+      screenPlane.position.set(0, screenY, bezelZ - 0.056);
       screenPlane.rotation.y = Math.PI;
       lecternRoot.add(screenPlane);
 
@@ -1849,13 +2121,12 @@ export function buildPodium3D(
         digitalCtrl.updateTransform(s, oy);
       });
       brandZ = bezelZ - 0.06;
+      fullPanelW = screenW;
+      fullPanelH = screenH;
     }
-
-    fullPanelW = innerW * 0.94;
-    fullPanelH = panelH * 0.94;
   }
 
-  // --- G. WOOD CABINETRY COLLECTION (ALL 6 REAL WOOD MODELS — EXACT LOFTED CABINETRY) ---
+  // --- G. WOOD CABINETRY COLLECTION (ALL 6 OFFICIAL CAD MODELS — EXACT DIMENSIONS & INTERIOR CABINETRY) ---
   else if (
     archetype === 'wood-executive' ||
     archetype === 'wood-executive-ada' ||
@@ -1869,89 +2140,149 @@ export function buildPodium3D(
       archetype === 'wood-executive' && input.extrusionId === 'black'
         ? mats.matteBlack
         : bodyWoodMat;
+    const wallT = 0.085;
 
-    const frontTopY = wheelY + bodyH;
-    const backTopY = wheelY + bodyH - 0.44;
-    const frontZ = -bodyD * 0.46;
-    const backZ = bodyD * 0.46;
-    const woodTopYAtZ = (z: number) => {
-      const t = Math.max(0, Math.min(1, (z - frontZ) / (backZ - frontZ)));
-      return frontTopY + t * (backTopY - frontTopY);
-    };
+    // Helper: every wood cap top surface lands at exact CAD frontH / rearH (aligned with topUndersideYAtZ!)
+    const woodDeckBotY = (z: number) => topUndersideYAtZ(z);
+    const frontTopY = woodDeckBotY(-topD * 0.48);
+    const backTopY = woodDeckBotY(topD * 0.48);
 
     if (archetype === 'wood-executive' || archetype === 'wood-executive-ada') {
-      // Real Executive (cat-cd5af09b6e27.jpg) & Executive Adjustable (cat-55ff7005aeda.jpg):
-      // True V-tapered curved-front cabinet + matching curved overhanging mid-band + curved overhanging top cap!
+      // Official CAD:
+      // Executive Non-Adjustable: 30"x24" top (48" F / 43" R), 30"x19" curved plinth, concave-rear side walls + interior shelf
+      // Executive Adjustable:     28"x22" top (48" F / 40.5" R mid-travel), 28"x18" plinth, recessed lower telescoping pedestal
       const isAda = archetype === 'wood-executive-ada';
-      const topBow = 0.24;
-      const botBow = 0.2;
-      const botW = bodyW * 0.85;
-      const topCabW = bodyW;
+      const plinthW = isAda ? 2.8 : 3.0;
+      const plinthD = isAda ? 1.8 : 1.9;
+      const cabW = isAda ? 2.68 : 2.84;
+      const cabFrontZ = -plinthD * 0.46;
+      const cabBackZ = plinthD * 0.46;
+      const frontBow = isAda ? 0.19 : 0.21;
 
-      // Curved Solid Plinth Base
-      const plinthPts = makeCurvedFrontCabinetContour(botW + 0.16, frontZ - 0.05, backZ + 0.06, botBow + 0.03, 24);
-      const plinthGeo = createLoftedSolidGeometry(plinthPts, plinthPts, wheelY, () => wheelY + 0.24);
+      // Curved-Front Solid Hardwood Base Plinth
+      const plinthPts = makeCurvedFrontCabinetContour(plinthW, cabFrontZ - 0.02, cabBackZ + 0.04, frontBow + 0.02, 24);
+      const plinthGeo = createLoftedSolidGeometry(plinthPts, plinthPts, wheelY, () => wheelY + 0.22);
       disposables.push(plinthGeo);
       const plinth = new THREE.Mesh(plinthGeo, accentTrimMat);
       plinth.castShadow = true;
       plinth.receiveShadow = true;
       lecternRoot.add(plinth);
 
-      // Executive Adjustable (1WEXAD): Recessed solid-wood telescoping lower pedestal
-      const upperStartY = isAda ? wheelY + 1.02 : wheelY + 0.22;
+      // Executive Adjustable (1WEXAD): Recessed curved-front telescoping lower pedestal
+      const upperStartY = isAda ? wheelY + 1.18 : wheelY + 0.21;
       if (isAda) {
-        const pedPts = makeCurvedFrontCabinetContour(botW * 0.84, frontZ + 0.06, backZ - 0.06, botBow * 0.8, 22);
-        const pedGeo = createLoftedSolidGeometry(pedPts, pedPts, wheelY + 0.22, () => wheelY + 1.06);
+        const pedPts = makeCurvedFrontCabinetContour(cabW * 0.88, cabFrontZ + 0.06, cabBackZ - 0.06, frontBow * 0.85, 22);
+        const pedGeo = createLoftedSolidGeometry(pedPts, pedPts, wheelY + 0.21, () => upperStartY + 0.05);
         disposables.push(pedGeo);
         const ped = new THREE.Mesh(pedGeo, bodyWoodMat);
         ped.castShadow = true;
         ped.receiveShadow = true;
         lecternRoot.add(ped);
 
-        const keypad = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.28, 0.05), mats.matteBlack);
-        keypad.position.set(topCabW * 0.34, frontTopY - 0.88, backZ - 0.02);
+        // Motorized height control keypad inside rear upper cavity
+        const keypadGeo = new THREE.BoxGeometry(0.16, 0.28, 0.05);
+        disposables.push(keypadGeo);
+        const keypad = new THREE.Mesh(keypadGeo, mats.matteBlack);
+        keypad.position.set(cabW * 0.34, frontTopY - 0.88, cabBackZ - 0.08);
         lecternRoot.add(keypad);
       }
 
-      // Main Tapered Curved-Front Solid Hardwood Cabinet (lofted cleanly from botW -> topCabW, mitered to top slope!)
-      const cabBotPts = makeCurvedFrontCabinetContour(botW, frontZ, backZ, botBow, 24);
-      const cabTopPts = makeCurvedFrontCabinetContour(topCabW, frontZ, backZ, topBow, 24);
-      const cabGeo = createLoftedSolidGeometry(cabBotPts, cabTopPts, upperStartY, woodTopYAtZ);
-      disposables.push(cabGeo);
-      const cab = new THREE.Mesh(cabGeo, bodyWoodMat);
-      cab.castShadow = true;
-      cab.receiveShadow = true;
-      lecternRoot.add(cab);
+      // Curved-Front Solid Hardwood Front Shell (open-rear cabinetry matching the Rear 3/4 CAD drawing!)
+      const ledgeY = (isAda ? 3.68 : 3.74) + casterLift;
+      const frontShellGeo = createCurvedTaperedPanelGeometry(
+        cabW,
+        cabW,
+        cabFrontZ,
+        frontBow,
+        0.1,
+        upperStartY,
+        (z) => woodDeckBotY(z) + 0.02,
+        24
+      );
+      disposables.push(frontShellGeo);
+      const frontShell = new THREE.Mesh(frontShellGeo, bodyWoodMat);
+      frontShell.castShadow = true;
+      frontShell.receiveShadow = true;
+      lecternRoot.add(frontShell);
 
-      // Signature Curved Overhanging Horizontal Mid-Band Ledge (~78% height)
-      const ledgeFrac = 0.78;
-      const ledgeY = wheelY + bodyH * ledgeFrac;
-      const ledgeW = botW + (topCabW - botW) * ledgeFrac + 0.2;
-      const ledgeBow = botBow + (topBow - botBow) * ledgeFrac + 0.04;
-      const ledgePts = makeCurvedFrontCabinetContour(ledgeW, frontZ - 0.05, backZ + 0.04, ledgeBow, 24);
-      const ledgeGeo = createLoftedSolidGeometry(ledgePts, ledgePts, ledgeY - 0.045, () => ledgeY + 0.045);
+      // Left & Right Curved-Rear-Cutout Side Cheek Walls (signature Executive side profile:
+      // wider at upper shelf/hood, smoothly scalloped inward along the lower rear for presenter knee room!)
+      const sideOuterHalfW = cabW / 2;
+      const sideProfileShape = new THREE.Shape();
+      // Shape X = world Z, Shape Y = world Y
+      sideProfileShape.moveTo(cabFrontZ + 0.02, upperStartY);
+      sideProfileShape.lineTo(cabBackZ - 0.26, upperStartY);
+      sideProfileShape.lineTo(cabBackZ - 0.26, upperStartY + (ledgeY - upperStartY) * 0.5);
+      sideProfileShape.quadraticCurveTo(
+        cabBackZ - 0.24,
+        ledgeY - 0.55,
+        cabBackZ + 0.02,
+        ledgeY - 0.05
+      );
+      sideProfileShape.lineTo(cabBackZ + 0.02, woodDeckBotY(cabBackZ + 0.02) + 0.02);
+      sideProfileShape.lineTo(cabFrontZ + 0.02, woodDeckBotY(cabFrontZ + 0.02) + 0.02);
+      sideProfileShape.closePath();
+
+      const sideWallGeo = new THREE.ExtrudeGeometry(sideProfileShape, {
+        depth: wallT,
+        bevelEnabled: false,
+      });
+      sideWallGeo.translate(0, 0, -wallT / 2);
+      disposables.push(sideWallGeo);
+      for (const side of [-1, 1] as const) {
+        const wall = new THREE.Mesh(sideWallGeo, bodyWoodMat);
+        wall.rotation.y = -Math.PI / 2; // maps shape +X -> world +Z (rear)
+        wall.position.x = side * (sideOuterHalfW - wallT / 2);
+        wall.castShadow = true;
+        wall.receiveShadow = true;
+        lecternRoot.add(wall);
+      }
+
+      // Open-Rear Interior Presenter Shelf (clearly shown in Executive Rear 3/4 CAD drawing)
+      const intShelfY = isAda ? 2.48 + casterLift : 2.32 + casterLift;
+      const intShelfD = (cabBackZ - 0.28) - (cabFrontZ + 0.14);
+      const intShelfGeo = new THREE.BoxGeometry(cabW - wallT * 2 + 0.02, 0.075, intShelfD);
+      disposables.push(intShelfGeo);
+      const intShelf = new THREE.Mesh(intShelfGeo, bodyWoodMat);
+      intShelf.position.set(0, intShelfY, (cabFrontZ + 0.14 + cabBackZ - 0.28) / 2);
+      intShelf.castShadow = true;
+      intShelf.receiveShadow = true;
+      lecternRoot.add(intShelf);
+
+      // Executive Adjustable: recessed dark rear cable/lift shroud trim band directly below deck
+      if (isAda) {
+        const louverGeo = new THREE.BoxGeometry(cabW - wallT * 2, 0.42, 0.08);
+        disposables.push(louverGeo);
+        const louver = new THREE.Mesh(louverGeo, mats.matteBlack);
+        louver.position.set(0, ledgeY - 0.22, cabFrontZ + 0.48);
+        lecternRoot.add(louver);
+      }
+
+      // Signature Overhanging Horizontal Mid-Band Cornice Ledge (30" W on Exec, 28" W on Exec ADA)
+      const ledgePts = makeCurvedFrontCabinetContour(
+        plinthW + 0.06,
+        cabFrontZ - 0.06,
+        cabBackZ + 0.08,
+        frontBow + 0.04,
+        24
+      );
+      const ledgeGeo = createLoftedSolidGeometry(ledgePts, ledgePts, ledgeY - 0.05, () => ledgeY + 0.05);
       disposables.push(ledgeGeo);
       const ledge = new THREE.Mesh(ledgeGeo, accentTrimMat);
       ledge.castShadow = true;
       ledge.receiveShadow = true;
       lecternRoot.add(ledge);
 
-      // EXACT Curved-Front Overhanging Top Crown Cap (follows the curved front bow + slopes cleanly down to rear!)
-      // Fixes the old rectangular-box overhang bug — zero front-wall protrusion!
-      const capPts = makeCurvedFrontCabinetContour(topCabW + 0.22, frontZ - 0.07, backZ + 0.09, topBow + 0.05, 24);
-      const capGeo = createLoftedSolidGeometry(
-        capPts,
-        capPts,
-        0,
-        () => 0.1
-      );
-      // Shear cap vertices cleanly to follow woodTopYAtZ(z) so front crown is crisp horizontal-curved & rear slopes!
+      // Exact Curved-Front Overhanging Sloped Top Reading Deck (30"x24" / 28"x22", exact CAD frontH / rearH!)
+      const capBackZ = topCenterZ + (topD * Math.cos(topSlope)) / 2;
+      const capFrontZ = topCenterZ - (topD * Math.cos(topSlope)) / 2 + frontBow * 0.45;
+      const capPts = makeCurvedFrontCabinetContour(topW, capFrontZ, capBackZ, frontBow + 0.05, 24);
+      const capGeo = createLoftedSolidGeometry(capPts, capPts, 0, () => cadTopThickness);
       const cPos = capGeo.attributes.position as THREE.BufferAttribute;
       for (let i = 0; i < cPos.count; i++) {
         const ly = cPos.getY(i);
         const lz = cPos.getZ(i);
-        const baseY = woodTopYAtZ(lz);
-        cPos.setY(i, baseY + ly - 0.02);
+        cPos.setY(i, woodDeckBotY(lz) + ly);
       }
       cPos.needsUpdate = true;
       capGeo.computeVertexNormals();
@@ -1961,71 +2292,57 @@ export function buildPodium3D(
       capMesh.receiveShadow = true;
       lecternRoot.add(capMesh);
 
-      // Book stop along rear edge of Executive cap
-      const woodStop = new THREE.Mesh(new THREE.BoxGeometry(topCabW - 0.1, 0.07, 0.05), accentTrimMat);
-      woodStop.position.set(0, backTopY + 0.08, backZ + 0.04);
+      // Raised Wooden Book Stop along presenter rear edge
+      const woodStopGeo = new THREE.BoxGeometry(topW - 0.16, 0.075, 0.055);
+      disposables.push(woodStopGeo);
+      const woodStop = new THREE.Mesh(woodStopGeo, accentTrimMat);
+      woodStop.position.set(0, woodDeckBotY(capBackZ - 0.05) + cadTopThickness + 0.032, capBackZ - 0.05);
+      woodStop.rotation.x = topSlope;
       woodStop.castShadow = true;
       lecternRoot.add(woodStop);
 
-      brandZ = frontZ - topBow * 0.9 - 0.02;
-      brandY = wheelY + bodyH * 0.48;
-      fullPanelW = topCabW * 0.78;
+      brandZ = cabFrontZ - frontBow - 0.025;
+      brandY = (upperStartY + ledgeY) * 0.52;
+      brandMaxW = cabW * 0.72;
+      fullPanelW = cabW * 0.8;
       fullPanelH = (ledgeY - upperStartY) * 0.82;
     } else if (archetype === 'wood-empire') {
-      // Real Empire Lectern (cat-be132c6448ab.jpg):
-      // Dramatic V-tapered chamfered 8-sided wood & gleaming brushed-stainless corner inlay cabinet!
-      const botHW = 0.82;
-      const topHW = 1.24;
-      const botHD = 0.56;
-      const topHD = 0.76;
-      const botChamfer = 0.24;
-      const topChamfer = 0.34;
-
-      const plinth = new THREE.Mesh(
-        new THREE.BoxGeometry(botHW * 2 + 0.38, 0.22, botHD * 2 + 0.36),
-        bodyWoodMat
-      );
-      plinth.position.set(0, wheelY + 0.11, 0);
+      // Official CAD: Empire_Podium_Dimensions.pdf
+      // Top: 25" W x 20.5" sloped D (47.5" F / 43" R) | Base Plinth: 24" W x 19" D
+      // CRITICAL SIDE PROFILE: Rear wall is STRAIGHT VERTICAL (backZ = +0.86), while FRONT face leans forward
+      // from 15.5" D at bottom (botFrontZ = -0.69) to 20" D at top (topFrontZ = -1.14)!
+      // Open rear cavity with 14.5" W x 12" D interior shelf!
+      const plinthW = 2.4;
+      const plinthD = 1.9;
+      const plinthGeo = new THREE.BoxGeometry(plinthW, 0.2, plinthD);
+      disposables.push(plinthGeo);
+      const plinth = new THREE.Mesh(plinthGeo, bodyWoodMat);
+      plinth.position.set(0, wheelY + 0.1, 0);
       plinth.castShadow = true;
       plinth.receiveShadow = true;
       lecternRoot.add(plinth);
 
-      // Exact 8-sided chamfered V-tapered stainless core (perfectly proportioned — NO oversized cylinder!)
-      const makeChamferOct = (hw: number, hd: number, ch: number): Pt2[] => [
-        [-hw + ch, -hd],
-        [hw - ch, -hd],
-        [hw, -hd + ch],
-        [hw, hd - ch],
-        [hw - ch, hd],
-        [-hw + ch, hd],
-        [-hw, hd - ch],
-        [-hw, -hd + ch],
-      ];
+      const wallStartY = wheelY + 0.2;
+      const backZ = 0.86;
+      const botFrontZ = backZ - 1.55; // exact 15.5" bottom depth
+      const topFrontZ = backZ - 2.0;  // exact 20.0" top depth
+      const botHW = 0.86;             // 17.2" bottom cabinet width (tapers up to 22.8" top width)
+      const topHW = 1.14;
+      const botChamfer = 0.24;
+      const topChamfer = 0.34;
 
-      const coreGeo = createLoftedSolidGeometry(
-        makeChamferOct(botHW, botHD, botChamfer),
-        makeChamferOct(topHW, topHD, topChamfer),
-        wheelY + 0.22,
-        woodTopYAtZ
-      );
-      disposables.push(coreGeo);
-      const coreMesh = new THREE.Mesh(coreGeo, mats.brushedSilverExtrusion);
-      coreMesh.castShadow = true;
-      coreMesh.receiveShadow = true;
-      lecternRoot.add(coreMesh);
-
-      // Proud V-tapered Solid Hardwood Front Center Panel sitting cleanly between the brushed stainless corner chamfers!
-      const makeFrontPlankPts = (hw: number, hd: number, ch: number): Pt2[] => [
-        [-hw + ch - 0.02, -hd - 0.04],
-        [hw - ch + 0.02, -hd - 0.04],
-        [hw - ch + 0.02, -hd + 0.02],
-        [-hw + ch - 0.02, -hd + 0.02],
+      // Front Solid Hardwood Center Plank (leans forward from botFrontZ -> topFrontZ & widens botHW -> topHW!)
+      const makeFrontPlank = (hw: number, fz: number, ch: number): Pt2[] => [
+        [-hw + ch - 0.02, fz - 0.03],
+        [hw - ch + 0.02, fz - 0.03],
+        [hw - ch + 0.02, fz + 0.06],
+        [-hw + ch - 0.02, fz + 0.06],
       ];
       const frontPlankGeo = createLoftedSolidGeometry(
-        makeFrontPlankPts(botHW, botHD, botChamfer),
-        makeFrontPlankPts(topHW, topHD, topChamfer),
-        wheelY + 0.22,
-        woodTopYAtZ
+        makeFrontPlank(botHW, botFrontZ, botChamfer),
+        makeFrontPlank(topHW, topFrontZ, topChamfer),
+        wallStartY,
+        woodDeckBotY
       );
       disposables.push(frontPlankGeo);
       const frontPlank = new THREE.Mesh(frontPlankGeo, bodyWoodMat);
@@ -2033,40 +2350,87 @@ export function buildPodium3D(
       frontPlank.receiveShadow = true;
       lecternRoot.add(frontPlank);
 
-      // Matching V-tapered Solid Hardwood Left & Right Cheek Panels (exact lofted geometry, ZERO Euler error!)
+      // Left & Right Brushed Stainless Chamfered Corner Pillars + Solid Hardwood Side Walls (leaving REAR OPEN!)
       for (const side of [-1, 1] as const) {
-        const makeCheekPts = (hw: number, hd: number, ch: number): Pt2[] => [
-          [side * (hw - 0.02), -hd + ch - 0.01],
-          [side * (hw + 0.045), -hd + ch - 0.01],
-          [side * (hw + 0.045), hd - ch * 0.4],
-          [side * (hw - 0.02), hd - ch * 0.4],
+        const makeCornerInlay = (hw: number, fz: number, ch: number): Pt2[] => [
+          [side * (hw - ch), fz],
+          [side * hw, fz + ch],
+          [side * (hw - 0.08), fz + ch + 0.06],
+          [side * (hw - ch - 0.04), fz + 0.08],
         ];
-        const cheekGeo = createLoftedSolidGeometry(
-          makeCheekPts(botHW, botHD, botChamfer),
-          makeCheekPts(topHW, topHD, topChamfer),
-          wheelY + 0.22,
-          woodTopYAtZ
+        const cornerGeo = createLoftedSolidGeometry(
+          makeCornerInlay(botHW, botFrontZ, botChamfer),
+          makeCornerInlay(topHW, topFrontZ, topChamfer),
+          wallStartY,
+          woodDeckBotY
         );
-        disposables.push(cheekGeo);
-        const cheek = new THREE.Mesh(cheekGeo, bodyWoodMat);
-        cheek.castShadow = true;
-        cheek.receiveShadow = true;
-        lecternRoot.add(cheek);
+        disposables.push(cornerGeo);
+        const cornerMesh = new THREE.Mesh(cornerGeo, mats.brushedSilverExtrusion);
+        cornerMesh.castShadow = true;
+        cornerMesh.receiveShadow = true;
+        lecternRoot.add(cornerMesh);
+
+        // Rear-side vertical stainless accent trim strip along back edge
+        const makeRearRib = (hw: number): Pt2[] => [
+          [side * hw, backZ - 0.2],
+          [side * hw, backZ],
+          [side * (hw - 0.14), backZ],
+          [side * (hw - 0.14), backZ - 0.2],
+        ];
+        const rearRibGeo = createLoftedSolidGeometry(
+          makeRearRib(botHW),
+          makeRearRib(topHW),
+          wallStartY,
+          woodDeckBotY
+        );
+        disposables.push(rearRibGeo);
+        const rearRib = new THREE.Mesh(rearRibGeo, mats.brushedSilverExtrusion);
+        rearRib.castShadow = true;
+        lecternRoot.add(rearRib);
+
+        // Solid Hardwood Side Cheek Wall (vertical rear edge, forward-leaning front edge!)
+        const makeSideWall = (hw: number, fz: number, ch: number): Pt2[] => [
+          [side * (hw - wallT), fz + ch],
+          [side * (hw + 0.02), fz + ch],
+          [side * (hw + 0.02), backZ - 0.16],
+          [side * (hw - wallT), backZ - 0.16],
+        ];
+        const sideGeo = createLoftedSolidGeometry(
+          makeSideWall(botHW, botFrontZ, botChamfer),
+          makeSideWall(topHW, topFrontZ, topChamfer),
+          wallStartY,
+          woodDeckBotY
+        );
+        disposables.push(sideGeo);
+        const sideMesh = new THREE.Mesh(sideGeo, bodyWoodMat);
+        sideMesh.castShadow = true;
+        sideMesh.receiveShadow = true;
+        lecternRoot.add(sideMesh);
       }
 
-      // Clean thin mitered overhanging hardwood top cap (exact match to cat-be132c6448ab.jpg)
+      // Exact CAD Open-Rear Interior Shelf: 14.5" W x 12" D (1.45 x 1.20)
+      const shelfY = 3.15 + casterLift;
+      const shelfGeo = new THREE.BoxGeometry(1.45, 0.075, 1.2);
+      disposables.push(shelfGeo);
+      const empShelf = new THREE.Mesh(shelfGeo, bodyWoodMat);
+      empShelf.position.set(0, shelfY, backZ - 0.64);
+      empShelf.castShadow = true;
+      empShelf.receiveShadow = true;
+      lecternRoot.add(empShelf);
+
+      // Clean thin mitered overhanging hardwood top cap: 25" W x 20.5" sloped D (exact 47.5" F / 43" R)
+      const capBackZ = backZ + 0.06;
+      const capFrontZ = capBackZ - topD * Math.cos(topSlope);
       const capPts: Pt2[] = [
-        [-topHW - 0.12, -topHD - 0.1],
-        [topHW + 0.12, -topHD - 0.1],
-        [topHW + 0.12, topHD + 0.1],
-        [-topHW - 0.12, topHD + 0.1],
+        [-topW / 2, capFrontZ],
+        [topW / 2, capFrontZ],
+        [topW / 2, capBackZ],
+        [-topW / 2, capBackZ],
       ];
-      const capGeo = createLoftedSolidGeometry(capPts, capPts, 0, () => 0.09);
+      const capGeo = createLoftedSolidGeometry(capPts, capPts, 0, () => cadTopThickness);
       const cPos = capGeo.attributes.position as THREE.BufferAttribute;
       for (let i = 0; i < cPos.count; i++) {
-        const ly = cPos.getY(i);
-        const lz = cPos.getZ(i);
-        cPos.setY(i, woodTopYAtZ(lz) + ly - 0.02);
+        cPos.setY(i, woodDeckBotY(cPos.getZ(i)) + cPos.getY(i));
       }
       cPos.needsUpdate = true;
       capGeo.computeVertexNormals();
@@ -2076,99 +2440,120 @@ export function buildPodium3D(
       capMesh.receiveShadow = true;
       lecternRoot.add(capMesh);
 
-      // At 65% height along the tapered front plank, interpolate exact Z between botHD and topHD
-      const empMidHD = botHD + (topHD - botHD) * 0.65;
-      brandZ = -empMidHD - 0.055;
-      brandY = wheelY + bodyH * 0.65;
+      const empStopGeo = new THREE.BoxGeometry(topW - 0.16, 0.07, 0.05);
+      disposables.push(empStopGeo);
+      const empStop = new THREE.Mesh(empStopGeo, bodyWoodMat);
+      empStop.position.set(0, woodDeckBotY(capBackZ - 0.04) + cadTopThickness + 0.03, capBackZ - 0.04);
+      empStop.rotation.x = topSlope;
+      lecternRoot.add(empStop);
+
+      // Exact Z along the forward-leaning front plank at 65% height
+      const empMidFrontZ = botFrontZ + (topFrontZ - botFrontZ) * 0.65;
+      brandZ = empMidFrontZ - 0.045;
+      brandY = wallStartY + (frontTopY - wallStartY) * 0.62;
       brandMaxW = (topHW - topChamfer) * 1.65;
+      fullPanelW = (botHW + topHW - botChamfer - topChamfer) * 0.9;
+      fullPanelH = (frontTopY - wallStartY) * 0.85;
     } else if (archetype === 'wood-collegiate') {
-      // Real Collegiate Solid Oak Cabinet (cat-231e4ddcc6a5.jpg)
-      const toeKick = new THREE.Mesh(
-        new THREE.BoxGeometry(bodyW - 0.18, 0.2, bodyD - 0.18),
-        bodyWoodMat
-      );
-      toeKick.position.set(0, wheelY + 0.1, 0);
+      // Official CAD: Collegiate_Oak_Podium_Dimensions.pdf
+      // Top / Upper Crown: 31.5" W x 23.25" D (46.5" F / 43.25" R) | Plinth: 28" W x 21" D
+      // Straight-sided 30.4" W x 22.2" D oak cabinet with picture-frame molding on front & sides,
+      // recessed upper reveal band, top rear slide-out drawer, and 28" x 22" interior shelf!
+      const plinthGeo = new THREE.BoxGeometry(2.8, 0.24, 2.1);
+      disposables.push(plinthGeo);
+      const toeKick = new THREE.Mesh(plinthGeo, bodyWoodMat);
+      toeKick.position.set(0, wheelY + 0.12, 0);
       toeKick.castShadow = true;
+      toeKick.receiveShadow = true;
       lecternRoot.add(toeKick);
 
-      const baseTrim = new THREE.Mesh(
-        new THREE.BoxGeometry(bodyW + 0.08, 0.08, bodyD + 0.08),
-        bodyWoodMat
-      );
-      baseTrim.position.set(0, wheelY + 0.23, 0);
-      baseTrim.castShadow = true;
-      lecternRoot.add(baseTrim);
+      const cabW = 3.04;
+      const cabD = 2.22;
+      const cabFrontZ = -cabD / 2;
+      const cabBackZ = cabD / 2;
+      const wallStartY = wheelY + 0.24;
+      const mainCabTopY = 3.58 + casterLift;
 
-      // Main straight-sided vertical oak cabinet lofted flush up to the sloped top
-      const wallStartY = wheelY + 0.25;
-      const rectPts: Pt2[] = [
-        [-bodyW / 2, frontZ],
-        [bodyW / 2, frontZ],
-        [bodyW / 2, backZ],
-        [-bodyW / 2, backZ],
-      ];
-      const bodyGeo = createLoftedSolidGeometry(rectPts, rectPts, wallStartY, woodTopYAtZ);
-      disposables.push(bodyGeo);
-      const bodyMesh = new THREE.Mesh(bodyGeo, bodyWoodMat);
-      bodyMesh.castShadow = true;
-      bodyMesh.receiveShadow = true;
-      lecternRoot.add(bodyMesh);
+      // Open-rear 3-sided solid oak main cabinet (front wall + left & right side walls + bottom floor)
+      const frontGeo = new THREE.BoxGeometry(cabW, mainCabTopY - wallStartY, wallT);
+      disposables.push(frontGeo);
+      const frontWall = new THREE.Mesh(frontGeo, bodyWoodMat);
+      frontWall.position.set(0, (wallStartY + mainCabTopY) / 2, cabFrontZ + wallT / 2);
+      frontWall.castShadow = true;
+      frontWall.receiveShadow = true;
+      lecternRoot.add(frontWall);
 
-      // Double-Stepped Architectural Upper Cornice Bands (74% & 83% height)
-      for (const cy of [wheelY + bodyH * 0.74, wheelY + bodyH * 0.83]) {
-        const band = new THREE.Mesh(
-          new THREE.BoxGeometry(bodyW + 0.14, 0.08, bodyD + 0.12),
-          bodyWoodMat
-        );
+      const sideGeo = new THREE.BoxGeometry(wallT, mainCabTopY - wallStartY, cabD);
+      disposables.push(sideGeo);
+      for (const side of [-1, 1] as const) {
+        const sWall = new THREE.Mesh(sideGeo, bodyWoodMat);
+        sWall.position.set(side * (cabW / 2 - wallT / 2), (wallStartY + mainCabTopY) / 2, 0);
+        sWall.castShadow = true;
+        sWall.receiveShadow = true;
+        lecternRoot.add(sWall);
+      }
+
+      const floorGeo = new THREE.BoxGeometry(cabW - wallT * 2, 0.08, cabD - wallT);
+      disposables.push(floorGeo);
+      const floorBoard = new THREE.Mesh(floorGeo, bodyWoodMat);
+      floorBoard.position.set(0, wallStartY + 0.04, wallT / 2);
+      floorBoard.receiveShadow = true;
+      lecternRoot.add(floorBoard);
+
+      // Exact CAD 28" x 22" (2.80 x 2.12 interior clear) Mid Shelf inside open rear
+      const shelfGeo = new THREE.BoxGeometry(2.86, 0.08, 2.08);
+      disposables.push(shelfGeo);
+      const colShelf = new THREE.Mesh(shelfGeo, bodyWoodMat);
+      colShelf.position.set(0, 2.48 + casterLift, 0.04);
+      colShelf.castShadow = true;
+      colShelf.receiveShadow = true;
+      lecternRoot.add(colShelf);
+
+      // Upper Recessed Reveal Band + Rear Slide-Out Drawer below sloped reading deck
+      const revealTopY = 3.92 + casterLift;
+      const revealGeo = new THREE.BoxGeometry(cabW - 0.16, revealTopY - mainCabTopY, cabD - 0.12);
+      disposables.push(revealGeo);
+      const revealBox = new THREE.Mesh(revealGeo, bodyWoodMat);
+      revealBox.position.set(0, (mainCabTopY + revealTopY) / 2, 0);
+      revealBox.castShadow = true;
+      lecternRoot.add(revealBox);
+
+      // Rear slide-out drawer face & dark pull handle right beneath the upper ledge (matches Collegiate Rear 3/4 CAD!)
+      const drawerGeo = new THREE.BoxGeometry(cabW - wallT * 2 - 0.04, 0.34, 0.06);
+      disposables.push(drawerGeo);
+      const rearDrawer = new THREE.Mesh(drawerGeo, bodyWoodMat);
+      rearDrawer.position.set(0, mainCabTopY - 0.24, cabBackZ - 0.05);
+      lecternRoot.add(rearDrawer);
+      const drawerPullGeo = new THREE.BoxGeometry(0.46, 0.05, 0.06);
+      disposables.push(drawerPullGeo);
+      const drawerPull = new THREE.Mesh(drawerPullGeo, mats.matteBlack);
+      drawerPull.position.set(0, mainCabTopY - 0.24, cabBackZ + 0.005);
+      lecternRoot.add(drawerPull);
+
+      // Double-Stepped Architectural Cornice Trim Bands (top of main cabinet + top of recessed reveal)
+      for (const cy of [mainCabTopY + 0.02, revealTopY + 0.02]) {
+        const bandGeo = new THREE.BoxGeometry(topW, 0.08, topD - 0.04);
+        disposables.push(bandGeo);
+        const band = new THREE.Mesh(bandGeo, bodyWoodMat);
         band.position.set(0, cy, 0);
         band.castShadow = true;
         lecternRoot.add(band);
       }
 
-      // Mitered Picture-Frame Molding seated tightly on Front AND Both Side Panels
-      const fTop = wheelY + bodyH * 0.67;
-      const fBot = wheelY + 0.56;
-      const fMid = (fTop + fBot) / 2;
-      const fH = fTop - fBot;
-      const mT = 0.065;
-      const mZ = frontZ - 0.025;
-
-      const fTopRail = new THREE.Mesh(new THREE.BoxGeometry(bodyW * 0.78, mT, 0.05), bodyWoodMat);
-      fTopRail.position.set(0, fTop, mZ);
-      lecternRoot.add(fTopRail);
-      const fBotRail = new THREE.Mesh(new THREE.BoxGeometry(bodyW * 0.78, mT, 0.05), bodyWoodMat);
-      fBotRail.position.set(0, fBot, mZ);
-      lecternRoot.add(fBotRail);
-      for (const side of [-1, 1]) {
-        const fStile = new THREE.Mesh(new THREE.BoxGeometry(mT, fH + mT, 0.05), bodyWoodMat);
-        fStile.position.set(side * (bodyW * 0.39 - mT / 2), fMid, mZ);
-        lecternRoot.add(fStile);
-
-        const sX = side * (bodyW / 2 + 0.025);
-        const sTop = new THREE.Mesh(new THREE.BoxGeometry(0.05, mT, bodyD * 0.66), bodyWoodMat);
-        sTop.position.set(sX, fTop, 0);
-        lecternRoot.add(sTop);
-        const sBot = new THREE.Mesh(new THREE.BoxGeometry(0.05, mT, bodyD * 0.66), bodyWoodMat);
-        sBot.position.set(sX, fBot, 0);
-        lecternRoot.add(sBot);
-        for (const sz of [-1, 1]) {
-          const sStile = new THREE.Mesh(new THREE.BoxGeometry(0.05, fH + mT, mT), bodyWoodMat);
-          sStile.position.set(sX, fMid, sz * (bodyD * 0.33 - mT / 2));
-          lecternRoot.add(sStile);
-        }
-      }
-
-      // Overhanging Sloped Oak Top Crown Cap
-      const capPts: Pt2[] = [
-        [-bodyW / 2 - 0.1, frontZ - 0.08],
-        [bodyW / 2 + 0.1, frontZ - 0.08],
-        [bodyW / 2 + 0.1, backZ + 0.08],
-        [-bodyW / 2 - 0.1, backZ + 0.08],
+      // Upper Sloped Privacy Gallery Hood (rising to exact 46.5" F / 43.25" R!)
+      const hoodFrontZ = -topD * 0.48;
+      const hoodBackZ = topD * 0.48;
+      const deckPts: Pt2[] = [
+        [-topW / 2, hoodFrontZ],
+        [topW / 2, hoodFrontZ],
+        [topW / 2, hoodBackZ],
+        [-topW / 2, hoodBackZ],
       ];
-      const capGeo = createLoftedSolidGeometry(capPts, capPts, 0, () => 0.09);
+      // Solid sloped reading deck
+      const capGeo = createLoftedSolidGeometry(deckPts, deckPts, 0, () => cadTopThickness);
       const cPos = capGeo.attributes.position as THREE.BufferAttribute;
       for (let i = 0; i < cPos.count; i++) {
-        cPos.setY(i, woodTopYAtZ(cPos.getZ(i)) + cPos.getY(i) - 0.01);
+        cPos.setY(i, woodDeckBotY(cPos.getZ(i)) + cPos.getY(i));
       }
       cPos.needsUpdate = true;
       capGeo.computeVertexNormals();
@@ -2178,47 +2563,128 @@ export function buildPodium3D(
       cap.receiveShadow = true;
       lecternRoot.add(cap);
 
-      brandZ = frontZ - 0.035;
-      brandY = fMid;
-    } else {
-      // Real Concierge (cat-098bcea08309.jpg) & Speaker's Lectern (cat-42670df438d6.jpg)
-      const isSpeaker = archetype === 'wood-speaker';
-      const botW = isSpeaker ? bodyW * 0.84 : bodyW;
-      const botD = isSpeaker ? bodyD * 0.86 : bodyD;
-
-      const toeKick = new THREE.Mesh(
-        new THREE.BoxGeometry(botW * 0.86, 0.24, botD * 0.84),
-        bodyWoodMat
+      // Front & Side Upper Gallery Apron Walls enclosing the sloped reading hood down to revealTopY
+      const hoodFrontWallGeo = createLoftedSolidGeometry(
+        [
+          [-topW / 2, hoodFrontZ],
+          [topW / 2, hoodFrontZ],
+          [topW / 2, hoodFrontZ + wallT],
+          [-topW / 2, hoodFrontZ + wallT],
+        ],
+        [
+          [-topW / 2, hoodFrontZ],
+          [topW / 2, hoodFrontZ],
+          [topW / 2, hoodFrontZ + wallT],
+          [-topW / 2, hoodFrontZ + wallT],
+        ],
+        revealTopY,
+        (z) => woodDeckBotY(z) + cadTopThickness
       );
+      disposables.push(hoodFrontWallGeo);
+      const hoodFrontWall = new THREE.Mesh(hoodFrontWallGeo, bodyWoodMat);
+      hoodFrontWall.castShadow = true;
+      lecternRoot.add(hoodFrontWall);
+
+      for (const side of [-1, 1] as const) {
+        const sPts: Pt2[] = [
+          [side * (topW / 2 - wallT), hoodFrontZ],
+          [side * (topW / 2), hoodFrontZ],
+          [side * (topW / 2), hoodBackZ],
+          [side * (topW / 2 - wallT), hoodBackZ],
+        ];
+        const hoodSideGeo = createLoftedSolidGeometry(
+          sPts,
+          sPts,
+          revealTopY,
+          (z) => woodDeckBotY(z) + cadTopThickness
+        );
+        disposables.push(hoodSideGeo);
+        const hoodSide = new THREE.Mesh(hoodSideGeo, bodyWoodMat);
+        hoodSide.castShadow = true;
+        lecternRoot.add(hoodSide);
+      }
+
+      // Mitered Picture-Frame Molding seated tightly on Front AND Both Side Panels
+      const fTop = mainCabTopY - 0.34;
+      const fBot = wallStartY + 0.34;
+      const fMid = (fTop + fBot) / 2;
+      const fH = fTop - fBot;
+      const mT = 0.065;
+      const mZ = cabFrontZ - 0.022;
+
+      const fRailGeo = new THREE.BoxGeometry(cabW * 0.76, mT, 0.048);
+      const fStileGeo = new THREE.BoxGeometry(mT, fH + mT, 0.048);
+      const sRailGeo = new THREE.BoxGeometry(0.048, mT, cabD * 0.56);
+      const sStileGeo = new THREE.BoxGeometry(0.048, fH + mT, mT);
+      disposables.push(fRailGeo, fStileGeo, sRailGeo, sStileGeo);
+
+      const fTopRail = new THREE.Mesh(fRailGeo, bodyWoodMat);
+      fTopRail.position.set(0, fTop, mZ);
+      lecternRoot.add(fTopRail);
+      const fBotRail = new THREE.Mesh(fRailGeo, bodyWoodMat);
+      fBotRail.position.set(0, fBot, mZ);
+      lecternRoot.add(fBotRail);
+      for (const side of [-1, 1] as const) {
+        const fStile = new THREE.Mesh(fStileGeo, bodyWoodMat);
+        fStile.position.set(side * (cabW * 0.38 - mT / 2), fMid, mZ);
+        lecternRoot.add(fStile);
+
+        const sX = side * (cabW / 2 + 0.022);
+        const sTop = new THREE.Mesh(sRailGeo, bodyWoodMat);
+        sTop.position.set(sX, fTop, 0);
+        lecternRoot.add(sTop);
+        const sBot = new THREE.Mesh(sRailGeo, bodyWoodMat);
+        sBot.position.set(sX, fBot, 0);
+        lecternRoot.add(sBot);
+        for (const sz of [-1, 1] as const) {
+          const sStile = new THREE.Mesh(sStileGeo, bodyWoodMat);
+          sStile.position.set(sX, fMid, sz * (cabD * 0.28 - mT / 2));
+          lecternRoot.add(sStile);
+        }
+      }
+
+      brandZ = cabFrontZ - 0.036;
+      brandY = fMid;
+      brandMaxW = cabW * 0.64;
+      fullPanelW = cabW * 0.72;
+      fullPanelH = fH * 0.9;
+    } else if (archetype === 'wood-concierge') {
+      // Official CAD: Concierge_Podium_Dimensions.pdf
+      // Top / Cabinet: 25" W x 17" sloped D (47.5" F / 42" R), straight vertical walls
+      // Recessed Toe-Kick Plinth: 23" W x 16" D (2.30 x 1.60)
+      // Signature Rear: 23" x 10" x 4" pull-out drawer with horizontal bar pull + double lockable cabinet doors!
+      const plinthGeo = new THREE.BoxGeometry(2.3, 0.24, 1.6);
+      disposables.push(plinthGeo);
+      const toeKick = new THREE.Mesh(plinthGeo, bodyWoodMat);
       toeKick.position.set(0, wheelY + 0.12, 0);
       toeKick.castShadow = true;
+      toeKick.receiveShadow = true;
       lecternRoot.add(toeKick);
 
-      const wallStartY = wheelY + 0.22;
-      const botPts: Pt2[] = [
-        [-botW / 2, -botD * 0.46],
-        [botW / 2, -botD * 0.46],
-        [botW / 2, botD * 0.46],
-        [-botW / 2, botD * 0.46],
+      const cabW = 2.5;
+      const cabD = 1.64;
+      const cabFrontZ = -cabD / 2;
+      const cabBackZ = cabD / 2;
+      const wallStartY = wheelY + 0.24;
+
+      const rectPts: Pt2[] = [
+        [-cabW / 2, cabFrontZ],
+        [cabW / 2, cabFrontZ],
+        [cabW / 2, cabBackZ],
+        [-cabW / 2, cabBackZ],
       ];
-      const topPts: Pt2[] = [
-        [-bodyW / 2, frontZ],
-        [bodyW / 2, frontZ],
-        [bodyW / 2, backZ],
-        [-bodyW / 2, backZ],
-      ];
-      const cabGeo = createLoftedSolidGeometry(botPts, topPts, wallStartY, woodTopYAtZ);
+      const cabGeo = createLoftedSolidGeometry(rectPts, rectPts, wallStartY, woodDeckBotY);
       disposables.push(cabGeo);
       const cab = new THREE.Mesh(cabGeo, bodyWoodMat);
       cab.castShadow = true;
       cab.receiveShadow = true;
       lecternRoot.add(cab);
 
-      // Flush mitered reading deck cap (plus subtle raised front rim on Speaker's Lectern)
-      const capGeo = createLoftedSolidGeometry(topPts, topPts, 0, () => 0.075);
+      // Flush mitered sloped reading deck cap (exact 47.5" F / 42" R)
+      const capGeo = createLoftedSolidGeometry(rectPts, rectPts, 0, () => cadTopThickness);
       const cPos = capGeo.attributes.position as THREE.BufferAttribute;
       for (let i = 0; i < cPos.count; i++) {
-        cPos.setY(i, woodTopYAtZ(cPos.getZ(i)) + cPos.getY(i) - 0.01);
+        cPos.setY(i, woodDeckBotY(cPos.getZ(i)) + cPos.getY(i));
       }
       cPos.needsUpdate = true;
       capGeo.computeVertexNormals();
@@ -2228,59 +2694,237 @@ export function buildPodium3D(
       cap.receiveShadow = true;
       lecternRoot.add(cap);
 
-      if (isSpeaker) {
-        const rim = new THREE.Mesh(new THREE.BoxGeometry(bodyW + 0.02, 0.13, 0.08), bodyWoodMat);
-        rim.position.set(0, frontTopY + 0.05, frontZ + 0.04);
-        rim.castShadow = true;
-        lecternRoot.add(rim);
+      // Subtle paper stop lip along rear edge
+      const stopGeo = new THREE.BoxGeometry(cabW - 0.14, 0.065, 0.045);
+      disposables.push(stopGeo);
+      const stop = new THREE.Mesh(stopGeo, bodyWoodMat);
+      stop.position.set(0, woodDeckBotY(cabBackZ - 0.03) + cadTopThickness + 0.025, cabBackZ - 0.03);
+      stop.rotation.x = topSlope;
+      lecternRoot.add(stop);
+
+      // Signature Rear Drawer (23" W x 4" H face) + Horizontal Black Pull Handle
+      const drawerY = 3.55 + casterLift;
+      const drawerFaceGeo = new THREE.BoxGeometry(2.3, 0.4, 0.045);
+      disposables.push(drawerFaceGeo);
+      const drawerFace = new THREE.Mesh(drawerFaceGeo, bodyWoodMat);
+      drawerFace.position.set(0, drawerY, cabBackZ + 0.015);
+      drawerFace.castShadow = true;
+      lecternRoot.add(drawerFace);
+
+      // Dark reveal seam outlining the drawer
+      const drawerSeamGeo = new THREE.BoxGeometry(2.34, 0.43, 0.02);
+      disposables.push(drawerSeamGeo);
+      const drawerSeam = new THREE.Mesh(drawerSeamGeo, mats.matteBlack);
+      drawerSeam.position.set(0, drawerY, cabBackZ + 0.002);
+      lecternRoot.add(drawerSeam);
+
+      const drawerHandleGeo = new THREE.BoxGeometry(0.42, 0.045, 0.055);
+      disposables.push(drawerHandleGeo);
+      const drawerHandle = new THREE.Mesh(drawerHandleGeo, mats.matteBlack);
+      drawerHandle.position.set(0, drawerY, cabBackZ + 0.055);
+      lecternRoot.add(drawerHandle);
+
+      // Signature Double Lockable Cabinet Doors below the drawer (y = 0.36 -> 3.28)
+      const doorBotY = wallStartY + 0.06;
+      const doorTopY = drawerY - 0.28;
+      const doorH = doorTopY - doorBotY;
+      const doorMidY = (doorBotY + doorTopY) / 2;
+      const singleDoorW = 1.135;
+
+      const doorBackingGeo = new THREE.BoxGeometry(2.34, doorH + 0.05, 0.02);
+      disposables.push(doorBackingGeo);
+      const doorBacking = new THREE.Mesh(doorBackingGeo, mats.matteBlack);
+      doorBacking.position.set(0, doorMidY, cabBackZ + 0.002);
+      lecternRoot.add(doorBacking);
+
+      const doorLeafGeo = new THREE.BoxGeometry(singleDoorW, doorH, 0.045);
+      const doorPullGeo = new THREE.BoxGeometry(0.042, 0.42, 0.055);
+      disposables.push(doorLeafGeo, doorPullGeo);
+      for (const side of [-1, 1] as const) {
+        const leaf = new THREE.Mesh(doorLeafGeo, bodyWoodMat);
+        leaf.position.set(side * (singleDoorW / 2 + 0.015), doorMidY, cabBackZ + 0.018);
+        leaf.castShadow = true;
+        lecternRoot.add(leaf);
+
+        const pull = new THREE.Mesh(doorPullGeo, mats.matteBlack);
+        pull.position.set(side * 0.12, doorTopY - 0.38, cabBackZ + 0.055);
+        lecternRoot.add(pull);
       }
 
-      brandZ = frontZ - (isSpeaker ? 0.02 : 0.025);
-      brandY = wheelY + bodyH * 0.68;
+      // Chrome Cam-Lock Keyhole on right door (exact position in Concierge Rear Elevation!)
+      const lockGeo = new THREE.CylinderGeometry(0.042, 0.042, 0.03, 16);
+      disposables.push(lockGeo);
+      const lockCylinder = new THREE.Mesh(lockGeo, mats.chrome);
+      lockCylinder.rotation.x = Math.PI / 2;
+      lockCylinder.position.set(0.14, doorTopY - 0.78, cabBackZ + 0.042);
+      lecternRoot.add(lockCylinder);
+
+      brandZ = cabFrontZ - 0.025;
+      brandY = wheelY + 3.05;
+      brandMaxW = cabW * 0.72;
+      fullPanelW = cabW * 0.88;
+      fullPanelH = (frontTopY - wallStartY) * 0.86;
+    } else {
+      // Official CAD: Speakers_Podium_Dimensions.pdf
+      // Straight vertical 24" W x 21" D cabinet (48" F / 43" R), recessed 22" W x 19" D toe-kick plinth,
+      // and open rear cavity with 22" x 18" interior presenter shelf!
+      const plinthGeo = new THREE.BoxGeometry(2.2, 0.24, 1.9);
+      disposables.push(plinthGeo);
+      const toeKick = new THREE.Mesh(plinthGeo, bodyWoodMat);
+      toeKick.position.set(0, wheelY + 0.12, 0);
+      toeKick.castShadow = true;
+      toeKick.receiveShadow = true;
+      lecternRoot.add(toeKick);
+
+      const cabW = 2.4;
+      const cabD = 2.04; // 21" sloped top projects over 20.4" horizontal cabinet depth
+      const cabFrontZ = -cabD / 2;
+      const cabBackZ = cabD / 2;
+      const wallStartY = wheelY + 0.24;
+
+      // Open-rear 3-sided solid vertical hardwood cabinet
+      const frontPts: Pt2[] = [
+        [-cabW / 2, cabFrontZ],
+        [cabW / 2, cabFrontZ],
+        [cabW / 2, cabFrontZ + wallT],
+        [-cabW / 2, cabFrontZ + wallT],
+      ];
+      const frontGeo = createLoftedSolidGeometry(frontPts, frontPts, wallStartY, woodDeckBotY);
+      disposables.push(frontGeo);
+      const frontWall = new THREE.Mesh(frontGeo, bodyWoodMat);
+      frontWall.castShadow = true;
+      frontWall.receiveShadow = true;
+      lecternRoot.add(frontWall);
+
+      for (const side of [-1, 1] as const) {
+        const sPts: Pt2[] = [
+          [side * (cabW / 2 - wallT), cabFrontZ + wallT],
+          [side * (cabW / 2), cabFrontZ + wallT],
+          [side * (cabW / 2), cabBackZ],
+          [side * (cabW / 2 - wallT), cabBackZ],
+        ];
+        const sGeo = createLoftedSolidGeometry(sPts, sPts, wallStartY, woodDeckBotY);
+        disposables.push(sGeo);
+        const sWall = new THREE.Mesh(sGeo, bodyWoodMat);
+        sWall.castShadow = true;
+        sWall.receiveShadow = true;
+        lecternRoot.add(sWall);
+      }
+
+      const floorGeo = new THREE.BoxGeometry(cabW - wallT * 2, 0.08, cabD - wallT);
+      disposables.push(floorGeo);
+      const floorBoard = new THREE.Mesh(floorGeo, bodyWoodMat);
+      floorBoard.position.set(0, wallStartY + 0.04, wallT / 2);
+      floorBoard.receiveShadow = true;
+      lecternRoot.add(floorBoard);
+
+      // Exact CAD 22" W x 18" D (2.20 x 1.80) Open-Rear Interior Shelf
+      const shelfGeo = new THREE.BoxGeometry(2.22, 0.075, 1.8);
+      disposables.push(shelfGeo);
+      const spkShelf = new THREE.Mesh(shelfGeo, bodyWoodMat);
+      spkShelf.position.set(0, 2.95 + casterLift, cabFrontZ + wallT + 0.9);
+      spkShelf.castShadow = true;
+      spkShelf.receiveShadow = true;
+      lecternRoot.add(spkShelf);
+
+      // Upper rear cross-apron beam right under sloped reading surface (shown in Rear Elevation)
+      const apronGeo = new THREE.BoxGeometry(cabW - wallT * 2, 0.24, 0.08);
+      disposables.push(apronGeo);
+      const apron = new THREE.Mesh(apronGeo, bodyWoodMat);
+      apron.position.set(0, backTopY - 0.14, cabBackZ - 0.05);
+      lecternRoot.add(apron);
+
+      // Flush mitered sloped reading deck cap (24" W x 21" sloped D, exact 48" F / 43" R)
+      const topPts: Pt2[] = [
+        [-cabW / 2, cabFrontZ],
+        [cabW / 2, cabFrontZ],
+        [cabW / 2, cabBackZ],
+        [-cabW / 2, cabBackZ],
+      ];
+      const capGeo = createLoftedSolidGeometry(topPts, topPts, 0, () => cadTopThickness);
+      const cPos = capGeo.attributes.position as THREE.BufferAttribute;
+      for (let i = 0; i < cPos.count; i++) {
+        cPos.setY(i, woodDeckBotY(cPos.getZ(i)) + cPos.getY(i));
+      }
+      cPos.needsUpdate = true;
+      capGeo.computeVertexNormals();
+      disposables.push(capGeo);
+      const cap = new THREE.Mesh(capGeo, bodyWoodMat);
+      cap.castShadow = true;
+      cap.receiveShadow = true;
+      lecternRoot.add(cap);
+
+      // Subtle book stop along presenter rear edge
+      const spkStopGeo = new THREE.BoxGeometry(cabW - 0.14, 0.065, 0.045);
+      disposables.push(spkStopGeo);
+      const spkStop = new THREE.Mesh(spkStopGeo, bodyWoodMat);
+      spkStop.position.set(0, woodDeckBotY(cabBackZ - 0.03) + cadTopThickness + 0.025, cabBackZ - 0.03);
+      spkStop.rotation.x = topSlope;
+      lecternRoot.add(spkStop);
+
+      brandZ = cabFrontZ - 0.025;
+      brandY = wheelY + 3.15;
+      brandMaxW = cabW * 0.72;
+      fullPanelW = cabW * 0.88;
+      fullPanelH = (frontTopY - wallStartY) * 0.86;
     }
   }
 
   // --- H. ALUMINUM ARCHITECTURAL FAMILIES: VH1, H2, VH3, H2W, H2W MEDIA, H2W DIGITAL, WATER TABLE ---
   else {
-    const isH2WFamily =
-      archetype === 'h2w' || archetype === 'h2w-media' || archetype === 'digital-h2w';
-    const hasSideCenterSeam =
-      archetype === 'h2' || archetype === 'vh3' || isH2WFamily;
+    const isH2 = archetype === 'h2';
+    const isH2W = archetype === 'h2w';
+    const isH2WMedia = archetype === 'h2w-media';
+    const isH2WFamily = isH2W || isH2WMedia || archetype === 'digital-h2w';
+    const isFlutedAlum = isVh1 || isH2 || isH2WFamily;
 
-    const baseThickness = isVh1 ? 0.1 : 0.085;
-    const colStartY = wheelY + (isVh1 ? 0.1 : 0.08);
-    const colFrontZ = isVh1 ? -0.48 : -(
-      archetype === 'vh3' || isH2WFamily
-        ? bodyD * 0.88
-        : archetype === 'h2'
-          ? bodyD * 0.84
-          : bodyD * 0.76
-    ) / 2;
-    const colBackZ = isVh1 ? 0.42 : -colFrontZ;
-    const colD = colBackZ - colFrontZ; // Exact 0.90 (9") for VH1!
+    const baseThickness = isFlutedAlum ? 0.1 : 0.085;
+    const colStartY = wheelY + (isFlutedAlum ? 0.1 : 0.08);
+    // Exact CAD side extrusion front-to-back depth:
+    // VH1 & H2 = 9" (0.90); H2W / H2W Media / H2W Digital = 11" (1.10)
+    const colFrontZ = isVh1 || isH2
+      ? -0.48
+      : isH2WFamily
+        ? -0.58
+        : -(archetype === 'vh3' ? bodyD * 0.88 : bodyD * 0.76) / 2;
+    const colBackZ = isVh1 || isH2 ? 0.42 : isH2WFamily ? 0.52 : -colFrontZ;
+    const colD = colBackZ - colFrontZ;
 
-    // VH1 exact tapered extrusion widths:
-    // Inner panel width = 15" (1.50) at base top (colStartY) -> 21" (2.10) at +40" (+4.00) -> 21.57" at underside of top.
-    const vh1ColW = 0.19; // ~1.9" visible side extrusion thickness per side
+    // Exact CAD inner panel widths & fluted extrusion widths:
+    // VH1: tapers 15" (1.50) bottom -> 21" (2.10) at +40" (+4.00)
+    // H2: straight 18" (1.80) panel, 22" (2.20) outer columns
+    // H2W: straight 22" (2.20) panel, 26.4" (2.64) outer columns
+    // H2W Media: straight 21.375" (2.1375) panel, 26.2" outer columns
+    // H2W Digital: straight 22" (2.20) portrait display opening, 26.4" outer columns
+    const vh1ColW = 0.19;
     const vh1PanelTopAtFront = topUndersideYAtZ(colFrontZ);
     const vh1InnerWAtY = (y: number) => 1.5 + ((2.1 - 1.5) / 4.0) * (y - colStartY);
-    const vh1BotInnerW = 1.5; // Exact 15"
-    const vh1TopInnerW = vh1InnerWAtY(vh1PanelTopAtFront); // ~2.157 (hits exact 21.0" at 40" below crescent valance!)
+    const vh1BotInnerW = 1.5;
+    const vh1TopInnerW = vh1InnerWAtY(vh1PanelTopAtFront);
 
-    const topBodyW = isVh1 ? vh1TopInnerW + vh1ColW * 2 : bodyW;
-    const botBodyW = isVh1
-      ? vh1BotInnerW + vh1ColW * 2 // 18.8" outer width seated cleanly inside 24" base
-      : archetype === 'vh3'
-        ? bodyW * 0.78
+    const colW = isVh1 ? vh1ColW : isH2 ? 0.2 : isH2WFamily ? 0.22 : 0.32;
+    const cadInnerW = isH2 ? 1.8 : isH2WMedia ? 2.1375 : isH2WFamily ? 2.2 : 0;
+
+    const topBodyW = isVh1
+      ? vh1TopInnerW + vh1ColW * 2
+      : cadInnerW > 0
+        ? cadInnerW + colW * 2
         : bodyW;
-    const colW = isVh1 ? vh1ColW : isH2WFamily ? 0.34 : 0.32;
+    const botBodyW = isVh1
+      ? vh1BotInnerW + vh1ColW * 2
+      : cadInnerW > 0
+        ? cadInnerW + colW * 2
+        : archetype === 'vh3'
+          ? bodyW * 0.78
+          : bodyW;
 
-    // Base Plate:
-    // VH1 = Exact 24" W (2.40) x 16" D (1.60 = 1.48 shape + 0.12 front arch peak) with concave presenter rear cutout!
-    const baseShape = isH2WFamily
-      ? createRoundedRectShape(bodyW + 0.42, bodyD + 0.28, 0.14)
-      : isVh1
-        ? createArchedFrontBaseShape(2.4, 1.48, 0.24, 0.34)
+    // Base Plate (Exact CAD dimensions + concave rear presenter cutout!)
+    // VH1 & H2: 24" W x 16" D (2.40 x 1.60 = 1.48 shape + 0.12 front arch peak)
+    // H2W / H2W Media / H2W Digital: 29.5" W x 18" D (2.95 x 1.80 = 1.68 shape + 0.12 front arch peak)
+    const baseShape = isVh1 || isH2
+      ? createArchedFrontBaseShape(2.4, 1.48, 0.24, 0.34)
+      : isH2WFamily
+        ? createArchedFrontBaseShape(2.95, 1.68, 0.24, 0.34)
         : createArchedFrontBaseShape(
             botBodyW + 0.48,
             bodyD + 0.22,
@@ -2296,23 +2940,23 @@ export function buildPodium3D(
     });
     disposables.push(baseGeo);
     const baseMesh = new THREE.Mesh(baseGeo, topBaseMat);
-    // Shift VH1 base +0.06 in Z so total 1.60 depth spans exact [-0.80, +0.80]
-    baseMesh.position.set(0, wheelY + baseThickness, isVh1 ? 0.06 : 0);
+    baseMesh.position.set(0, wheelY + baseThickness, isFlutedAlum ? 0.06 : 0);
     baseMesh.rotation.x = Math.PI / 2;
     baseMesh.castShadow = true;
     baseMesh.receiveShadow = true;
     lecternRoot.add(baseMesh);
 
-    // Precision Lofted Side Extrusions (5-flute 9"-deep CAD profile on VH1; smooth D-curved on H2/VH3/H2W)
+    // Precision Lofted Side Extrusions (5-flute 9" on VH1/H2; 6-flute 11" on H2W family; smooth D-curved on VH3/Water Table)
     for (const side of [-1, 1] as const) {
       const botOuterX = side * (botBodyW / 2);
       const botInnerX = side * (botBodyW / 2 - colW);
       const topOuterX = side * (topBodyW / 2);
       const topInnerX = side * (topBodyW / 2 - colW);
 
-      if (isVh1) {
-        const botFluted = makeVh1FlutedExtrusionContour(botInnerX, botOuterX, colFrontZ, colBackZ, side);
-        const topFluted = makeVh1FlutedExtrusionContour(topInnerX, topOuterX, colFrontZ, colBackZ, side);
+      if (isFlutedAlum) {
+        const fluteCount = isH2WFamily ? 6 : 5;
+        const botFluted = makeFlutedExtrusionContour(botInnerX, botOuterX, colFrontZ, colBackZ, side, fluteCount);
+        const topFluted = makeFlutedExtrusionContour(topInnerX, topOuterX, colFrontZ, colBackZ, side, fluteCount);
 
         const colGeo = createLoftedSolidGeometry(
           botFluted.contour,
@@ -2326,7 +2970,6 @@ export function buildPodium3D(
         col.receiveShadow = true;
         lecternRoot.add(col);
 
-        // Crisp recessed vertical flute shadow lines matching the VH1 CAD side & isometric views
         for (let fi = 0; fi < botFluted.fluteGrooves.length; fi++) {
           const bg = botFluted.fluteGrooves[fi];
           const tg = topFluted.fluteGrooves[fi];
@@ -2358,8 +3001,7 @@ export function buildPodium3D(
         col.receiveShadow = true;
         lecternRoot.add(col);
 
-        // Authentic crisp vertical mid-side seam groove (matches H2, VH3, H2W real studio photos!)
-        if (hasSideCenterSeam) {
+        if (archetype === 'vh3') {
           const seamZ = 0;
           const seamTopY = topUndersideYAtZ(seamZ);
           const zFrac = (seamZ - colFrontZ) / Math.max(0.01, colBackZ - colFrontZ);
@@ -2390,37 +3032,34 @@ export function buildPodium3D(
     }
 
     // Crisp recessed flat architectural front panel + top & bottom aluminum cross rails
-    const botInnerW = isVh1 ? vh1BotInnerW : botBodyW - colW * 1.75;
-    const topInnerW = isVh1 ? vh1TopInnerW : topBodyW - colW * 1.75;
-    const panelFrontZ = colFrontZ + (isVh1 ? 0.042 : 0.05);
+    const botInnerW = isVh1 ? vh1BotInnerW : cadInnerW > 0 ? cadInnerW : botBodyW - colW * 1.75;
+    const topInnerW = isVh1 ? vh1TopInnerW : cadInnerW > 0 ? cadInnerW : topBodyW - colW * 1.75;
+    const panelFrontZ = colFrontZ + (isFlutedAlum ? 0.042 : 0.05);
     const panelTopY = topUndersideYAtZ(panelFrontZ);
 
-    // Bottom horizontal aluminum frame rail
-    const botRailH = isH2WFamily ? 0.18 : isVh1 ? 0.08 : 0.15;
+    const botRailH = isH2WFamily ? 0.14 : isVh1 || isH2 ? 0.08 : 0.15;
     const botRail = new THREE.Mesh(
-      new THREE.BoxGeometry(botInnerW + (isVh1 ? 0.04 : 0.12), botRailH, isVh1 ? 0.07 : 0.09),
+      new THREE.BoxGeometry(botInnerW + (isFlutedAlum ? 0.04 : 0.12), botRailH, isFlutedAlum ? 0.07 : 0.09),
       frameMat
     );
     botRail.position.set(0, colStartY + botRailH / 2, panelFrontZ + 0.025);
     botRail.castShadow = true;
     lecternRoot.add(botRail);
 
-    // Top horizontal aluminum frame rail
-    const topRailH = isH2WFamily ? 0.22 : isVh1 ? 0.09 : 0.14;
+    const topRailH = isH2WFamily ? 0.18 : isVh1 || isH2 ? 0.09 : 0.14;
     const topRail = new THREE.Mesh(
-      new THREE.BoxGeometry(topInnerW + (isVh1 ? 0.04 : 0.12), topRailH, isVh1 ? 0.07 : 0.09),
+      new THREE.BoxGeometry(topInnerW + (isFlutedAlum ? 0.04 : 0.12), topRailH, isFlutedAlum ? 0.07 : 0.09),
       frameMat
     );
     topRail.position.set(0, panelTopY - topRailH / 2, panelFrontZ + 0.025);
     topRail.castShadow = true;
     lecternRoot.add(topRail);
 
-    // Flat (or ultra-subtly contoured) front panel tucked seamlessly into side extrusions & rails
     const frontPanelGeo = createCurvedTaperedPanelGeometry(
-      botInnerW + (isVh1 ? 0.04 : 0.14),
-      topInnerW + (isVh1 ? 0.04 : 0.14),
+      botInnerW + (isFlutedAlum ? 0.04 : 0.14),
+      topInnerW + (isFlutedAlum ? 0.04 : 0.14),
       panelFrontZ,
-      isVh1 ? 0.008 : 0.015,
+      isFlutedAlum ? 0.008 : 0.015,
       0.042,
       colStartY + botRailH - 0.01,
       () => panelTopY - topRailH + 0.01,
@@ -2434,63 +3073,108 @@ export function buildPodium3D(
 
     brandZ = panelFrontZ - 0.022;
     if (isVh1) {
-      // Exposed front panel runs 40" from colStartY (0.18) up to valance bottom (4.18)
       brandY = colStartY + 4.0 * 0.62;
-      brandMaxW = 1.56; // Safely inside tapered 15"->21" inner panel width
+      brandMaxW = 1.56;
       brandMaxH = 1.24;
       fullPanelW = vh1BotInnerW - 0.02;
       fullPanelH = 3.92;
+    } else if (isH2 || isH2W || isH2WMedia) {
+      brandY = colStartY + 4.0 * 0.62;
+      brandMaxW = Math.min(2.0, botInnerW * 0.84);
+      brandMaxH = 1.28;
+      fullPanelW = botInnerW - 0.04;
+      fullPanelH = isH2WMedia ? 3.95 : 3.98;
     } else {
       fullPanelW = (botInnerW + topInnerW) * 0.46;
       fullPanelH = (panelTopY - colStartY - botRailH - topRailH) * 0.94;
     }
 
-    // Interior Presenter Water Shelf
+    // Interior Presenter Water / Media Shelves (Exact CAD Dimensions!)
     if (!isWaterTable) {
       if (isVh1) {
-        // Exact CAD Water Shelf: 20" W x 9" D (2.00 x 0.90) flush inside tapered 9"-deep side extrusions!
-        // Placed at y = colStartY + 3.30 (~34.8" from floor, ~9.7" clear below 44.5" rear reading lip)
-        // where the exact inner extrusion spacing is 20.0" (2.00 units)!
+        // VH1: 20" x 9" water shelf at ~34.8" H where tapered inner width hits 20.0"
         const waterShelfY = colStartY + 3.3;
-        const shelfW = vh1InnerWAtY(waterShelfY) + 0.02; // 2.015 (seats cleanly into side channels)
+        const shelfW = vh1InnerWAtY(waterShelfY) + 0.02;
         const shelfFrontZ = panelFrontZ + 0.042;
-        const shelfBackZ = colBackZ;
-        const shelfD = shelfBackZ - shelfFrontZ; // Flush from back of front panel to rear of 9" extrusion!
+        const shelfD = colBackZ - shelfFrontZ;
         const shelfGeo = new THREE.BoxGeometry(shelfW, 0.065, shelfD);
         disposables.push(shelfGeo);
         const shelf = new THREE.Mesh(shelfGeo, topBaseMat);
-        shelf.position.set(0, waterShelfY, (shelfFrontZ + shelfBackZ) / 2);
+        shelf.position.set(0, waterShelfY, (shelfFrontZ + colBackZ) / 2);
+        shelf.castShadow = true;
+        shelf.receiveShadow = true;
+        lecternRoot.add(shelf);
+      } else if (isH2) {
+        // H2: 20" x 9" (fits cleanly between inner extrusion channels, flush to 9" back edge!)
+        const shelfFrontZ = panelFrontZ + 0.042;
+        const shelfD = colBackZ - shelfFrontZ;
+        const shelfGeo = new THREE.BoxGeometry(botInnerW + 0.04, 0.065, shelfD);
+        disposables.push(shelfGeo);
+        const shelf = new THREE.Mesh(shelfGeo, topBaseMat);
+        shelf.position.set(0, colStartY + 3.18, (shelfFrontZ + colBackZ) / 2);
+        shelf.castShadow = true;
+        shelf.receiveShadow = true;
+        lecternRoot.add(shelf);
+      } else if (isH2W) {
+        // H2W: 20" x 8.625" interior water shelf
+        const shelfD = 0.8625;
+        const shelfGeo = new THREE.BoxGeometry(botInnerW + 0.02, 0.065, shelfD);
+        disposables.push(shelfGeo);
+        const shelf = new THREE.Mesh(shelfGeo, topBaseMat);
+        shelf.position.set(0, colStartY + 3.15, colBackZ - shelfD / 2);
+        shelf.castShadow = true;
+        shelf.receiveShadow = true;
+        lecternRoot.add(shelf);
+      } else if (isH2WMedia) {
+        // H2W Media: 23.75" x 12" Media Shelf + lower AV rack bay (19" & 21.75" bays) + built-in 13" x 10" Laptop Side Shelf at 31.88" H!
+        const mediaShelfD = 1.02;
+        const mediaShelfGeo = new THREE.BoxGeometry(botInnerW + 0.04, 0.065, mediaShelfD);
+        disposables.push(mediaShelfGeo);
+        const upperMediaShelf = new THREE.Mesh(mediaShelfGeo, mats.matteBlack);
+        upperMediaShelf.position.set(0, 3.18, colBackZ - mediaShelfD / 2 + 0.04);
+        upperMediaShelf.castShadow = true;
+        upperMediaShelf.receiveShadow = true;
+        lecternRoot.add(upperMediaShelf);
+
+        const lowerRackShelf = new THREE.Mesh(mediaShelfGeo, mats.matteBlack);
+        lowerRackShelf.position.set(0, 1.9, colBackZ - mediaShelfD / 2 + 0.04);
+        lowerRackShelf.castShadow = true;
+        lowerRackShelf.receiveShadow = true;
+        lecternRoot.add(lowerRackShelf);
+
+        // Built-in 13" x 10" folding laptop shelf shown on H2W Media CAD at 31.88" height!
+        const mediaLaptopShelf = createSideFoldingShelf('left', topBaseMat);
+        mediaLaptopShelf.position.set(-(topBodyW / 2), 3.188, -0.03);
+        lecternRoot.add(mediaLaptopShelf);
+      } else if (archetype === 'digital-h2w') {
+        // H2W Digital: 23" x 7" (2.30 x 0.70) water shelf tucked cleanly behind the display!
+        const shelfD = 0.7;
+        const shelfGeo = new THREE.BoxGeometry(botInnerW + 0.02, 0.065, shelfD);
+        disposables.push(shelfGeo);
+        const shelf = new THREE.Mesh(shelfGeo, topBaseMat);
+        shelf.position.set(0, colStartY + 3.05, colBackZ - shelfD / 2);
         shelf.castShadow = true;
         shelf.receiveShadow = true;
         lecternRoot.add(shelf);
       } else {
         const sw = botInnerW + 0.06;
         const sd = colD * 0.72;
-        const shelfMat = isH2WFamily ? mats.matteBlack : mats.clearAcrylic;
-
-        const shelf = new THREE.Mesh(new THREE.BoxGeometry(sw, 0.055, sd), shelfMat);
+        const shelf = new THREE.Mesh(new THREE.BoxGeometry(sw, 0.055, sd), mats.clearAcrylic);
         shelf.position.set(0, wheelY + bodyH * 0.58, 0.06);
         shelf.receiveShadow = true;
         lecternRoot.add(shelf);
-
-        if (isWide) {
-          const rackShelf = new THREE.Mesh(new THREE.BoxGeometry(sw, 0.055, sd), mats.matteBlack);
-          rackShelf.position.set(0, wheelY + bodyH * 0.28, 0.06);
-          lecternRoot.add(rackShelf);
-        }
       }
     }
 
-    // H2W Digital Display (cat-0bf981d680c3.jpg): Recessed 43" 4K portrait display cleanly framed inside H2W top & bottom aluminum rails
+    // H2W Digital Display (H2W_Digital_Display_Podium_Dimensions.pdf): Exact 22" W x 38" H portrait display!
     if (hasDigitalScreen) {
-      const pMidY = (colStartY + botRailH + panelTopY - topRailH) / 2;
-      const pSpanH = panelTopY - topRailH - (colStartY + botRailH);
-      const screenW = topInnerW * 0.92;
-      const screenH = pSpanH * 0.94;
-      const bezelZ = panelFrontZ - 0.02;
+      const pMidY = colStartY + botRailH + 1.96;
+      const screenW = 2.2; // Exact 22" display width
+      const screenH = 3.8; // Exact 38" display height
+      const bezelZ = panelFrontZ - 0.025;
 
       const bezel = new THREE.Mesh(
-        new THREE.BoxGeometry(screenW + 0.14, screenH + 0.14, 0.075),
+        new THREE.BoxGeometry(screenW + 0.1, screenH + 0.1, 0.075),
         mats.matteBlack
       );
       bezel.position.set(0, pMidY, bezelZ);
@@ -2548,13 +3232,17 @@ export function buildPodium3D(
 
   const topGroup = new THREE.Group();
   const topBaseY = isWoodArchetype
-    ? wheelY + bodyH - 0.22
+    ? cad
+      ? topCenterY
+      : wheelY + bodyH - 0.22
     : archetype === 'acrylic-z'
       ? bodyH - 0.14
       : topCenterY;
-  topGroup.position.set(0, topBaseY, isWoodArchetype ? 0 : topCenterZ);
+  topGroup.position.set(0, topBaseY, isWoodArchetype ? (cad?.topCenterZ ?? 0) : topCenterZ);
   topGroup.rotation.x = isWoodArchetype
-    ? Math.atan2(0.44, bodyD * 0.92)
+    ? cad
+      ? topSlope
+      : Math.atan2(0.44, bodyD * 0.92)
     : archetype === 'acrylic-z'
       ? 0.24
       : topSlope;
@@ -2569,13 +3257,20 @@ export function buildPodium3D(
       archetype === 'h2w-media' ||
       archetype === 'digital-h2w';
 
-    const topThickness = input.materialCategory === 'acrylic' ? 0.085 : isVh1 ? vh1TopThickness : 0.1;
+    const topThickness = cadTopThickness;
+    const cadFrontBow = cad?.frontBow ?? 0;
+    const useCadArchedTop = input.materialCategory !== 'acrylic' && cadFrontBow > 0;
     const tShape =
       input.materialCategory === 'acrylic'
         ? createRoundedRectShape(topW, topD, 0.08)
-        : isVh1
-          ? // Exact 28" W x 19" sloped depth (1.78 shape + 0.12 front arch peak = 1.90)
-            createReadingTopShape(2.8, 2.54, 1.78, 0.24)
+        : useCadArchedTop
+          ? // Exact CAD topW x topD (subtracting half frontBow so total sloped depth = exact cad.topD!)
+            createReadingTopShape(
+              topW,
+              isH2WOrCs ? topW - 0.16 : topW - 0.26,
+              topD - cadFrontBow * 0.5,
+              cadFrontBow
+            )
           : createReadingTopShape(
               topW,
               isH2WOrCs ? topW - 0.18 : topW - 0.36,
@@ -2593,9 +3288,9 @@ export function buildPodium3D(
     disposables.push(tGeo);
 
     // Underside of reading desk sits cleanly at local y = 0 (matches topUndersideYAtZ!)
-    // For VH1, +0.06 local Z centers the 1.90 sloped span [-0.95, +0.95] so front apex = 47.0" & rear = 44.5"!
+    // Shift by +frontBow/4 in local Z so total sloped span is centered in [-topD/2, +topD/2] -> exact CAD frontH & rearH!
     const topMesh = new THREE.Mesh(tGeo, topBaseMat);
-    topMesh.position.set(0, topThickness, isVh1 ? 0.06 : 0);
+    topMesh.position.set(0, topThickness, useCadArchedTop ? cadFrontBow * 0.25 : 0);
     topMesh.rotation.x = Math.PI / 2;
     topMesh.castShadow = true;
     topMesh.receiveShadow = true;
@@ -2617,8 +3312,8 @@ export function buildPodium3D(
         stop.position.set(0, topThickness + 0.045, topD / 2 - 0.06);
         stop.renderOrder = 2;
         topGroup.add(stop);
-      } else if (isVh1) {
-        const stopGeo = new THREE.BoxGeometry(2.26, 0.046, 0.048);
+      } else if (hasCadTop) {
+        const stopGeo = new THREE.BoxGeometry(Math.max(1.8, topW - 0.54), 0.046, 0.048);
         disposables.push(stopGeo);
         const stop = new THREE.Mesh(
           stopGeo,
@@ -2640,7 +3335,6 @@ export function buildPodium3D(
     }
 
     // Authentic VERTICAL Curved Crescent Valance Apron directly beneath the front lip
-    // (Mounted upright in lecternRoot so it NEVER leans awkwardly backward!)
     const hasCrescentValance =
       archetype === 'vh1' ||
       archetype === 'h2' ||
@@ -2651,32 +3345,36 @@ export function buildPodium3D(
     if (hasCrescentValance) {
       const valW = isVh1
         ? 2.24
-        : archetype === 'motorized-adjustable'
-          ? bodyW * 0.78
-          : archetype === 'ada-accessible'
-            ? bodyW * 0.8
-            : bodyW * 0.88;
-      const valFrontZ = isVh1
+        : archetype === 'h2'
+          ? 2.08
+          : archetype === 'motorized-adjustable'
+            ? 2.06
+            : archetype === 'ada-accessible'
+              ? 3.16
+              : bodyW * 0.88;
+      const valFrontZ = isVh1 || archetype === 'h2' || archetype === 'motorized-adjustable'
         ? -0.49
-        : archetype === 'motorized-adjustable'
-          ? -bodyD * 0.44
+        : archetype === 'ada-accessible'
+          ? -0.74
+          : -bodyD * 0.45;
+      const valBow = isVh1 || archetype === 'h2' || archetype === 'motorized-adjustable' ? 0.18 : 0.16;
+      const valTopY = topUndersideYAtZ(valFrontZ - valBow) + 0.02;
+      // On VH1 & H2, valance bottom apex lands at wheelY + 0.10 + 4.00 (exact 40" exposed front panel!)
+      const centerDrop =
+        isVh1 || archetype === 'h2'
+          ? Math.max(0.28, valTopY - (wheelY + 0.1 + 4.0))
           : archetype === 'ada-accessible'
-            ? -bodyD * 0.42
-            : -bodyD * 0.45;
-      const valTopY = isVh1
-        ? topUndersideYAtZ(valFrontZ - 0.18) + 0.02
-        : topUndersideYAtZ(valFrontZ) + 0.02;
-      // On VH1, valance bottom apex lands at wheelY + 0.10 + 4.00 = 4.18 (exact 40" exposed front panel!)
-      const vh1CenterDrop = Math.max(0.28, valTopY - (wheelY + 0.1 + 4.0));
+            ? 0.28
+            : 0.34;
 
       const valance = createVerticalCrescentValance(
         valW,
         valFrontZ,
         valTopY,
-        isVh1 ? 0.14 : 0.15,
-        isVh1 ? vh1CenterDrop : 0.38,
-        isVh1 ? 0.18 : 0.16,
-        isVh1 ? 0.075 : 0.085,
+        0.14,
+        centerDrop,
+        valBow,
+        0.075,
         topBaseMat,
         disposables
       );
@@ -2690,7 +3388,7 @@ export function buildPodium3D(
   const acc = input.accessories;
   const micZ = -topD * 0.34;
   const micSpread = Math.min(0.95, topW * 0.28);
-  const accBaseY = archetype === 'acrylic-z' ? 0.06 : 0.1;
+  const accBaseY = archetype === 'acrylic-z' ? 0.06 : cadTopThickness;
 
   if (acc.ledLight) {
     const light = createLedReadingLight();
@@ -2736,17 +3434,18 @@ export function buildPodium3D(
   if (acc.sideShelf && !isWaterTable) {
     const shelf = createSideFoldingShelf('right', topBaseMat);
     if (isVh1) {
-      // Mount flush onto the tapered right 9"-deep fluted VH1 side extrusion
       shelf.position.set(1.19, wheelY + 3.38, -0.03);
+    } else if (archetype === 'h2' || archetype === 'h2w' || archetype === 'h2w-media' || archetype === 'digital-h2w') {
+      shelf.position.set(bodyW / 2, 3.188, -0.03);
     } else {
-      shelf.position.set(Math.max(0.65, bodyW / 2) + 0.06, wheelY + bodyH * 0.72, 0.15);
+      shelf.position.set(Math.max(0.65, bodyW / 2) + 0.04, wheelY + bodyH * 0.72, 0.05);
     }
     lecternRoot.add(shelf);
   }
 
   if (acc.cupHolder && !isWaterTable) {
     const cup = createCupHolder();
-    if (isVh1) {
+    if (isVh1 || archetype === 'h2') {
       cup.position.set(-0.62, wheelY + 3.05, 0.2);
     } else {
       cup.position.set(-Math.max(0.45, bodyW * 0.26), wheelY + bodyH * 0.61, 0.22);
@@ -2758,7 +3457,8 @@ export function buildPodium3D(
     acc.rearDoor &&
     !isWaterTable &&
     input.materialCategory !== 'acrylic' &&
-    archetype !== 'octopod'
+    archetype !== 'octopod' &&
+    archetype !== 'wood-concierge'
   ) {
     if (isVh1) {
       // Custom-fitted tapered rear locking door matching the VH1 15"->21" inner cavity at colBackZ (+0.42)
@@ -2783,23 +3483,46 @@ export function buildPodium3D(
       door.receiveShadow = true;
       lecternRoot.add(door);
 
-      const handle = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.24, 0.04), mats.chrome);
+      const handleGeo = new THREE.BoxGeometry(0.11, 0.24, 0.04);
+      disposables.push(handleGeo);
+      const handle = new THREE.Mesh(handleGeo, mats.chrome);
       handle.position.set(0.62, wheelY + 2.2, 0.435);
       lecternRoot.add(handle);
     } else {
-      const doorW = bodyW * 0.72;
-      const doorH = bodyH * 0.82;
+      const isAlumCol =
+        archetype === 'h2' ||
+        archetype === 'h2w' ||
+        archetype === 'h2w-media' ||
+        archetype === 'digital-h2w';
+      const doorW = isAlumCol
+        ? archetype === 'h2'
+          ? 1.76
+          : 2.16
+        : archetype === 'cs1'
+          ? 1.15
+          : archetype === 'cs2' || archetype === 'digital-cs2'
+            ? 1.62
+            : bodyW * 0.78;
+      const doorH = isAlumCol ? 3.85 : bodyH * 0.8;
+      const doorZ = isAlumCol
+        ? bodyD / 2 - 0.06
+        : archetype === 'cs1' || archetype === 'cs2' || archetype === 'digital-cs2'
+          ? 0.2
+          : bodyD * 0.42;
+      const doorGeo = new THREE.BoxGeometry(doorW, doorH, 0.05);
+      const handleGeo = new THREE.BoxGeometry(0.12, 0.24, 0.04);
+      disposables.push(doorGeo, handleGeo);
       const door = new THREE.Mesh(
-        new THREE.BoxGeometry(doorW, doorH, 0.05),
+        doorGeo,
         input.materialCategory === 'wood' ? woodExtMat : mats.matteBlack
       );
-      door.position.set(0, wheelY + bodyH * 0.46, bodyD * 0.36);
+      door.position.set(0, wheelY + 0.16 + doorH / 2, doorZ);
       door.castShadow = true;
       door.receiveShadow = true;
       lecternRoot.add(door);
 
-      const handle = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.24, 0.04), mats.chrome);
-      handle.position.set(doorW * 0.36, wheelY + bodyH * 0.5, bodyD * 0.39);
+      const handle = new THREE.Mesh(handleGeo, mats.chrome);
+      handle.position.set(doorW * 0.36, wheelY + 0.16 + doorH * 0.56, doorZ + 0.035);
       lecternRoot.add(handle);
     }
   }

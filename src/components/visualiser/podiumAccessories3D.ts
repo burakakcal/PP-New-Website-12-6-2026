@@ -54,48 +54,44 @@ export function createAudiotechnicaGooseneck(): THREE.Group {
   const foamMat = new THREE.MeshStandardMaterial({ color: '#1c1d21', roughness: 0.96, metalness: 0.02 });
   const ringMat = new THREE.MeshStandardMaterial({ color: '#2490E3', emissive: '#136EB4', emissiveIntensity: 0.5, roughness: 0.3 });
 
-  // Lower rigid stem
-  const lower = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.007, 0.06, 16), stemMat);
-  lower.position.set(0, 0.05, 0);
+  // Calibrated to real Audio-Technica 14.37"–18.9" gooseneck mic (group scale = 2.0 => ~1.52 units = 15.2" tall)
+  const lower = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.007, 0.14, 16), stemMat);
+  lower.position.set(0, 0.085, 0);
   lower.castShadow = true;
   group.add(lower);
 
-  // Lower gooseneck flexible joint
-  const lowerFlex = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.06, 16), flexMat);
-  lowerFlex.position.set(0, 0.1, 0.01);
-  lowerFlex.rotation.x = 0.2;
+  const lowerFlex = new THREE.Mesh(new THREE.CylinderGeometry(0.0068, 0.0068, 0.12, 16), flexMat);
+  lowerFlex.position.set(0, 0.205, 0.015);
+  lowerFlex.rotation.x = 0.22;
   lowerFlex.castShadow = true;
   group.add(lowerFlex);
 
-  // Middle rigid stem
-  const mid = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.09, 16), stemMat);
-  mid.position.set(0, 0.17, 0.025);
-  mid.rotation.x = 0.2;
+  const mid = new THREE.Mesh(new THREE.CylinderGeometry(0.0048, 0.0052, 0.26, 16), stemMat);
+  mid.position.set(0, 0.385, 0.058);
+  mid.rotation.x = 0.22;
   mid.castShadow = true;
   group.add(mid);
 
-  // Upper flexible bend toward presenter (+Z)
-  const upperFlex = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.045, 16), flexMat);
-  upperFlex.position.set(0, 0.23, 0.046);
-  upperFlex.rotation.x = 0.45;
+  const upperFlex = new THREE.Mesh(new THREE.CylinderGeometry(0.0058, 0.0058, 0.11, 16), flexMat);
+  upperFlex.position.set(0, 0.55, 0.112);
+  upperFlex.rotation.x = 0.52;
   upperFlex.castShadow = true;
   group.add(upperFlex);
 
-  // Capsule base + status ring
-  const capBase = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.006, 0.02, 16), stemMat);
-  capBase.position.set(0, 0.26, 0.06);
-  capBase.rotation.x = 0.45;
+  const capBase = new THREE.Mesh(new THREE.CylinderGeometry(0.0075, 0.0058, 0.035, 16), stemMat);
+  capBase.position.set(0, 0.61, 0.148);
+  capBase.rotation.x = 0.56;
   group.add(capBase);
 
-  const ledRing = new THREE.Mesh(new THREE.TorusGeometry(0.0082, 0.0012, 8, 20), ringMat);
-  ledRing.position.set(0, 0.268, 0.064);
-  ledRing.rotation.x = Math.PI / 2 + 0.45;
+  const ledRing = new THREE.Mesh(new THREE.TorusGeometry(0.0078, 0.0012, 8, 20), ringMat);
+  ledRing.position.set(0, 0.625, 0.158);
+  ledRing.rotation.x = Math.PI / 2 + 0.56;
   group.add(ledRing);
 
-  // Matte foam windscreen
-  const foam = new THREE.Mesh(new THREE.CapsuleGeometry(0.012, 0.03, 12, 16), foamMat);
-  foam.position.set(0, 0.292, 0.075);
-  foam.rotation.x = 0.45;
+  // Matte foam windscreen (real AT foam windscreen proportions)
+  const foam = new THREE.Mesh(new THREE.CapsuleGeometry(0.013, 0.042, 12, 16), foamMat);
+  foam.position.set(0, 0.665, 0.184);
+  foam.rotation.x = 0.56;
   foam.castShadow = true;
   group.add(foam);
 
@@ -180,28 +176,34 @@ export function createSennheiserReceiver(): THREE.Group {
 export function createLedReadingLight(): THREE.Group {
   const group = new THREE.Group();
 
-  const bodyMat = new THREE.MeshStandardMaterial({ color: '#191b22', roughness: 0.55, metalness: 0.45 });
+  const bodyMat = new THREE.MeshStandardMaterial({ color: '#191b22', roughness: 0.52, metalness: 0.48 });
+  const bncChromeMat = new THREE.MeshStandardMaterial({ color: '#cbd5e1', roughness: 0.28, metalness: 0.85 });
   const ledMat = new THREE.MeshBasicMaterial({ color: '#fff8e1' });
 
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.03, 18), bodyMat);
-  base.position.set(0, 0.015, 0);
+  // Authentic BNC connector base + 12" curved gooseneck reading light
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.05, 0.036, 18), bncChromeMat);
+  base.position.set(0, 0.018, 0);
   group.add(base);
 
-  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 0.42, 16), bodyMat);
-  stem.position.set(0, 0.22, 0.03);
-  stem.rotation.x = 0.14;
+  const curve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, 0.03, 0),
+    new THREE.Vector3(0, 0.42, 0.03),
+    new THREE.Vector3(0, 0.78, 0.16),
+    new THREE.Vector3(0, 0.92, 0.42),
+  ]);
+  const stem = new THREE.Mesh(new THREE.TubeGeometry(curve, 20, 0.016, 12, false), bodyMat);
   stem.castShadow = true;
   group.add(stem);
 
-  const hood = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.05, 0.11), bodyMat);
-  hood.position.set(0, 0.42, 0.1);
-  hood.rotation.x = -0.82;
+  const hood = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.022, 0.34, 16), bodyMat);
+  hood.rotation.x = Math.PI / 2 + 0.35;
+  hood.position.set(0, 0.9, 0.56);
   hood.castShadow = true;
   group.add(hood);
 
-  const strip = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.016, 0.075), ledMat);
-  strip.position.set(0, 0.398, 0.115);
-  strip.rotation.x = -0.82;
+  const strip = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.012, 0.26), ledMat);
+  strip.position.set(0, 0.882, 0.56);
+  strip.rotation.x = 0.35;
   group.add(strip);
 
   return group;
@@ -234,17 +236,23 @@ export function createPowerAvModule(): THREE.Group {
 export function createSideFoldingShelf(side: 'left' | 'right', surfaceMat: THREE.Material): THREE.Group {
   const dir = side === 'right' ? 1 : -1;
   const group = new THREE.Group();
-  const bracketMat = new THREE.MeshStandardMaterial({ color: '#8f9aa8', roughness: 0.3, metalness: 0.85 });
+  const bracketMat = new THREE.MeshStandardMaterial({ color: '#9ca7b5', roughness: 0.28, metalness: 0.85 });
 
-  const top = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.05, 0.85), surfaceMat);
-  top.position.set(dir * 0.48, 0, 0);
+  // Exact 13" W x 10" D (1.30 x 1.00) laptop shelf surface per H2W Media & Components CAD specs
+  const top = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.06, 1.0), surfaceMat);
+  top.position.set(dir * 0.66, 0, 0);
   top.castShadow = true;
   top.receiveShadow = true;
   group.add(top);
 
-  const brace = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.55, 0.05), bracketMat);
-  brace.position.set(dir * 0.25, -0.22, 0);
-  brace.rotation.z = dir * 0.72;
+  const wallPlate = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.46, 0.22), bracketMat);
+  wallPlate.position.set(dir * 0.02, -0.22, 0);
+  group.add(wallPlate);
+
+  const brace = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.68, 0.055), bracketMat);
+  brace.position.set(dir * 0.34, -0.24, 0);
+  brace.rotation.z = dir * 0.82;
+  brace.castShadow = true;
   group.add(brace);
 
   return group;
