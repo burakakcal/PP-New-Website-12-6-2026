@@ -14,6 +14,7 @@ export const HomePage: React.FC = () => {
   const [slideIdx, setSlideIdx] = useState(0);
   const [paused, setPaused] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const aboutVideoRef = useRef<HTMLVideoElement>(null);
 
   // Explore By Industry hover state (140ms rest rule)
   const [activeIndIdx, setActiveIndIdx] = useState(0);
@@ -22,6 +23,25 @@ export const HomePage: React.FC = () => {
 
   // Instagram carousel ref
   const instaRef = useRef<HTMLDivElement>(null);
+
+  // Only decode & play the lower-page Canadian manufacturing video while visible in viewport
+  useEffect(() => {
+    const vid = aboutVideoRef.current;
+    if (!vid || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.some((e) => e.isIntersecting);
+        if (visible) {
+          vid.play().catch(() => {});
+        } else {
+          vid.pause();
+        }
+      },
+      { rootMargin: '120px 0px', threshold: 0.05 }
+    );
+    observer.observe(vid);
+    return () => observer.disconnect();
+  }, []);
 
   const currentSlide = hero.slides[slideIdx];
 
@@ -315,10 +335,10 @@ export const HomePage: React.FC = () => {
       <section className="pp-inset pb-[clamp(24px,2.5vw,48px)]">
         <div className="relative pp-radius overflow-hidden bg-[#10112A] text-[#F8F9FA] aspect-[16/9] md:aspect-[1640/660] flex items-end p-[clamp(24px,3.6vw,64px)]">
           <video
+            ref={aboutVideoRef}
             src={aboutBanner.video}
             poster={aboutBanner.poster}
-            preload="metadata"
-            autoPlay
+            preload="none"
             loop
             muted
             playsInline

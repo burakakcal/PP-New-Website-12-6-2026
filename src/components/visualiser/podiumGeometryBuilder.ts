@@ -103,6 +103,183 @@ export interface AnchorPoints3D {
   topCenter: THREE.Vector3;
 }
 
+export interface SignagePlacementSpec {
+  zoneLabel: string;
+  maxWidthIn: number;
+  maxHeightIn: number;
+  placementNote: string;
+  panelSizeNote?: string;
+}
+
+/**
+ * Returns the official Podium Pros Signage Sizing & Placement specification
+ * (derived directly from Signage_Sizing_-_Placement.pdf) for any SKU & signage style.
+ */
+export function getSignagePlacementSpec(
+  sku: string,
+  materialCategory: 'aluminum' | 'wood' | 'acrylic',
+  brandingStyle: BrandingStyleId
+): SignagePlacementSpec | null {
+  const archetype = resolveArchetype(sku, materialCategory);
+  if (archetype === 'digital-cs2' || archetype === 'digital-h2w') return null;
+
+  switch (archetype) {
+    case 'acrylic-column':
+      return {
+        zoneLabel: 'Front Column',
+        maxWidthIn: 11,
+        maxHeightIn: 11,
+        placementNote: '4" down from top edge',
+      };
+    case 'acrylic-fs':
+      return {
+        zoneLabel: 'Front Column FS',
+        maxWidthIn: 12,
+        maxHeightIn: 12,
+        placementNote: '4" down from top edge',
+      };
+    case 'acrylic-flare':
+      return {
+        zoneLabel: 'Upper Flare Panel',
+        maxWidthIn: 16,
+        maxHeightIn: 12,
+        placementNote: '4" down from top edge',
+      };
+    case 'acrylic-gala':
+    case 'acrylic-z':
+      return {
+        zoneLabel: 'Front Acrylic Panel',
+        maxWidthIn: 12,
+        maxHeightIn: 12,
+        placementNote: '4" down from top edge',
+      };
+    case 'ada-accessible':
+      return {
+        zoneLabel: 'Front Shroud Panel',
+        maxWidthIn: 20.5,
+        maxHeightIn: 13,
+        placementNote: 'Centered on 35.5" × 14.4" front shroud',
+      };
+    case 'motorized-adjustable':
+      return {
+        zoneLabel: 'Lower Front Panel',
+        maxWidthIn: 14,
+        maxHeightIn: 14,
+        placementNote: '4" down from collar on 17.7" × 31" panel',
+      };
+    case 'cs1':
+      if (brandingStyle === 'vinyl-acrylic' || brandingStyle === 'none') {
+        return {
+          zoneLabel: 'CS1 Acrylic Sign Panel',
+          maxWidthIn: 17,
+          maxHeightIn: 12,
+          placementNote: 'Centered on 18" × 13" standoff sign panel',
+          panelSizeNote: '18" × 13" (0-SIGN-CS1-AG)',
+        };
+      }
+      return {
+        zoneLabel: 'CS1 Direct to Panel',
+        maxWidthIn: 10,
+        maxHeightIn: 10,
+        placementNote: '4" down from top on 12" × 39" panel',
+      };
+    case 'cs2':
+      if (brandingStyle === 'vinyl-acrylic' || brandingStyle === 'none') {
+        return {
+          zoneLabel: 'CS2 Acrylic Sign Panel',
+          maxWidthIn: 22,
+          maxHeightIn: 14,
+          placementNote: 'Centered on 23" × 15" standoff sign panel',
+          panelSizeNote: '23" × 15" (0-SIGN-CS2-AG)',
+        };
+      }
+      return {
+        zoneLabel: 'CS2 Direct to Panel',
+        maxWidthIn: 12,
+        maxHeightIn: 12,
+        placementNote: '4" down from top on 16.8" × 39" panel',
+      };
+    case 'vh1':
+      return {
+        zoneLabel: 'VH1 Tapered Front Panel',
+        maxWidthIn: 16,
+        maxHeightIn: 16,
+        placementNote: '4" down from valance (Std 12"×12" · Wide 16"×12" · Tall 12"×16")',
+      };
+    case 'h2':
+    case 'h2w':
+    case 'h2w-media':
+    case 'vh3':
+      return {
+        zoneLabel: 'Front Panel',
+        maxWidthIn: 16,
+        maxHeightIn: 16,
+        placementNote: '4" down from top edge (Std 12"×12" · Wide 16"×12" · Tall 12"×16")',
+      };
+    case 'wood-collegiate':
+      if (brandingStyle === 'vinyl-acrylic') {
+        return {
+          zoneLabel: 'Zone A — Upper Header',
+          maxWidthIn: 29.5,
+          maxHeightIn: 3.5,
+          placementNote: 'Centered across upper oak header apron',
+        };
+      }
+      return {
+        zoneLabel: 'Zone B — Center Frame',
+        maxWidthIn: 16,
+        maxHeightIn: 16,
+        placementNote: 'Centered inside front oak picture-frame panel',
+      };
+    case 'wood-concierge':
+      return {
+        zoneLabel: 'Front Wood Panel',
+        maxWidthIn: 16,
+        maxHeightIn: 16,
+        placementNote: '4" down from top edge',
+      };
+    case 'wood-empire':
+      return {
+        zoneLabel: 'Tapered Center Plank',
+        maxWidthIn: 13,
+        maxHeightIn: 16,
+        placementNote: '4" down from top cap between stainless inlays',
+      };
+    case 'wood-executive':
+    case 'wood-executive-ada':
+      if (brandingStyle === 'vinyl-acrylic') {
+        return {
+          zoneLabel: 'Zone A — Upper Header',
+          maxWidthIn: 24,
+          maxHeightIn: 6,
+          placementNote: 'Centered in upper hood band above mid-ledge',
+        };
+      }
+      return {
+        zoneLabel: 'Zone B — Lower Front Panel',
+        maxWidthIn: 16,
+        maxHeightIn: 16,
+        placementNote: '4" down from mid-band cornice ledge',
+      };
+    case 'wood-speaker':
+      return {
+        zoneLabel: 'Front Wood Panel',
+        maxWidthIn: 16,
+        maxHeightIn: 16,
+        placementNote: '4" down from top edge',
+      };
+    case 'octopod':
+      return {
+        zoneLabel: 'Front Center Column',
+        maxWidthIn: 9.5,
+        maxHeightIn: 12,
+        placementNote: 'Upper center column face',
+      };
+    default:
+      return null;
+  }
+}
+
 export interface BuiltPodium3D {
   group: THREE.Group;
   archetype: PodiumArchetype;
@@ -1009,11 +1186,16 @@ export function buildPodium3D(
   const topUndersideYAtZ = (z: number) =>
     topCenterY - (z - topCenterZ) * Math.tan(topSlope) + (hasCadTop ? 0.005 : 0.015);
 
-  // Front branding anchor defaults
+  // Front branding anchor defaults (1 Three.js unit = 10 inches)
   let brandZ = -bodyD * 0.45;
-  let brandY = isWaterTable ? 1.75 : wheelY + bodyH * 0.57;
-  let brandMaxW = Math.min(2.05, bodyW * 0.68);
-  let brandMaxH = isWaterTable ? 1.15 : 1.32;
+  let brandY = isWaterTable ? 1.75 : wheelY + bodyH * 0.66;
+  let brandTiltX = 0;
+  let brandMaxW = Math.min(1.6, bodyW * 0.68);
+  let brandMaxH = isWaterTable ? 1.1 : 1.6;
+  let brandTravelUp = 0.2;
+  let brandTravelDown = 0.55;
+  let isUpperHeaderZone = false;
+  let csUsesBuiltInSignPanel = false;
   let fullPanelW = bodyW - 0.32;
   let fullPanelH = bodyH - 0.42;
   const hasDigitalScreen = archetype === 'digital-cs2' || archetype === 'digital-h2w';
@@ -1247,8 +1429,14 @@ export function buildPodium3D(
       lecternRoot.add(accent);
     }
 
-    brandZ = -0.24;
-    brandY = bodyH * 0.58;
+    // Acrylic Z-Shape: slanted front panel, 4" below top fold, 12" x 12" max artwork area
+    brandY = bodyH - 0.98;
+    brandZ = 0.25;
+    brandTiltX = -0.27;
+    brandMaxW = 1.2;
+    brandMaxH = 1.2;
+    brandTravelUp = 0.14;
+    brandTravelDown = 0.45;
   }
 
   // --- B. ACRYLIC COLLECTION: COLUMN, COLUMN FS, COLUMN FLARE, EVENING GALA, WATER TABLE ---
@@ -1332,9 +1520,12 @@ export function buildPodium3D(
       }
 
       addAcrylicAvStrip(1.22, -0.32);
-      brandZ = fZ - 0.045;
-      brandY = colStartY + 2.55;
-      brandMaxW = 1.25;
+      brandZ = fZ - 0.02;
+      brandMaxW = 1.2;
+      brandMaxH = 1.2;
+      brandY = topUndersideYAtZ(fZ) - 0.4 - brandMaxH / 2;
+      brandTravelUp = 0.18;
+      brandTravelDown = 0.55;
       fullPanelW = 1.32;
       fullPanelH = 3.7;
     } else if (archetype === 'acrylic-flare') {
@@ -1424,10 +1615,14 @@ export function buildPodium3D(
       lecternRoot.add(ffl);
 
       addAcrylicAvStrip(1.42, fZ + 0.32);
-      brandZ = fZ - wallT - 0.028;
-      brandY = colStartY + flareH * 0.72;
-      brandMaxW = 1.65;
-      fullPanelW = 1.5;
+      // Official Signage PDF p.1 — Column Flare: 4" down from top, 16" W x 12" H max artwork area
+      brandZ = fZ - wallT - 0.008;
+      brandMaxW = 1.6;
+      brandMaxH = 1.2;
+      brandY = fTopY - 0.4 - brandMaxH / 2;
+      brandTravelUp = 0.18;
+      brandTravelDown = 0.45;
+      fullPanelW = 1.65;
       fullPanelH = flareH * 0.85;
     } else if (archetype === 'acrylic-fs') {
       // Official CAD Column FS:
@@ -1499,9 +1694,13 @@ export function buildPodium3D(
       lecternRoot.add(createAcrylicEdgeLines(fGeo));
 
       addAcrylicAvStrip(1.42, fZ + 0.32);
-      brandZ = fZ - wallT - 0.028;
-      brandY = colStartY + 2.65;
-      brandMaxW = 1.48;
+      // Official Signage PDF p.1 — Column FS: 4" down from top, 12" W x 12" H max artwork area
+      brandZ = fZ - wallT - 0.008;
+      brandMaxW = 1.2;
+      brandMaxH = 1.2;
+      brandY = topUndersideYAtZ(fZ - wallT) - 0.4 - brandMaxH / 2;
+      brandTravelUp = 0.18;
+      brandTravelDown = 0.58;
       fullPanelW = colW - 0.14;
       fullPanelH = 4.0;
     } else {
@@ -1553,9 +1752,13 @@ export function buildPodium3D(
         addAcrylicAvStrip(1.06, fZ + 0.28);
       }
 
-      brandZ = fZ - wallT - 0.028;
-      brandY = isWaterTable ? 1.75 : colStartY + 2.65;
-      brandMaxW = Math.min(1.1, colW * 0.86);
+      // Official Signage PDF p.1 — Column: 4" down from top, 11" W x 11" H max artwork area
+      brandZ = fZ - wallT - 0.008;
+      brandMaxW = isWaterTable ? Math.min(1.1, colW * 0.82) : 1.1;
+      brandMaxH = isWaterTable ? 1.1 : 1.1;
+      brandY = isWaterTable ? 1.75 : topUndersideYAtZ(fZ - wallT) - 0.4 - brandMaxH / 2;
+      brandTravelUp = 0.18;
+      brandTravelDown = isWaterTable ? 0.35 : 0.58;
       fullPanelW = colW - 0.08;
       fullPanelH = isWaterTable ? 2.6 : 4.0;
     }
@@ -1713,10 +1916,13 @@ export function buildPodium3D(
     keypadGroup.position.set(1.26, shroudTopY - 0.34, shroudBackZ + 0.03);
     lecternRoot.add(keypadGroup);
 
-    brandZ = colFrontZ - 0.055;
+    // Official Signage PDF p.2 — Aluminum Accessible: 20.5" W x 13" H max artwork centered on 35.5" x 14.4" shroud
+    brandZ = colFrontZ - 0.048;
     brandY = (shroudBotY + shroudTopY) / 2;
-    brandMaxW = 1.92;
-    brandMaxH = 1.18;
+    brandMaxW = 2.05;
+    brandMaxH = 1.3;
+    brandTravelUp = 0.07;
+    brandTravelDown = 0.07;
     fullPanelW = 2.15;
     fullPanelH = 1.38;
   }
@@ -1873,10 +2079,13 @@ export function buildPodium3D(
     keypadGroup.position.set(upperInnerW * 0.36, collarY + 0.55, uBackZ);
     lecternRoot.add(keypadGroup);
 
-    brandZ = panelFrontZ - 0.022;
-    brandY = botY + 1.82;
-    brandMaxW = 1.62;
-    brandMaxH = 1.24;
+    // Official Signage PDF p.2 — Aluminum Adjustable: 4" down from collar on 17.7" x 31" lower panel, 14" x 14" max artwork
+    brandZ = panelFrontZ - 0.014;
+    brandMaxW = 1.4;
+    brandMaxH = 1.4;
+    brandY = collarY - 0.4 - brandMaxH / 2;
+    brandTravelUp = 0.18;
+    brandTravelDown = 0.48;
     fullPanelW = lowerInnerW - 0.02;
     fullPanelH = 3.02;
   }
@@ -2025,50 +2234,82 @@ export function buildPodium3D(
     }
 
     if (!hasDigitalScreen) {
-      // Exact CAD Floating Front Sign Plaque on 4 Round Standoffs:
-      // CS1 = 18" W x 13" H (1.80 x 1.30) | CS2 = 23" W x 15" H (2.30 x 1.50)
-      const plaqueW = isCs1 ? 1.8 : 2.3;
-      const plaqueH = isCs1 ? 1.3 : 1.5;
-      const plaqueY = (isCs1 ? 3.45 : 3.42) + casterLift;
-      const plaqueZ = -cylRadius - 0.065;
-      const useClearPlaque = input.panelKind === 'clear';
+      // Official Signage PDF p.3 — TWO CS1/CS2 Branding Modes:
+      // 1) Acrylic Sign Panel (default / 'vinyl-acrylic' / 'none'):
+      //    CS1: 18" x 13" plaque (17" x 12" max artwork) | CS2: 23" x 15" plaque (22" x 14" max artwork)
+      // 2) Direct to Panel ('vinyl-direct', 'dimensional', 'vinyl-magnetic', 'vinyl-panel'):
+      //    CS1: 12" x 39" full panel (4" top margin, 10" x 10" max art) | CS2: 16.81" x 39" full panel (4" top margin, 12" x 12" max art)
+      csUsesBuiltInSignPanel =
+        input.brandingStyle === 'vinyl-acrylic' || input.brandingStyle === 'none';
 
-      const csPlaqueGeo = new THREE.BoxGeometry(plaqueW, plaqueH, 0.038);
-      disposables.push(csPlaqueGeo);
-      const csPlaque = new THREE.Mesh(csPlaqueGeo, useClearPlaque ? mats.clearAcrylic : panelMat);
-      csPlaque.position.set(0, plaqueY, plaqueZ);
-      csPlaque.castShadow = !useClearPlaque;
-      csPlaque.receiveShadow = true;
-      if (useClearPlaque) csPlaque.renderOrder = 3;
-      lecternRoot.add(csPlaque);
+      if (csUsesBuiltInSignPanel) {
+        const plaqueW = isCs1 ? 1.8 : 2.3;
+        const plaqueH = isCs1 ? 1.3 : 1.5;
+        const plaqueY = (isCs1 ? 3.45 : 3.42) + casterLift;
+        const plaqueZ = -cylRadius - 0.065;
+        const useClearPlaque = input.panelKind === 'clear';
 
-      if (useClearPlaque || input.panelKind === 'frosted') {
-        const csLines = createAcrylicEdgeLines(csPlaqueGeo, '#ffffff');
-        csLines.position.copy(csPlaque.position);
-        lecternRoot.add(csLines);
-      }
+        const csPlaqueGeo = new THREE.BoxGeometry(plaqueW, plaqueH, 0.038);
+        disposables.push(csPlaqueGeo);
+        const csPlaque = new THREE.Mesh(csPlaqueGeo, useClearPlaque ? mats.clearAcrylic : panelMat);
+        csPlaque.position.set(0, plaqueY, plaqueZ);
+        csPlaque.castShadow = !useClearPlaque;
+        csPlaque.receiveShadow = true;
+        if (useClearPlaque) csPlaque.renderOrder = 3;
+        lecternRoot.add(csPlaque);
 
-      const standoffMat = isSilverExt || isThermoWood ? mats.chrome : mats.matteBlack;
-      const pinGeo = new THREE.CylinderGeometry(0.052, 0.052, 0.13, 20);
-      disposables.push(pinGeo);
-      const pinX = isCs1 ? 0.8 : 1.04;
-      const pinYOff = plaqueH * 0.38;
-      for (const sx of [-pinX, pinX]) {
-        for (const sy of [plaqueY - pinYOff, plaqueY + pinYOff]) {
-          const pin = new THREE.Mesh(pinGeo, standoffMat);
-          pin.rotation.x = Math.PI / 2;
-          pin.position.set(sx, sy, plaqueZ + 0.036);
-          pin.castShadow = true;
-          lecternRoot.add(pin);
+        if (useClearPlaque || input.panelKind === 'frosted') {
+          const csLines = createAcrylicEdgeLines(csPlaqueGeo, '#ffffff');
+          csLines.position.copy(csPlaque.position);
+          lecternRoot.add(csLines);
         }
-      }
 
-      brandZ = plaqueZ - 0.024;
-      brandY = plaqueY;
-      brandMaxW = plaqueW * 0.78;
-      brandMaxH = plaqueH * 0.78;
-      fullPanelW = plaqueW * 0.94;
-      fullPanelH = plaqueH * 0.94;
+        const standoffMat = isSilverExt || isThermoWood ? mats.chrome : mats.matteBlack;
+        const pinGeo = new THREE.CylinderGeometry(0.052, 0.052, 0.13, 20);
+        disposables.push(pinGeo);
+        const pinX = isCs1 ? 0.8 : 1.04;
+        const pinYOff = plaqueH * 0.38;
+        for (const sx of [-pinX, pinX]) {
+          for (const sy of [plaqueY - pinYOff, plaqueY + pinYOff]) {
+            const pin = new THREE.Mesh(pinGeo, standoffMat);
+            pin.rotation.x = Math.PI / 2;
+            pin.position.set(sx, sy, plaqueZ + 0.036);
+            pin.castShadow = true;
+            lecternRoot.add(pin);
+          }
+        }
+
+        brandZ = plaqueZ - 0.022;
+        brandY = plaqueY;
+        brandMaxW = isCs1 ? 1.7 : 2.2;
+        brandMaxH = isCs1 ? 1.2 : 1.4;
+        brandTravelUp = 0.06;
+        brandTravelDown = 0.06;
+        fullPanelW = plaqueW;
+        fullPanelH = plaqueH;
+      } else {
+        // Direct-to-Panel mode: full-height 39" architectural center panel between twin 5" columns
+        const directPanelW = isCs1 ? 1.2 : 1.681;
+        const directPanelTopY = railTopY - 0.04;
+        const directPanelBotY = colStartY + 0.13;
+        const directPanelH = Math.max(3.6, directPanelTopY - directPanelBotY);
+        const directPanelGeo = new THREE.BoxGeometry(directPanelW, directPanelH, 0.065);
+        disposables.push(directPanelGeo);
+        const directPanel = new THREE.Mesh(directPanelGeo, panelMat);
+        directPanel.position.set(0, directPanelBotY + directPanelH / 2, 0);
+        directPanel.castShadow = true;
+        directPanel.receiveShadow = true;
+        lecternRoot.add(directPanel);
+
+        brandZ = -0.038;
+        brandMaxW = isCs1 ? 1.0 : 1.2;
+        brandMaxH = isCs1 ? 1.0 : 1.2;
+        brandY = directPanelTopY - 0.4 - brandMaxH / 2;
+        brandTravelUp = 0.18;
+        brandTravelDown = 0.62;
+        fullPanelW = directPanelW - 0.04;
+        fullPanelH = directPanelH - 0.06;
+      }
     } else {
       // CS2 Digital Display (CS2_Digital_Display_Podium_Dimensions.pdf):
       // Exact 22.25" W x 38" H (2.225 x 3.80) slim-bezel portrait monitor mounted across front of twin 5" fluted columns
@@ -2301,11 +2542,30 @@ export function buildPodium3D(
       woodStop.castShadow = true;
       lecternRoot.add(woodStop);
 
-      brandZ = cabFrontZ - frontBow - 0.025;
-      brandY = (upperStartY + ledgeY) * 0.52;
-      brandMaxW = cabW * 0.72;
-      fullPanelW = cabW * 0.8;
-      fullPanelH = (ledgeY - upperStartY) * 0.82;
+      // Official Signage PDF p.6 — Executive Adjustable & Non-Adjustable:
+      // Zone A (Upper Logo / 'vinyl-acrylic'): 24" W x 6" H centered in upper hood band above mid-ledge
+      // Zone B (Lower Front Panel): 4" down from mid-band ledge, 16" W x 16" H max artwork area
+      const hoodTopY = woodDeckBotY(cabFrontZ - frontBow);
+      if (input.brandingStyle === 'vinyl-acrylic') {
+        isUpperHeaderZone = true;
+        brandZ = cabFrontZ - frontBow - 0.016;
+        brandY = (ledgeY + 0.05 + hoodTopY) / 2;
+        brandMaxW = 2.4;
+        brandMaxH = 0.6;
+        brandTravelUp = 0.04;
+        brandTravelDown = 0.04;
+        fullPanelW = 2.4;
+        fullPanelH = 0.6;
+      } else {
+        brandZ = cabFrontZ - frontBow - 0.018;
+        brandMaxW = 1.6;
+        brandMaxH = 1.6;
+        brandY = ledgeY - 0.05 - 0.4 - brandMaxH / 2;
+        brandTravelUp = 0.16;
+        brandTravelDown = isAda ? 0.25 : 0.55;
+        fullPanelW = cabW * 0.8;
+        fullPanelH = (ledgeY - upperStartY) * 0.85;
+      }
     } else if (archetype === 'wood-empire') {
       // Official CAD: Empire_Podium_Dimensions.pdf
       // Top: 25" W x 20.5" sloped D (47.5" F / 43" R) | Base Plinth: 24" W x 19" D
@@ -2447,13 +2707,19 @@ export function buildPodium3D(
       empStop.rotation.x = topSlope;
       lecternRoot.add(empStop);
 
-      // Exact Z along the forward-leaning front plank at 65% height
-      const empMidFrontZ = botFrontZ + (topFrontZ - botFrontZ) * 0.65;
-      brandZ = empMidFrontZ - 0.045;
-      brandY = wallStartY + (frontTopY - wallStartY) * 0.62;
-      brandMaxW = (topHW - topChamfer) * 1.65;
+      // Official Signage PDF p.5 — Empire: 4" down from underside of top cap, 13" W x 16" H max artwork area
+      // Align exact Z and forward-lean tilt angle flush onto the forward-leaning solid wood front plank!
+      const empFrontTopY = woodDeckBotY(topFrontZ);
+      brandMaxW = 1.3;
+      brandMaxH = 1.6;
+      brandY = empFrontTopY - 0.4 - brandMaxH / 2;
+      const empFrac = (brandY - wallStartY) / Math.max(0.5, empFrontTopY - wallStartY);
+      brandZ = botFrontZ + (topFrontZ - botFrontZ) * empFrac - 0.036;
+      brandTiltX = Math.atan2(botFrontZ - topFrontZ, empFrontTopY - wallStartY);
+      brandTravelUp = 0.16;
+      brandTravelDown = 0.55;
       fullPanelW = (botHW + topHW - botChamfer - topChamfer) * 0.9;
-      fullPanelH = (frontTopY - wallStartY) * 0.85;
+      fullPanelH = (empFrontTopY - wallStartY) * 0.85;
     } else if (archetype === 'wood-collegiate') {
       // Official CAD: Collegiate_Oak_Podium_Dimensions.pdf
       // Top / Upper Crown: 31.5" W x 23.25" D (46.5" F / 43.25" R) | Plinth: 28" W x 21" D
@@ -2643,11 +2909,31 @@ export function buildPodium3D(
         }
       }
 
-      brandZ = cabFrontZ - 0.036;
-      brandY = fMid;
-      brandMaxW = cabW * 0.64;
-      fullPanelW = cabW * 0.72;
-      fullPanelH = fH * 0.9;
+      // Official Signage PDF p.5 — Collegiate Oak:
+      // Zone A (Upper Logo / 'vinyl-acrylic'): 29.5" W x 3.5" H centered on upper front oak gallery apron
+      // Zone B (Lower Center Frame): 16" W x 16" H centered vertically & horizontally inside picture-frame molding
+      if (input.brandingStyle === 'vinyl-acrylic') {
+        isUpperHeaderZone = true;
+        const headerBotY = revealTopY + 0.06;
+        const headerTopY = woodDeckBotY(hoodFrontZ) + cadTopThickness;
+        brandZ = hoodFrontZ - 0.012;
+        brandY = (headerBotY + headerTopY) / 2;
+        brandMaxW = 2.95;
+        brandMaxH = 0.35;
+        brandTravelUp = 0.03;
+        brandTravelDown = 0.03;
+        fullPanelW = 2.95;
+        fullPanelH = 0.35;
+      } else {
+        brandZ = cabFrontZ - 0.016;
+        brandY = fMid;
+        brandMaxW = 1.6;
+        brandMaxH = 1.6;
+        brandTravelUp = 0.22;
+        brandTravelDown = 0.22;
+        fullPanelW = cabW * 0.72;
+        fullPanelH = fH * 0.9;
+      }
     } else if (archetype === 'wood-concierge') {
       // Official CAD: Concierge_Podium_Dimensions.pdf
       // Top / Cabinet: 25" W x 17" sloped D (47.5" F / 42" R), straight vertical walls
@@ -2759,9 +3045,13 @@ export function buildPodium3D(
       lockCylinder.position.set(0.14, doorTopY - 0.78, cabBackZ + 0.042);
       lecternRoot.add(lockCylinder);
 
-      brandZ = cabFrontZ - 0.025;
-      brandY = wheelY + 3.05;
-      brandMaxW = cabW * 0.72;
+      // Official Signage PDF p.5 — Concierge: 4" down from top edge, 16" W x 16" H max artwork area
+      brandZ = cabFrontZ - 0.012;
+      brandMaxW = 1.6;
+      brandMaxH = 1.6;
+      brandY = (woodDeckBotY(cabFrontZ) + cadTopThickness) - 0.4 - brandMaxH / 2;
+      brandTravelUp = 0.18;
+      brandTravelDown = 0.62;
       fullPanelW = cabW * 0.88;
       fullPanelH = (frontTopY - wallStartY) * 0.86;
     } else {
@@ -2862,9 +3152,13 @@ export function buildPodium3D(
       spkStop.rotation.x = topSlope;
       lecternRoot.add(spkStop);
 
-      brandZ = cabFrontZ - 0.025;
-      brandY = wheelY + 3.15;
-      brandMaxW = cabW * 0.72;
+      // Official Signage PDF p.6 — Speakers: 4" down from top edge, 16" W x 16" H max artwork area
+      brandZ = cabFrontZ - 0.012;
+      brandMaxW = 1.6;
+      brandMaxH = 1.6;
+      brandY = (woodDeckBotY(cabFrontZ) + cadTopThickness) - 0.4 - brandMaxH / 2;
+      brandTravelUp = 0.18;
+      brandTravelDown = 0.62;
       fullPanelW = cabW * 0.88;
       fullPanelH = (frontTopY - wallStartY) * 0.86;
     }
@@ -3071,20 +3365,33 @@ export function buildPodium3D(
     frontPanel.receiveShadow = true;
     lecternRoot.add(frontPanel);
 
-    brandZ = panelFrontZ - 0.022;
+    brandZ = panelFrontZ - 0.014;
     if (isVh1) {
-      brandY = colStartY + 4.0 * 0.62;
-      brandMaxW = 1.56;
-      brandMaxH = 1.24;
+      // Official Signage PDF p.4 — VH1: 4" down from top of 40.6" exposed panel, 16" W x 16" H max artwork area
+      const vh1PanelTopY = wheelY + 0.1 + 4.04;
+      brandMaxW = 1.6;
+      brandMaxH = 1.6;
+      brandY = vh1PanelTopY - 0.4 - brandMaxH / 2;
+      brandTravelUp = 0.18;
+      brandTravelDown = 0.65;
       fullPanelW = vh1BotInnerW - 0.02;
       fullPanelH = 3.92;
     } else if (isH2 || isH2W || isH2WMedia) {
-      brandY = colStartY + 4.0 * 0.62;
-      brandMaxW = Math.min(2.0, botInnerW * 0.84);
-      brandMaxH = 1.28;
+      // Official Signage PDF p.4 — H2 (18.9" x 41") & H2W family: 4" down from top of panel, 16" W x 16" H max artwork area
+      const alumPanelTopY = isH2 ? wheelY + 0.1 + 4.08 : panelTopY - topRailH;
+      brandMaxW = 1.6;
+      brandMaxH = 1.6;
+      brandY = alumPanelTopY - 0.4 - brandMaxH / 2;
+      brandTravelUp = 0.18;
+      brandTravelDown = 0.65;
       fullPanelW = botInnerW - 0.04;
       fullPanelH = isH2WMedia ? 3.95 : 3.98;
     } else {
+      brandMaxW = Math.min(1.6, (botInnerW + topInnerW) * 0.42);
+      brandMaxH = isWaterTable ? 1.1 : 1.6;
+      brandY = isWaterTable ? 1.75 : (panelTopY - topRailH) - 0.4 - brandMaxH / 2;
+      brandTravelUp = 0.16;
+      brandTravelDown = isWaterTable ? 0.3 : 0.55;
       fullPanelW = (botInnerW + topInnerW) * 0.46;
       fullPanelH = (panelTopY - colStartY - botRailH - topRailH) * 0.94;
     }
@@ -3528,46 +3835,58 @@ export function buildPodium3D(
   }
 
   // =========================================================================
-  // 5. 3D SIGNAGE / BRANDING SYSTEM (In-Place Zero-Flicker Resize & Vertical Shift)
+  // 5. 3D SIGNAGE / BRANDING SYSTEM (Exact CAD Sizing & Fixed Official Placement)
   // =========================================================================
   let liveLogoScale = THREE.MathUtils.clamp(input.logoScale ?? 1, 0.55, 1.45);
-  let liveLogoOffsetY = THREE.MathUtils.clamp(input.logoOffsetY ?? 0, -1, 1);
-  const maxVerticalTravel = Math.min(0.68, fullPanelH * 0.24);
 
   const brandingGroup = new THREE.Group();
   brandingGroup.position.set(0, brandY, brandZ);
-  brandingGroup.rotation.y = Math.PI; // Faces -Z (Audience Front)
+  brandingGroup.rotation.order = 'YXZ';
+  brandingGroup.rotation.set(brandTiltX, Math.PI, 0); // Faces -Z (Audience Front), tilted flush on angled fronts (Empire / Z)
   lecternRoot.add(brandingGroup);
 
   const style = input.brandingStyle;
   if (!hasDigitalScreen && style !== 'none') {
-    const plaqueW = Math.min(2.0, brandMaxW + 0.22);
-    const plaqueH = Math.min(1.18, brandMaxH);
-    const hasBuiltInCsPlaque = archetype === 'cs1' || archetype === 'cs2';
-    const isMovablePlaque =
-      !hasBuiltInCsPlaque && (style === 'vinyl-magnetic' || style === 'vinyl-acrylic');
+    const hasBuiltInCsPlaque = csUsesBuiltInSignPanel;
+    // Upper Logo on Collegiate (Zone A: 29.5"x3.5") & Executive (Zone A: 24"x6") renders directly as flush/dimensional
+    // header signage (NOT a floating clear acrylic box!)
+    const isFlushAcrylicHolder =
+      style === 'vinyl-acrylic' && !hasBuiltInCsPlaque && !isUpperHeaderZone;
+    const isMagbackPlate = style === 'vinyl-magnetic' && !hasBuiltInCsPlaque;
+    const isMovablePlaque = isMagbackPlate || isFlushAcrylicHolder;
+
+    // Exact CAD Plaque dimensions:
+    // - Acrylic Sign Holder: artwork area + 0.5" clear border per side (+0.10 total), capped safely within front panel width
+    // - Magnetic Plate (Magback): sized to exact artwork bounds (up to 16"x12" / brandMaxW x brandMaxH)
+    const plaqueW = isFlushAcrylicHolder
+      ? Math.min(fullPanelW + 0.1, brandMaxW + 0.1)
+      : Math.min(fullPanelW, brandMaxW);
+    const plaqueH = isFlushAcrylicHolder
+      ? Math.min(brandMaxH + 0.1, 1.55)
+      : Math.min(brandMaxH, Math.max(0.95, brandMaxW * 0.78));
 
     const plaqueMoveGroup = new THREE.Group();
-    plaqueMoveGroup.position.y = isMovablePlaque ? liveLogoOffsetY * maxVerticalTravel * 0.82 : 0;
+    plaqueMoveGroup.position.y = 0;
     brandingGroup.add(plaqueMoveGroup);
 
-    if (style === 'vinyl-magnetic' && !hasBuiltInCsPlaque) {
+    if (isMagbackPlate) {
       const magMat = new THREE.MeshStandardMaterial({
         color: '#f8fafc',
         roughness: 0.45,
         metalness: 0.05,
       });
-      disposables.push(magMat);
-      const plate = new THREE.Mesh(new THREE.BoxGeometry(plaqueW, plaqueH, 0.025), magMat);
-      plate.position.set(0, 0, 0.018);
+      const magGeo = new THREE.BoxGeometry(plaqueW, plaqueH, 0.025);
+      disposables.push(magMat, magGeo);
+      const plate = new THREE.Mesh(magGeo, magMat);
+      plate.position.set(0, 0, 0.016);
       plate.castShadow = true;
       plate.receiveShadow = true;
       plaqueMoveGroup.add(plate);
-    } else if (style === 'vinyl-acrylic' && !hasBuiltInCsPlaque) {
+    } else if (isFlushAcrylicHolder) {
       const plaqueGeo = new THREE.BoxGeometry(plaqueW, plaqueH, 0.036);
       disposables.push(plaqueGeo);
       const plaque = new THREE.Mesh(plaqueGeo, mats.clearAcrylic);
-      plaque.position.set(0, 0, 0.055);
+      plaque.position.set(0, 0, 0.052);
       plaque.renderOrder = 3;
       plaqueMoveGroup.add(plaque);
 
@@ -3575,15 +3894,15 @@ export function buildPodium3D(
       plaqueEdges.position.copy(plaque.position);
       plaqueMoveGroup.add(plaqueEdges);
 
-      const standoffGeo = new THREE.CylinderGeometry(0.038, 0.038, 0.09, 18);
+      const standoffGeo = new THREE.CylinderGeometry(0.038, 0.038, 0.088, 18);
       disposables.push(standoffGeo);
-      const sx = plaqueW * 0.43;
-      const sy = plaqueH * 0.4;
+      const sx = plaqueW * 0.44;
+      const sy = plaqueH * 0.41;
       for (const ox of [-sx, sx]) {
         for (const oy of [-sy, sy]) {
           const pin = new THREE.Mesh(standoffGeo, mats.chrome);
           pin.rotation.x = Math.PI / 2;
-          pin.position.set(ox, oy, 0.045);
+          pin.position.set(ox, oy, 0.042);
           pin.castShadow = true;
           plaqueMoveGroup.add(pin);
         }
@@ -3599,7 +3918,7 @@ export function buildPodium3D(
       });
       disposables.push(wrapMat);
       if (isVh1) {
-        // Tapered trapezoidal vinyl panel wrap custom-cut to the 15"->21" VH1 front panel
+        // Tapered trapezoidal vinyl panel wrap custom-cut to the 15.4"->21.3" VH1 front panel
         const halfH = fullPanelH / 2;
         const wrapShape = new THREE.Shape();
         wrapShape.moveTo(-0.74, -halfH);
@@ -3610,11 +3929,13 @@ export function buildPodium3D(
         const wrapGeo = new THREE.ShapeGeometry(wrapShape);
         disposables.push(wrapGeo);
         const wrapMesh = new THREE.Mesh(wrapGeo, wrapMat);
-        wrapMesh.position.set(0, wheelY + 0.1 + 2.02 - brandY, 0.014);
+        wrapMesh.position.set(0, wheelY + 0.1 + 2.02 - brandY, 0.012);
         brandingGroup.add(wrapMesh);
       } else {
-        const wrapMesh = new THREE.Mesh(new THREE.PlaneGeometry(fullPanelW, fullPanelH), wrapMat);
-        wrapMesh.position.set(0, wheelY + bodyH * 0.5 - brandY, 0.015);
+        const wrapGeo = new THREE.PlaneGeometry(fullPanelW, fullPanelH);
+        disposables.push(wrapGeo);
+        const wrapMesh = new THREE.Mesh(wrapGeo, wrapMat);
+        wrapMesh.position.set(0, wheelY + bodyH * 0.5 - brandY, 0.012);
         brandingGroup.add(wrapMesh);
       }
     }
@@ -3623,58 +3944,50 @@ export function buildPodium3D(
     let baseLw = 0;
     let baseLh = 0;
 
-    const boundW = isMovablePlaque ? plaqueW * 0.9 : fullPanelW * 0.88;
-    const boundH = isMovablePlaque ? plaqueH * 0.88 : fullPanelH * 0.65;
+    // Hard physical Maximum Artwork Area bounds straight from Signage Sizing - Placement.pdf
+    const boundW = isMovablePlaque ? Math.min(brandMaxW, plaqueW - 0.08) : brandMaxW;
+    const boundH = isMovablePlaque ? Math.min(brandMaxH, plaqueH - 0.08) : brandMaxH;
 
-    const applyPhysicalLogoTransform = (nextScale: number, nextOffsetY: number) => {
+    const applyPhysicalLogoTransform = (nextScale: number, _nextOffsetY: number) => {
       liveLogoScale = THREE.MathUtils.clamp(nextScale, 0.55, 1.45);
-      liveLogoOffsetY = THREE.MathUtils.clamp(nextOffsetY, -1, 1);
-
-      const shiftY = liveLogoOffsetY * maxVerticalTravel;
-      const plaqueShiftY = isMovablePlaque ? shiftY * 0.82 : 0;
-      plaqueMoveGroup.position.y = plaqueShiftY;
+      plaqueMoveGroup.position.y = 0;
 
       if (!logoMeshGroup || baseLw <= 0 || baseLh <= 0) return;
 
+      // Never allow logo to exceed the official Maximum Artwork Area (boundW x boundH)
       const maxScaleW = boundW / baseLw;
       const maxScaleH = boundH / baseLh;
       const effScale = Math.min(liveLogoScale, maxScaleW, maxScaleH);
       logoMeshGroup.scale.set(effScale, effScale, 1);
 
-      const scaledH = baseLh * effScale;
-      const logoY = hasBuiltInCsPlaque
-        ? liveLogoOffsetY * Math.max(0.06, (plaqueH - scaledH) * 0.42)
-        : isMovablePlaque
-          ? plaqueShiftY
-          : shiftY;
-      logoMeshGroup.position.y = logoY;
+      // Locked strictly centered inside the official PDF Maximum Artwork Area
+      logoMeshGroup.position.y = 0;
     };
 
     logoTransformUpdaters.push(applyPhysicalLogoTransform);
 
     if (input.logoDataUrl) {
+      const renderAsDimensional = style === 'dimensional' || isUpperHeaderZone;
       const zOffset = hasBuiltInCsPlaque
         ? 0.022
-        : style === 'vinyl-acrylic'
-          ? 0.082
-          : style === 'dimensional'
-            ? 0.026
-            : style === 'vinyl-magnetic'
-              ? 0.036
+        : isFlushAcrylicHolder
+          ? 0.078
+          : renderAsDimensional
+            ? 0.024
+            : isMagbackPlate
+              ? 0.034
               : style === 'vinyl-panel'
-                ? 0.022
-                : style === 'vinyl-direct'
-                  ? 0.014
-                  : 0.014;
+                ? 0.02
+                : 0.012;
 
       const cancelLogo = buildLogoCanvasTexture(
         input.logoDataUrl,
         {
           removeWhiteBg:
-            style === 'dimensional' ||
+            renderAsDimensional ||
             style === 'vinyl-direct' ||
             style === 'laser-engraved' ||
-            style === 'vinyl-acrylic' ||
+            isFlushAcrylicHolder ||
             hasBuiltInCsPlaque,
           laserMode: style === 'laser-engraved',
           maxAnisotropy: input.maxAnisotropy,
@@ -3682,14 +3995,31 @@ export function buildPodium3D(
         ({ texture, aspect }) => {
           disposables.push(texture);
 
-          const baseMaxW =
-            style === 'vinyl-panel' && !hasBuiltInCsPlaque ? fullPanelW * 0.78 : plaqueW * 0.76;
-          const baseMaxH =
-            style === 'vinyl-panel' && !hasBuiltInCsPlaque ? fullPanelH * 0.34 : plaqueH * 0.72;
-          baseLw = baseMaxW;
+          // Authentic Podium Pros Artwork Proportions inside the exact CAD Maximum Artwork Area:
+          // - Wide logos (aspect > 1.15): up to full boundW x 0.78*boundH (e.g. 16"x12" on a 16"x16" zone)
+          // - Tall logos (aspect < 0.87): up to 0.78*boundW x full boundH (e.g. 12"x16" on a 16"x16" zone)
+          // - Standard / square logos: ~78% of max box at 100% slider (e.g. 12.5"x12.5" on 16"x16", scalable up to 16"x16" max!)
+          // - Upper Header strips (29.5"x3.5", 24"x6") & CS Sign Panels: fit ~88% of max artwork box at 100% slider
+          let targetW: number;
+          let targetH: number;
+          if (isUpperHeaderZone || hasBuiltInCsPlaque || archetype === 'ada-accessible') {
+            targetW = boundW * 0.88;
+            targetH = boundH * 0.86;
+          } else if (aspect > 1.15) {
+            targetW = boundW * 0.94;
+            targetH = boundH * 0.76;
+          } else if (aspect < 0.87) {
+            targetW = boundW * 0.76;
+            targetH = boundH * 0.94;
+          } else {
+            targetW = boundW * 0.78;
+            targetH = boundH * 0.78;
+          }
+
+          baseLw = targetW;
           baseLh = baseLw / aspect;
-          if (baseLh > baseMaxH) {
-            baseLh = baseMaxH;
+          if (baseLh > targetH) {
+            baseLh = targetH;
             baseLw = baseLh * aspect;
           }
 
@@ -3699,7 +4029,7 @@ export function buildPodium3D(
           logoMeshGroup = new THREE.Group();
           brandingGroup.add(logoMeshGroup);
 
-          if (style === 'dimensional') {
+          if (renderAsDimensional) {
             const shadowMat = new THREE.MeshBasicMaterial({
               color: '#000000',
               map: texture,
@@ -3754,8 +4084,8 @@ export function buildPodium3D(
           logoPlane.renderOrder = 4;
           logoMeshGroup.add(logoPlane);
 
-          // Apply latest scale & vertical offset immediately on load
-          applyPhysicalLogoTransform(liveLogoScale, liveLogoOffsetY);
+          // Apply latest scale immediately on load (vertical placement is fixed to official CAD center)
+          applyPhysicalLogoTransform(liveLogoScale, 0);
           input.onAsyncTextureReady();
         }
       );

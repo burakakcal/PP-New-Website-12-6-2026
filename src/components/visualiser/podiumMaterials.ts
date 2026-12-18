@@ -10,66 +10,89 @@ export interface WoodTextureCache {
   dispose(): void;
 }
 
+const BRUSHED_METAL_CANVAS_CACHE = new Map<
+  string,
+  { colorCanvas: HTMLCanvasElement; roughCanvas: HTMLCanvasElement }
+>();
+const KOMOTEX_CANVAS_CACHE = new Map<string, HTMLCanvasElement>();
+const FALLBACK_WOOD_CANVAS_CACHE = new Map<string, HTMLCanvasElement>();
+const HARDWOOD_CANVAS_CACHE = new Map<
+  string,
+  { colorCanvas: HTMLCanvasElement; bumpCanvas: HTMLCanvasElement }
+>();
+const LOGO_CANVAS_CACHE = new Map<
+  string,
+  { canvas: HTMLCanvasElement; aspect: number }
+>();
+
 /**
- * Procedural horizontal brushed aluminum albedo + roughness textures.
+ * Procedural horizontal brushed aluminum albedo + roughness textures (cached backing canvases).
  */
 function createBrushedMetalTextures(
   baseHex: string,
   grainStrength: number,
   maxAnisotropy: number
 ): { map: THREE.CanvasTexture; roughnessMap: THREE.CanvasTexture } {
-  const w = 512;
-  const h = 512;
+  const cacheKey = `${baseHex}|${grainStrength}`;
+  let pair = BRUSHED_METAL_CANVAS_CACHE.get(cacheKey);
 
-  const colorCanvas = document.createElement('canvas');
-  colorCanvas.width = w;
-  colorCanvas.height = h;
-  const cctx = colorCanvas.getContext('2d')!;
-  cctx.fillStyle = baseHex;
-  cctx.fillRect(0, 0, w, h);
+  if (!pair) {
+    const w = 256;
+    const h = 256;
 
-  // Subtle vertical sheen gradient
-  const grad = cctx.createLinearGradient(0, 0, w, 0);
-  grad.addColorStop(0, 'rgba(255,255,255,0.06)');
-  grad.addColorStop(0.32, 'rgba(255,255,255,0.16)');
-  grad.addColorStop(0.55, 'rgba(0,0,0,0.05)');
-  grad.addColorStop(0.85, 'rgba(255,255,255,0.1)');
-  grad.addColorStop(1, 'rgba(0,0,0,0.06)');
-  cctx.fillStyle = grad;
-  cctx.fillRect(0, 0, w, h);
+    const colorCanvas = document.createElement('canvas');
+    colorCanvas.width = w;
+    colorCanvas.height = h;
+    const cctx = colorCanvas.getContext('2d')!;
+    cctx.fillStyle = baseHex;
+    cctx.fillRect(0, 0, w, h);
 
-  // Fine horizontal brushed striations
-  const roughCanvas = document.createElement('canvas');
-  roughCanvas.width = w;
-  roughCanvas.height = h;
-  const rctx = roughCanvas.getContext('2d')!;
-  rctx.fillStyle = '#484848';
-  rctx.fillRect(0, 0, w, h);
+    // Subtle vertical sheen gradient
+    const grad = cctx.createLinearGradient(0, 0, w, 0);
+    grad.addColorStop(0, 'rgba(255,255,255,0.06)');
+    grad.addColorStop(0.32, 'rgba(255,255,255,0.16)');
+    grad.addColorStop(0.55, 'rgba(0,0,0,0.05)');
+    grad.addColorStop(0.85, 'rgba(255,255,255,0.1)');
+    grad.addColorStop(1, 'rgba(0,0,0,0.06)');
+    cctx.fillStyle = grad;
+    cctx.fillRect(0, 0, w, h);
 
-  let seed = 1337;
-  const rand = () => {
-    seed = (seed * 16807) % 2147483647;
-    return (seed - 1) / 2147483646;
-  };
+    // Fine horizontal brushed striations
+    const roughCanvas = document.createElement('canvas');
+    roughCanvas.width = w;
+    roughCanvas.height = h;
+    const rctx = roughCanvas.getContext('2d')!;
+    rctx.fillStyle = '#484848';
+    rctx.fillRect(0, 0, w, h);
 
-  for (let y = 0; y < h; y++) {
-    const v = rand();
-    const alpha = v * grainStrength;
-    cctx.fillStyle = v > 0.5 ? `rgba(255,255,255,${alpha})` : `rgba(15,20,30,${alpha * 0.8})`;
-    cctx.fillRect(0, y, w, 1);
+    let seed = 1337;
+    const rand = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
 
-    const rv = Math.floor(55 + v * 58);
-    rctx.fillStyle = `rgb(${rv},${rv},${rv})`;
-    rctx.fillRect(0, y, w, 1);
+    for (let y = 0; y < h; y++) {
+      const v = rand();
+      const alpha = v * grainStrength;
+      cctx.fillStyle = v > 0.5 ? `rgba(255,255,255,${alpha})` : `rgba(15,20,30,${alpha * 0.8})`;
+      cctx.fillRect(0, y, w, 1);
+
+      const rv = Math.floor(55 + v * 58);
+      rctx.fillStyle = `rgb(${rv},${rv},${rv})`;
+      rctx.fillRect(0, y, w, 1);
+    }
+
+    pair = { colorCanvas, roughCanvas };
+    BRUSHED_METAL_CANVAS_CACHE.set(cacheKey, pair);
   }
 
-  const map = new THREE.CanvasTexture(colorCanvas);
+  const map = new THREE.CanvasTexture(pair.colorCanvas);
   map.colorSpace = THREE.SRGBColorSpace;
   map.wrapS = THREE.RepeatWrapping;
   map.wrapT = THREE.RepeatWrapping;
   map.anisotropy = maxAnisotropy;
 
-  const roughnessMap = new THREE.CanvasTexture(roughCanvas);
+  const roughnessMap = new THREE.CanvasTexture(pair.roughCanvas);
   roughnessMap.wrapS = THREE.RepeatWrapping;
   roughnessMap.wrapT = THREE.RepeatWrapping;
   roughnessMap.anisotropy = maxAnisotropy;
@@ -78,29 +101,52 @@ function createBrushedMetalTextures(
 }
 
 /**
- * Procedural Komotex textured matte polymer micro-grain.
+ * Procedural Komotex textured matte polymer micro-grain (fast ImageData + cached canvas).
  */
 function createKomotexTexture(baseHex: string, maxAnisotropy: number): THREE.CanvasTexture {
-  const size = 256;
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = baseHex;
-  ctx.fillRect(0, 0, size, size);
+  let canvas = KOMOTEX_CANVAS_CACHE.get(baseHex);
+  if (!canvas) {
+    const size = 256;
+    canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d')!;
+    const clean = baseHex.replace('#', '');
+    const br = parseInt(clean.slice(0, 2), 16) || 28;
+    const bg = parseInt(clean.slice(2, 4), 16) || 31;
+    const bb = parseInt(clean.slice(4, 6), 16) || 38;
 
-  let seed = 4201;
-  const rand = () => {
-    seed = (seed * 16807) % 2147483647;
-    return (seed - 1) / 2147483646;
-  };
+    const img = ctx.createImageData(size, size);
+    const data = img.data;
+    for (let i = 0; i < data.length; i += 4) {
+      data[i] = br;
+      data[i + 1] = bg;
+      data[i + 2] = bb;
+      data[i + 3] = 255;
+    }
 
-  for (let i = 0; i < 6500; i++) {
-    const x = Math.floor(rand() * size);
-    const y = Math.floor(rand() * size);
-    const bright = rand() > 0.5;
-    ctx.fillStyle = bright ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.09)';
-    ctx.fillRect(x, y, 2, 2);
+    let seed = 4201;
+    const rand = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+
+    for (let i = 0; i < 6500; i++) {
+      const x = Math.floor(rand() * (size - 1));
+      const y = Math.floor(rand() * (size - 1));
+      const bright = rand() > 0.5;
+      const delta = bright ? 15 : -18;
+      for (let dy = 0; dy < 2; dy++) {
+        for (let dx = 0; dx < 2; dx++) {
+          const idx = ((y + dy) * size + (x + dx)) * 4;
+          data[idx] = Math.max(0, Math.min(255, data[idx] + delta));
+          data[idx + 1] = Math.max(0, Math.min(255, data[idx + 1] + delta));
+          data[idx + 2] = Math.max(0, Math.min(255, data[idx + 2] + delta));
+        }
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    KOMOTEX_CANVAS_CACHE.set(baseHex, canvas);
   }
 
   const tex = new THREE.CanvasTexture(canvas);
@@ -113,23 +159,27 @@ function createKomotexTexture(baseHex: string, maxAnisotropy: number): THREE.Can
 }
 
 /**
- * Procedural hardwood fallback texture when a local swatch is still loading.
+ * Procedural hardwood fallback texture (cached backing canvas).
  */
 function createProceduralWoodTexture(baseHex: string, maxAnisotropy: number): THREE.CanvasTexture {
-  const w = 512;
-  const h = 512;
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext('2d')!;
+  let canvas = FALLBACK_WOOD_CANVAS_CACHE.get(baseHex);
+  if (!canvas) {
+    const w = 256;
+    const h = 256;
+    canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d')!;
 
-  ctx.fillStyle = baseHex;
-  ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = baseHex;
+    ctx.fillRect(0, 0, w, h);
 
-  for (let x = 0; x < w; x += 2) {
-    const wave = Math.sin(x * 0.06) * 0.5 + Math.sin(x * 0.19) * 0.3 + Math.cos(x * 0.03) * 0.2;
-    ctx.fillStyle = wave > 0 ? `rgba(255,220,180,${wave * 0.07})` : `rgba(18,8,2,${-wave * 0.16})`;
-    ctx.fillRect(x, 0, 2, h);
+    for (let x = 0; x < w; x += 2) {
+      const wave = Math.sin(x * 0.12) * 0.5 + Math.sin(x * 0.38) * 0.3 + Math.cos(x * 0.06) * 0.2;
+      ctx.fillStyle = wave > 0 ? `rgba(255,220,180,${wave * 0.07})` : `rgba(18,8,2,${-wave * 0.16})`;
+      ctx.fillRect(x, 0, 2, h);
+    }
+    FALLBACK_WOOD_CANVAS_CACHE.set(baseHex, canvas);
   }
 
   const tex = new THREE.CanvasTexture(canvas);
@@ -437,142 +487,152 @@ function resolveWoodPalette(swatchHex: string, textureUrl?: string): WoodStainPa
 }
 
 /**
- * High-resolution 1024x1024 procedural satin hardwood PBR albedo + pore bump map.
+ * High-speed 512x512 procedural satin hardwood PBR albedo + pore bump map (module-cached).
  * Renders crisp architectural vertical veneer planks with organic cathedral grain,
- * fine fibrous wood pores, and zero blurry thumbnail stretching or mirror seams.
+ * fine fibrous wood pores, and zero main-thread stutter.
  */
 function createProceduralHardwoodPBR(
+  cacheKey: string,
   palette: WoodStainPalette,
   maxAnisotropy: number,
   seedOffset = 0
 ): { map: THREE.CanvasTexture; bumpMap: THREE.CanvasTexture } {
-  const w = 1024;
-  const h = 1024;
+  let pair = HARDWOOD_CANVAS_CACHE.get(cacheKey);
 
-  const colorCanvas = document.createElement('canvas');
-  colorCanvas.width = w;
-  colorCanvas.height = h;
-  const cctx = colorCanvas.getContext('2d')!;
-  const cImg = cctx.createImageData(w, h);
-  const cData = cImg.data;
+  if (!pair) {
+    const w = 512;
+    const h = 512;
 
-  const bumpCanvas = document.createElement('canvas');
-  bumpCanvas.width = w;
-  bumpCanvas.height = h;
-  const bctx = bumpCanvas.getContext('2d')!;
-  const bImg = bctx.createImageData(w, h);
-  const bData = bImg.data;
+    const colorCanvas = document.createElement('canvas');
+    colorCanvas.width = w;
+    colorCanvas.height = h;
+    const cctx = colorCanvas.getContext('2d')!;
+    const cImg = cctx.createImageData(w, h);
+    const cData = cImg.data;
 
-  // Book-matched architectural veneer plank definitions (4 subtle vertical planks)
-  const plankCount = 4;
-  const plankW = w / plankCount;
-  const plankSeeds = [
-    { tone: 0.97, cx: 0.44, cy: 0.36, freq: 11.5, phase: 0.7 + seedOffset },
-    { tone: 1.02, cx: 0.56, cy: 0.64, freq: 13.0, phase: 2.3 + seedOffset },
-    { tone: 0.99, cx: 0.48, cy: 0.42, freq: 12.2, phase: 4.1 + seedOffset },
-    { tone: 1.01, cx: 0.52, cy: 0.58, freq: 11.8, phase: 5.5 + seedOffset },
-  ];
+    const bumpCanvas = document.createElement('canvas');
+    bumpCanvas.width = w;
+    bumpCanvas.height = h;
+    const bctx = bumpCanvas.getContext('2d')!;
+    const bImg = bctx.createImageData(w, h);
+    const bData = bImg.data;
 
-  // Fast deterministic pseudo-noise for fine vertical fibers
-  const hash = (x: number, y: number) => {
-    const n = Math.sin(x * 127.1 + y * 311.7 + seedOffset * 19.3) * 43758.5453;
-    return n - Math.floor(n);
-  };
+    // Book-matched architectural veneer plank definitions (4 subtle vertical planks)
+    const plankCount = 4;
+    const plankW = w / plankCount;
+    const plankSeeds = [
+      { tone: 0.97, cx: 0.44, cy: 0.36, freq: 11.5 * Math.PI, phase: 0.7 + seedOffset },
+      { tone: 1.02, cx: 0.56, cy: 0.64, freq: 13.0 * Math.PI, phase: 2.3 + seedOffset },
+      { tone: 0.99, cx: 0.48, cy: 0.42, freq: 12.2 * Math.PI, phase: 4.1 + seedOffset },
+      { tone: 1.01, cx: 0.52, cy: 0.58, freq: 11.8 * Math.PI, phase: 5.5 + seedOffset },
+    ];
 
-  // Precompute subtle per-column fiber offsets for speed
-  const colFiber = new Float32Array(w);
-  for (let x = 0; x < w; x++) {
-    colFiber[x] =
-      Math.sin(x * 0.21 + seedOffset) * 0.35 +
-      Math.sin(x * 0.63 + seedOffset * 2.1) * 0.25 +
-      (hash(x, 1) - 0.5) * 0.55;
-  }
+    // Ultra-fast integer bit-hash (replaces per-pixel Math.sin hash)
+    const seedInt = (seedOffset * 7919) | 0;
+    const fastHash = (x: number, y: number) => {
+      let n = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + seedInt) | 0;
+      n = Math.imul(n ^ (n >>> 13), 1274126177);
+      return ((n ^ (n >>> 16)) >>> 0) * 2.3283064365386963e-10;
+    };
 
-  const [br, bg, bb] = palette.base;
-  const [dr, dg, db] = palette.dark;
-  const [lr, lg, lb] = palette.light;
-
-  for (let y = 0; y < h; y++) {
-    const ny = y / h;
-    const yWaveA = Math.sin(ny * Math.PI * 2 + seedOffset) * 0.045;
-    const yWaveB = Math.sin(ny * Math.PI * 6 + 1.4) * 0.015;
-
+    const colFiber = new Float32Array(w);
+    const colLocalX = new Float32Array(w);
+    const colPlankIdx = new Uint8Array(w);
+    const colSeamShade = new Float32Array(w);
     for (let x = 0; x < w; x++) {
-      const pIdx = Math.min(plankCount - 1, Math.floor(x / plankW));
-      const p = plankSeeds[pIdx];
-      const localX = (x - pIdx * plankW) / plankW; // 0..1 within plank
-
-      // Subtle architectural veneer seam (only 1-2px hairline)
-      const edgeDist = Math.min(localX, 1 - localX) * plankW;
-      const seamShade = edgeDist < 1.5 ? 0.9 : 1.0;
-
-      // Elongated cathedral arch grain (100% vertically periodic so tall cabinets tile with zero seam)
-      const dx = (localX - p.cx) * 2.4 + yWaveA + yWaveB;
-      const dy = Math.sin((ny - p.cy) * Math.PI) * 0.42;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-
-      const warp =
-        Math.sin(ny * Math.PI * 2 + localX * Math.PI * 2 + p.phase) * 0.08 +
-        Math.sin(ny * Math.PI * 6 + p.phase) * 0.025;
-      const ringVal = Math.sin((dist + warp) * p.freq * Math.PI);
-      // Shape ring curve: narrow darker latewood bands, wider smoother earlywood
-      const grain = Math.pow(0.5 + 0.5 * ringVal, 1.85);
-
-      // Fine open wood pores (vertical micro-streaks)
-      const fiber = colFiber[x];
-      const porePulse = hash(x >> 1, y >> 3);
-      const isPore = porePulse > 0.91 ? (porePulse - 0.91) * 9.0 : 0;
-
-      // Blend base, dark latewood, and warm light earlywood
-      const t = (grain - 0.5) * palette.ringContrast + fiber * 0.08;
-      let r: number;
-      let g: number;
-      let b: number;
-      if (t < 0) {
-        const k = Math.min(1, -t * 1.45);
-        r = br + (dr - br) * k;
-        g = bg + (dg - bg) * k;
-        b = bb + (db - bb) * k;
-      } else {
-        const k = Math.min(1, t * 1.25);
-        r = br + (lr - br) * k;
-        g = bg + (lg - bg) * k;
-        b = bb + (lb - bb) * k;
-      }
-
-      // Apply delicate open-pore darkening & subtle plank tone shift
-      const poreFactor = 1 - isPore * palette.poreStrength;
-      const shade = p.tone * seamShade * poreFactor;
-
-      const idx = (y * w + x) * 4;
-      cData[idx] = Math.max(0, Math.min(255, Math.round(r * shade)));
-      cData[idx + 1] = Math.max(0, Math.min(255, Math.round(g * shade)));
-      cData[idx + 2] = Math.max(0, Math.min(255, Math.round(b * shade)));
-      cData[idx + 3] = 255;
-
-      // Bump height: smooth earlywood = 148, subtle latewood = 122, micro-pores = 70
-      const bump = Math.max(
-        0,
-        Math.min(255, Math.round(138 + grain * 18 + fiber * 10 - isPore * 62))
-      );
-      bData[idx] = bump;
-      bData[idx + 1] = bump;
-      bData[idx + 2] = bump;
-      bData[idx + 3] = 255;
+      colFiber[x] =
+        Math.sin(x * 0.42 + seedOffset) * 0.35 +
+        Math.sin(x * 1.26 + seedOffset * 2.1) * 0.25 +
+        (fastHash(x, 1) - 0.5) * 0.55;
+      const pIdx = Math.min(plankCount - 1, (x / plankW) | 0);
+      colPlankIdx[x] = pIdx;
+      const lx = (x - pIdx * plankW) / plankW;
+      colLocalX[x] = lx;
+      const edgeDist = Math.min(lx, 1 - lx) * plankW;
+      colSeamShade[x] = edgeDist < 1.2 ? 0.9 : 1.0;
     }
+
+    const [br, bg, bb] = palette.base;
+    const [dr, dg, db] = palette.dark;
+    const [lr, lg, lb] = palette.light;
+    const TWO_PI = Math.PI * 2;
+
+    for (let y = 0; y < h; y++) {
+      const ny = y / h;
+      const yWave = Math.sin(ny * TWO_PI + seedOffset) * 0.045 + Math.sin(ny * Math.PI * 6 + 1.4) * 0.015;
+      const nyTwoPi = ny * TWO_PI;
+      const nySixPi = ny * Math.PI * 6;
+      const py = y >> 2;
+
+      for (let x = 0; x < w; x++) {
+        const p = plankSeeds[colPlankIdx[x]];
+        const localX = colLocalX[x];
+
+        // Elongated cathedral arch grain (100% vertically periodic so tall cabinets tile with zero seam)
+        const dx = (localX - p.cx) * 2.4 + yWave;
+        const dy = Math.sin((ny - p.cy) * Math.PI) * 0.42;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+
+        const warp =
+          Math.sin(nyTwoPi + localX * TWO_PI + p.phase) * 0.08 +
+          Math.sin(nySixPi + p.phase) * 0.025;
+        const g0 = 0.5 + 0.5 * Math.sin((dist + warp) * p.freq);
+        const grain = g0 * g0;
+
+        // Fine open wood pores (vertical micro-streaks)
+        const fiber = colFiber[x];
+        const porePulse = fastHash(x, py);
+        const isPore = porePulse > 0.91 ? (porePulse - 0.91) * 9.0 : 0;
+
+        const t = (grain - 0.5) * palette.ringContrast + fiber * 0.08;
+        let r: number;
+        let g: number;
+        let b: number;
+        if (t < 0) {
+          const k = -t * 1.45 > 1 ? 1 : -t * 1.45;
+          r = br + (dr - br) * k;
+          g = bg + (dg - bg) * k;
+          b = bb + (db - bb) * k;
+        } else {
+          const k = t * 1.25 > 1 ? 1 : t * 1.25;
+          r = br + (lr - br) * k;
+          g = bg + (lg - bg) * k;
+          b = bb + (lb - bb) * k;
+        }
+
+        const shade = p.tone * colSeamShade[x] * (1 - isPore * palette.poreStrength);
+        const idx = (y * w + x) * 4;
+        const cr = (r * shade + 0.5) | 0;
+        const cg = (g * shade + 0.5) | 0;
+        const cb = (b * shade + 0.5) | 0;
+        cData[idx] = cr < 0 ? 0 : cr > 255 ? 255 : cr;
+        cData[idx + 1] = cg < 0 ? 0 : cg > 255 ? 255 : cg;
+        cData[idx + 2] = cb < 0 ? 0 : cb > 255 ? 255 : cb;
+        cData[idx + 3] = 255;
+
+        const bump = (138 + grain * 18 + fiber * 10 - isPore * 62 + 0.5) | 0;
+        const bv = bump < 0 ? 0 : bump > 255 ? 255 : bump;
+        bData[idx] = bv;
+        bData[idx + 1] = bv;
+        bData[idx + 2] = bv;
+        bData[idx + 3] = 255;
+      }
+    }
+
+    cctx.putImageData(cImg, 0, 0);
+    bctx.putImageData(bImg, 0, 0);
+    pair = { colorCanvas, bumpCanvas };
+    HARDWOOD_CANVAS_CACHE.set(cacheKey, pair);
   }
 
-  cctx.putImageData(cImg, 0, 0);
-  bctx.putImageData(bImg, 0, 0);
-
-  const map = new THREE.CanvasTexture(colorCanvas);
+  const map = new THREE.CanvasTexture(pair.colorCanvas);
   map.colorSpace = THREE.SRGBColorSpace;
   map.wrapS = THREE.RepeatWrapping;
   map.wrapT = THREE.RepeatWrapping;
   map.anisotropy = maxAnisotropy;
   map.needsUpdate = true;
 
-  const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+  const bumpMap = new THREE.CanvasTexture(pair.bumpCanvas);
   bumpMap.wrapS = THREE.RepeatWrapping;
   bumpMap.wrapT = THREE.RepeatWrapping;
   bumpMap.anisotropy = maxAnisotropy;
@@ -592,7 +652,7 @@ function createProceduralHardwoodPBR(
 
     const palette = resolveWoodPalette(swatchHex, textureUrl);
     const seed = key.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0) % 17;
-    const { map, bumpMap } = createProceduralHardwoodPBR(palette, ctx.maxAnisotropy, seed);
+    const { map, bumpMap } = createProceduralHardwoodPBR(key, palette, ctx.maxAnisotropy, seed);
     trackTex(map);
     trackTex(bumpMap);
 
@@ -648,6 +708,25 @@ export function buildLogoCanvasTexture(
   },
   onReady: (result: { texture: THREE.CanvasTexture; aspect: number }) => void
 ): () => void {
+  const makeTex = (canvas: HTMLCanvasElement) => {
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = options.maxAnisotropy;
+    texture.minFilter = THREE.LinearMipmapLinearFilter;
+    texture.magFilter = THREE.LinearFilter;
+    texture.generateMipmaps = true;
+    texture.needsUpdate = true;
+    return texture;
+  };
+
+  const cacheKey = `${logoUrl}|${options.removeWhiteBg ? 1 : 0}|${options.laserMode ? 1 : 0}`;
+  const cached = LOGO_CANVAS_CACHE.get(cacheKey);
+  if (cached) {
+    // Instant zero-flicker synchronous hit (skips Image decode & pixel scan completely)
+    onReady({ texture: makeTex(cached.canvas), aspect: cached.aspect });
+    return () => {};
+  }
+
   let cancelled = false;
   const img = new Image();
   img.crossOrigin = 'anonymous';
@@ -655,7 +734,7 @@ export function buildLogoCanvasTexture(
     if (cancelled) return;
     const natW = img.naturalWidth || 512;
     const natH = img.naturalHeight || 512;
-    const maxDim = 1024;
+    const maxDim = 768;
     const scale = Math.min(1, maxDim / Math.max(natW, natH));
     const w = Math.max(32, Math.round(natW * scale));
     const h = Math.max(32, Math.round(natH * scale));
@@ -687,47 +766,48 @@ export function buildLogoCanvasTexture(
       }
       const stripWhite = options.removeWhiteBg && whiteCorners >= 3;
 
-      for (let i = 0; i < data.length; i += 4) {
-        const r = data[i];
-        const g = data[i + 1];
-        const b = data[i + 2];
-        const a = data[i + 3];
-        if (a === 0) continue;
+      if (stripWhite || options.laserMode) {
+        for (let i = 0; i < data.length; i += 4) {
+          const a = data[i + 3];
+          if (a === 0) continue;
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
 
-        if (stripWhite) {
-          const lum = (r + g + b) / 3;
-          const sat = Math.max(r, g, b) - Math.min(r, g, b);
-          if (lum > 242 && sat < 18) {
-            data[i + 3] = 0;
-            continue;
-          } else if (lum > 224 && sat < 24) {
-            const fade = (242 - lum) / 18;
-            data[i + 3] = Math.round(a * Math.max(0, Math.min(1, fade)));
+          if (stripWhite) {
+            const lum = (r + g + b) / 3;
+            const sat = Math.max(r, g, b) - Math.min(r, g, b);
+            if (lum > 242 && sat < 18) {
+              data[i + 3] = 0;
+              continue;
+            } else if (lum > 224 && sat < 24) {
+              const fade = (242 - lum) / 18;
+              data[i + 3] = Math.round(a * Math.max(0, Math.min(1, fade)));
+            }
+          }
+
+          if (options.laserMode && data[i + 3] > 0) {
+            // Etched silver/charcoal metallic tone
+            const lum = Math.round(r * 0.299 + g * 0.587 + b * 0.114);
+            const etched = Math.round(92 + (lum / 255) * 90);
+            data[i] = etched;
+            data[i + 1] = etched + 3;
+            data[i + 2] = etched + 6;
+            data[i + 3] = Math.round(data[i + 3] * 0.78);
           }
         }
-
-        if (options.laserMode && data[i + 3] > 0) {
-          // Etched silver/charcoal metallic tone
-          const lum = Math.round(r * 0.299 + g * 0.587 + b * 0.114);
-          const etched = Math.round(92 + (lum / 255) * 90);
-          data[i] = etched;
-          data[i + 1] = etched + 3;
-          data[i + 2] = etched + 6;
-          data[i + 3] = Math.round(data[i + 3] * 0.78);
-        }
+        ctx.putImageData(imgData, 0, 0);
       }
-      ctx.putImageData(imgData, 0, 0);
     }
 
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.anisotropy = options.maxAnisotropy;
-    texture.minFilter = THREE.LinearMipmapLinearFilter;
-    texture.magFilter = THREE.LinearFilter;
-    texture.generateMipmaps = true;
-    texture.needsUpdate = true;
+    const aspect = natW / natH;
+    if (LOGO_CANVAS_CACHE.size >= 16) {
+      const oldestKey = LOGO_CANVAS_CACHE.keys().next().value;
+      if (oldestKey) LOGO_CANVAS_CACHE.delete(oldestKey);
+    }
+    LOGO_CANVAS_CACHE.set(cacheKey, { canvas, aspect });
 
-    onReady({ texture, aspect: natW / natH });
+    onReady({ texture: makeTex(canvas), aspect });
   };
   img.src = logoUrl;
 

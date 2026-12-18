@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -76,35 +76,46 @@ const _camPosTarget = new THREE.Vector3();
 const _orbitTarget = new THREE.Vector3();
 const _projVec = new THREE.Vector3();
 
+let cachedIsSoftwareGl: boolean | null = null;
 function detectSoftwareGl(): boolean {
+  if (cachedIsSoftwareGl !== null) return cachedIsSoftwareGl;
   try {
     const probeCanvas = document.createElement('canvas');
     const gl = probeCanvas.getContext('webgl2');
-    if (!gl) return true;
+    if (!gl) {
+      cachedIsSoftwareGl = true;
+      return true;
+    }
     const ext = gl.getExtension('WEBGL_debug_renderer_info');
     const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
     const gpu = String(gl.getParameter(param));
     gl.getExtension('WEBGL_lose_context')?.loseContext();
-    return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
+    cachedIsSoftwareGl = /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
+    return cachedIsSoftwareGl;
   } catch {
+    cachedIsSoftwareGl = true;
     return true;
   }
 }
 
+let cachedContactShadowCanvas: HTMLCanvasElement | null = null;
 function createContactShadowPlane(): THREE.Mesh {
-  const size = 256;
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext('2d')!;
-  const grad = ctx.createRadialGradient(size / 2, size / 2, 14, size / 2, size / 2, size / 2);
-  grad.addColorStop(0, 'rgba(16, 17, 42, 0.36)');
-  grad.addColorStop(0.55, 'rgba(16, 17, 42, 0.14)');
-  grad.addColorStop(1, 'rgba(16, 17, 42, 0)');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, size, size);
+  if (!cachedContactShadowCanvas) {
+    const size = 128;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d')!;
+    const grad = ctx.createRadialGradient(size / 2, size / 2, 8, size / 2, size / 2, size / 2);
+    grad.addColorStop(0, 'rgba(16, 17, 42, 0.36)');
+    grad.addColorStop(0.55, 'rgba(16, 17, 42, 0.14)');
+    grad.addColorStop(1, 'rgba(16, 17, 42, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
+    cachedContactShadowCanvas = canvas;
+  }
 
-  const tex = new THREE.CanvasTexture(canvas);
+  const tex = new THREE.CanvasTexture(cachedContactShadowCanvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   const mat = new THREE.MeshBasicMaterial({
     map: tex,
@@ -170,7 +181,7 @@ interface ProjectedPin {
   visible: boolean;
 }
 
-export const PodiumVisualiser3D: React.FC<PodiumVisualiser3DProps> = ({
+const PodiumVisualiser3DImpl: React.FC<PodiumVisualiser3DProps> = ({
   sku,
   productName,
   productImageUrl,
@@ -247,7 +258,7 @@ export const PodiumVisualiser3D: React.FC<PodiumVisualiser3DProps> = ({
     anchors: AnchorPoints3D | null;
     podiumHeight: number;
     animatingCamera: boolean;
-    requestRender: () => void;
+    requestRender: (updateShadow?: boolean) => void;
     projectHotspotsNow: () => void;
   } | null>(null);
 
@@ -263,6 +274,15 @@ export const PodiumVisualiser3D: React.FC<PodiumVisualiser3DProps> = ({
   const showHotspotsRef = useRef(showHotspots);
   showHotspotsRef.current = showHotspots;
 
+  // Derive 3D-visible accessories and a stable key so toggling non-3D items (cases, shrouds, crates) skips rebuilds
+  const activeAcc = useMemo(
+    () => computeActiveAccessories3D(hotspots, selectedAccessoryIds),
+    [hotspots, selectedAccessoryIds]
+  );
+  const activeAccKey = `${activeAcc.gooseneckCount}|${activeAcc.xlrMountCount}|${activeAcc.wirelessMic ? 1 : 0}|${activeAcc.ledLight ? 1 : 0}|${activeAcc.powerModule ? 1 : 0}|${activeAcc.sideShelf ? 1 : 0}|${activeAcc.cupHolder ? 1 : 0}|${activeAcc.rearDoor ? 1 : 0}|${activeAcc.lockingCasters ? 1 : 0}`;
+  const activeAccRef = useRef(activeAcc);
+  activeAccRef.current = activeAcc;
+
   // 1. Initialize WebGLRenderer, RoomEnvironment, Studio Lighting & OrbitControls ONCE
   useEffect(() => {
     const container = mountRef.current;
@@ -277,9 +297,11 @@ export const PodiumVisualiser3D: React.FC<PodiumVisualiser3DProps> = ({
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.12;
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.75));
     renderer.shadowMap.enabled = !isSoftwareGl;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    // Light & podium stay static during camera orbit/zoom; update shadow map only when geometry changes
+    renderer.shadowMap.autoUpdate = false;
 
     let lastWidth = Math.max(1, Math.round(container.clientWidth || 640));
     let lastHeight = Math.max(1, Math.round(container.clientHeight || 560));
@@ -349,7 +371,7 @@ export const PodiumVisualiser3D: React.FC<PodiumVisualiser3DProps> = ({
 
     const mats = createPodiumMaterialLibrary({
       isSoftwareGl,
-      maxAnisotropy: renderer.capabilities.getMaxAnisotropy(),
+      maxAnisotropy: Math.min(4, renderer.capabilities.getMaxAnisotropy()),
     });
 
     // On-demand render scheduler with Software-WebGL fence pacing
@@ -361,7 +383,7 @@ export const PodiumVisualiser3D: React.FC<PodiumVisualiser3DProps> = ({
     const projectHotspotsNow = () => {
       const rt = runtimeRef.current;
       if (!rt || !rt.anchors || !showHotspotsRef.current) {
-        setProjectedPins([]);
+        setProjectedPins((prev) => (prev.length === 0 ? prev : []));
         return;
       }
       const nextPins: ProjectedPin[] = [];
@@ -427,7 +449,10 @@ export const PodiumVisualiser3D: React.FC<PodiumVisualiser3DProps> = ({
       frameId = window.setTimeout(poll, 5);
     };
 
-    const requestRender = () => {
+    const requestRender = (updateShadow = false) => {
+      if (updateShadow && renderer.shadowMap.enabled) {
+        renderer.shadowMap.needsUpdate = true;
+      }
       if (renderBusy) {
         renderDirty = true;
         return;
@@ -465,7 +490,9 @@ export const PodiumVisualiser3D: React.FC<PodiumVisualiser3DProps> = ({
         if (damped && !isSoftwareGl) stillMoving = true;
 
         renderer.render(scene, camera);
-        projectHotspotsNow();
+        if (showHotspotsRef.current) {
+          projectHotspotsNow();
+        }
 
         const done = () => {
           renderBusy = false;
@@ -553,42 +580,48 @@ export const PodiumVisualiser3D: React.FC<PodiumVisualiser3DProps> = ({
     };
   }, []);
 
-  // 2. Rebuild 3D Podium Geometry whenever model, panel, extrusion, branding, logo, or accessories change
+  // 2. Rebuild 3D Podium Geometry (coalesced in a single frame to eliminate SKU-switch double-rebuilds)
   useEffect(() => {
     const rt = runtimeRef.current;
     if (!rt) return;
 
-    rt.currentDispose?.();
-    rt.podiumHolder.clear();
+    const buildRafId = requestAnimationFrame(() => {
+      const liveRt = runtimeRef.current;
+      if (!liveRt) return;
 
-    const activeAcc = computeActiveAccessories3D(hotspots, selectedAccessoryIds);
-    const built = buildPodium3D(
-      {
-        sku,
-        productName,
-        materialCategory,
-        panelKind: frontPanel.kind,
-        panelSwatchColor: frontPanel.swatchColor,
-        panelTextureUrl: frontPanel.textureImg,
-        extrusionId: extrusion.id,
-        brandingStyle,
-        logoDataUrl,
-        logoScale: logoScaleRef.current,
-        logoOffsetY: logoOffsetYRef.current,
-        accessories: activeAcc,
-        maxAnisotropy: rt.renderer.capabilities.getMaxAnisotropy(),
-        onAsyncTextureReady: () => rt.requestRender(),
-      },
-      rt.mats
-    );
+      liveRt.currentDispose?.();
+      liveRt.podiumHolder.clear();
 
-    rt.podiumHolder.add(built.group);
-    rt.currentDispose = built.dispose;
-    rt.updateLogoTransform = built.updateLogoTransform;
-    rt.anchors = built.anchors;
-    rt.podiumHeight = built.height;
+      const built = buildPodium3D(
+        {
+          sku,
+          productName,
+          materialCategory,
+          panelKind: frontPanel.kind,
+          panelSwatchColor: frontPanel.swatchColor,
+          panelTextureUrl: frontPanel.textureImg,
+          extrusionId: extrusion.id,
+          brandingStyle,
+          logoDataUrl,
+          logoScale: logoScaleRef.current,
+          logoOffsetY: logoOffsetYRef.current,
+          accessories: activeAccRef.current,
+          maxAnisotropy: Math.min(4, liveRt.renderer.capabilities.getMaxAnisotropy()),
+          onAsyncTextureReady: () => liveRt.requestRender(),
+        },
+        liveRt.mats
+      );
 
-    rt.requestRender();
+      liveRt.podiumHolder.add(built.group);
+      liveRt.currentDispose = built.dispose;
+      liveRt.updateLogoTransform = built.updateLogoTransform;
+      liveRt.anchors = built.anchors;
+      liveRt.podiumHeight = built.height;
+
+      liveRt.requestRender(true);
+    });
+
+    return () => cancelAnimationFrame(buildRafId);
   }, [
     sku,
     productName,
@@ -600,8 +633,7 @@ export const PodiumVisualiser3D: React.FC<PodiumVisualiser3DProps> = ({
     extrusion.id,
     brandingStyle,
     logoDataUrl,
-    hotspots,
-    selectedAccessoryIds,
+    activeAccKey,
   ]);
 
   // 2b. Fast zero-flicker in-place logo resize & vertical reposition (NO geometry teardown or image reload)
@@ -856,3 +888,5 @@ export const PodiumVisualiser3D: React.FC<PodiumVisualiser3DProps> = ({
     </div>
   );
 };
+
+export const PodiumVisualiser3D = React.memo(PodiumVisualiser3DImpl);
